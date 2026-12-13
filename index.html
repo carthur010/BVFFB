@@ -535,6 +535,8 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .wn-tbh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
 .wn-tbr{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:start}.wn-tbr>b{font-weight:600;color:var(--ink);padding-top:2px}.wn-tbr>span{display:flex;flex-wrap:wrap;gap:4px}
 .wn-ch{font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}.wn-ch.a{background:var(--good-bg);border-color:transparent;color:var(--good)}.wn-ch.b{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
+.ps td{vertical-align:middle}.ps-res{display:inline-block;width:20px;text-align:center;font-weight:800;font-size:12px;border-radius:4px;padding:1px 0}.ps-res.w{background:var(--good-bg);color:var(--good)}.ps-res.l{background:var(--bad-bg);color:var(--bad)}
+.ps-cut td{padding:0!important;border-bottom:2px dashed var(--accent);height:0;position:relative}.ps-cut.bye td{border-bottom-color:var(--gold)}.ps-cut span{position:absolute;right:6px;top:-9px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--surface);padding:0 6px;color:var(--accent)}.ps-cut.bye span{color:var(--gold)}
 @media (max-width:900px){.wn-grid{grid-template-columns:1fr}}
 
 .mu-live{margin-bottom:6px;font-size:14px}.mu-live .pill{font-size:10px}
@@ -2223,6 +2225,30 @@ function playoffPicture(){
     <p class="note">Top ${po} make the playoffs and the top 2 get a bye. Teams with the same record are separated by total points for the season. The percentages come from the playoff simulations, which also play out the points.</p></div>`;
 }
 
+// ----- Projected final standings: this week's projected finals (live when games are on) added to the season so far
+function projStandings(){
+  const S=curS; if(S.complete) return '';
+  const NM=nowModel(), {list,po,up,res,N,tm,winP}=NM;
+  if(!up.length) return '';
+  const wks=[...new Set(up.map(g=>g.wk))]; if(wks.length!==1) return '';
+  const wk=wks[0], isLive=NM.LIVEW===wk;
+  const cur=list.slice().sort((a,b)=>((b.w+b.t/2)-(a.w+a.t/2))||(b.pf-a.pf));
+  const rows=list.map(t=>{const g=up.find(x=>x.ht===t||x.at===t), o=g?(g.ht===t?g.at:g.ht):null;
+    const me=g?tm(t,wk):null, op=g?tm(o,wk):null, wp=g?winP(t,o,wk):0, won=g?me.mu>op.mu:false;
+    const L=isLive&&NM.live[t.id], LO=isLive&&o&&NM.live[o.id];
+    return {t,o,me,op,wp,won,L,LO,w:t.w+(won?1:0),l:t.l+(g&&!won?1:0),pf:t.pf+(me?me.mu:0),now:cur.indexOf(t)+1};});
+  rows.sort((a,b)=>(b.w-a.w)||(b.pf-a.pf));
+  const pr=p=>p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
+  const team=t=>`<span class="tl-row">${tlogo(t,24)}<span><b>${esc(t.n)}</b><div class="sub">${mlink(t.m)}</div></span></span>`;
+  const line=(cls,lab)=>`<tr class="ps-cut ${cls}"><td colspan="8"><span>${lab}</span></td></tr>`;
+  const body=rows.map((r,k)=>{const mv=r.now-(k+1);
+    const wkTxt=r.o?`<span class="ps-res ${r.won?'w':'l'}">${r.won?'W':'L'}</span> <span class="num">${f1(r.me.mu)}–${f1(r.op.mu)}</span><div class="sub">${r.L&&!r.L.final?`now ${f1(r.L.pts)}–${f1(r.LO.pts)} · `:''}${f0(r.wp*100)}% to win</div>`:'<span class="sub">Bye</span>';
+    return `<tr><td class="r num"><b>${k+1}</b></td><td class="r num">${mv>0?`<span class="pos">▲${mv}</span>`:mv<0?`<span class="neg">▼${-mv}</span>`:'<span class="sub">–</span>'}</td><td class="pin">${team(r.t)}</td><td>${wkTxt}</td><td class="r num">${r.w}-${r.l}${r.t.t?'-'+r.t.t:''}</td><td class="r num">${f1(r.pf)}</td><td class="r num"><b>${pr(res[r.t.id].po/N)}</b></td><td class="r num">${pr(res[r.t.id].bye/N)}</td></tr>${k===1?line('bye','Bye line'):''}${k===po-1?line('po','Playoff line'):''}`;}).join('');
+  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>Projected Final Standings</h3><span class="sub">${isLive?'From live scores and ESPN\'s projected finals':'From this week\'s projections'}</span></div>
+    <div class="tblwrap"><table class="ps"><thead><tr><th class="r">#</th><th class="r">Move</th><th class="pin">Team</th><th>Week ${wk} projected</th><th class="r">Final W-L</th><th class="r">Final PF</th><th class="r">Playoffs</th><th class="r">Bye</th></tr></thead><tbody>${body}</tbody></table></div>
+    <p class="note">Each game goes to the team projected to finish ahead, and projected points are added to season totals for the tiebreaker. Move compares to the current standings. Playoff and bye chances come from the simulations, which allow for upsets${isLive?' and update with every live refresh':''}.</p></div>`;
+}
+
 // ----- Matchup preview page -----
 function vMatchup(aid,bid){
   const back=`<a class="chip" href="#now">‹ ${CUR} Season</a>`;
@@ -2676,6 +2702,7 @@ function vNow(){
   ${recapCard()}
   ${nextWk?`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Week ${nextWk} ${isPO?'Playoff ':''}Matchups</h3><span class="sub">${NM.LW===nextWk?'Win chances from this week\'s lineups and '+CUR+' scoring':'Win chances from each team\'s '+CUR+' scoring'}</span></div><div class="mu-grid">${nextGames.map(muCard).join('')}</div></div>`:''}
   ${playoffPicture()}
+  ${projStandings()}
   ${scorecard()}
   ${nextWk?lineupAlerts(nextWk):''}
   <div class="card"><div class="head" style="margin-bottom:8px"><div><h3>Playoff Odds</h3><p class="note" style="margin:4px 0 0">${N.toLocaleString()} simulations of the remaining schedule. Each team's strength comes from this season's scoring (recent weeks count more), pulled slightly toward last season early on, with room for uncertainty. Tested against every season since 2015.${NM.LW!=null?` Week ${NM.LW} uses this week's starting lineups.`:''} Top ${po} make it, top 2 get a bye. Status checks every possible outcome; ties are broken by points.</p></div></div>${table('t-odds',oddsCols,odds,'po','desc')}</div>
