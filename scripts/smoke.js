@@ -19,8 +19,9 @@ w.fetch = u => {
     : { ok: true, headers: { get: () => null }, json: () => Promise.resolve(JSON.parse(body)) });
 };
 const errors = [];
-w.console.error = (...a) => errors.push(a.map(x => (x && x.stack) || String(x)).join(' '));
-w.addEventListener('error', e => errors.push(String(e.message)));
+let current = 'boot';
+w.console.error = (...a) => errors.push(`[${current}] ` + a.map(x => (x && x.stack) || String(x)).join(' '));
+w.addEventListener('error', e => errors.push(`[${current}] ${e.message} :: ${e.error && e.error.stack ? e.error.stack.split('\n').slice(0, 6).join(' | ') : ''}`));
 for (const s of w.document.querySelectorAll('script')) {
   try { w.eval(s.textContent); } catch (e) { errors.push(e.stack); }
 }
@@ -40,6 +41,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   w.document.querySelectorAll('a[href^="#matchup-"],a[href^="#game-"]').forEach(a => routes.push(a.getAttribute('href').slice(1)));
   const bad = [];
   for (const r of [...new Set(routes)]) {
+    current = r;
     w.location.hash = r;
     await wait(80);
     const t = w.document.getElementById('app').textContent;
@@ -47,7 +49,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     if (t.trim().length < 50) hits.push('empty page');
     if (hits.length) bad.push(`${r}: ${hits.join(', ')}`);
   }
-  if (errors.length) bad.push(...errors.slice(0, 5).map(e => 'error: ' + e.split('\n')[0]));
+  if (errors.length) bad.push(...errors.slice(0, 5).map(e => 'error: ' + e.split('\n').slice(0, 8).join(' | ')));
   if (bad.length) { console.log('Safety check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
   console.log(`Safety check passed: ${new Set(routes).size} pages rendered cleanly.`);
   process.exit(0);
