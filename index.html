@@ -520,7 +520,7 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .wn-lt{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .wn-lab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .wn-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:3px 6px;border-radius:5px}
-.wn-tag.ok{background:var(--good-bg);color:var(--good)}.wn-tag.no{background:var(--bad-bg);color:var(--bad)}.wn-tag.mid{background:#fff4d6;color:#8a6100}
+.wn-tag.ok{background:var(--good-bg);color:var(--good)}.wn-tag.safe{background:var(--good-bg);color:var(--good);opacity:.85}.wn-tag.no{background:var(--bad-bg);color:var(--bad)}.wn-tag.mid{background:#fff4d6;color:#8a6100}
 :root[data-theme="dark"] .wn-tag.mid{background:#3b3216;color:#f0d27a}
 .wn-p{text-align:right;color:var(--muted);font-size:13px}
 .wn-bye{font-size:13px;color:var(--gold);font-weight:600}
@@ -2184,6 +2184,7 @@ function playoffPicture(){
       if(d.all){cls='ok'; tag='In'; txt='Clinches a playoff spot'; return {cls,tag,txt,p:1};}
       else if(d.none&&!canPts){cls='no'; tag='Out'; txt='Eliminated'; return {cls,tag,txt,p:0};}
       else if(d.none){cls='mid'; tag='Points'; txt='Can only get in on the points tiebreaker';}
+      else if(p>=.995&&canPts){cls='safe'; tag='Safe'; txt=`In ${d.txt}. If not, it goes to the points tiebreaker, and they're far enough ahead on points that only a collapse would knock them out`;}
       else {cls='mid'; tag='Needs help'; txt=`In ${d.txt}${canPts?'; if not, it goes to the points tiebreaker':''}`;}
       return {cls,tag,txt,p};};
     let bye='';
@@ -2193,7 +2194,7 @@ function playoffPicture(){
   });
   const alive=rows.filter(r=>!r.badge), settled=rows.filter(r=>r.badge);
   const pr=(p,sure)=>sure?f0(p*100)+'%':p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
-  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lt"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span></span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${pr(x.p,x.cls!=='mid')}</span></div>`;
+  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lt"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span></span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${pr(x.p,x.cls==='ok'||x.cls==='no')}</span></div>`;
   const tbTxt=r=>{const a=r.tbAhead.map(o=>nm(o)), b=r.tbBehind.map(o=>nm(o)); if(!a.length&&!b.length) return '';
     return `<div class="wn-tb"><b>Points tiebreaker so far:</b> ${a.length?`ahead of ${list3(a)}`:''}${a.length&&b.length?'; ':''}${b.length?`behind ${list3(b)}`:''}</div>`;};
   return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>What Needs to Happen</h3><span class="sub">Week ${wks[0]} is the last week of the regular season</span></div>
