@@ -505,6 +505,11 @@ details.how{margin-top:10px}details.how summary{cursor:pointer;font-size:13px;co
 .sg-up1{background:color-mix(in srgb,var(--good) 14%,transparent)}.sg-up2{background:color-mix(in srgb,var(--good) 30%,transparent)}
 .sg-dn1{background:color-mix(in srgb,var(--bad) 14%,transparent)}.sg-dn2{background:color-mix(in srgb,var(--bad) 30%,transparent)}
 td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);font-size:13px}
+.wnh-set{line-height:2;margin-bottom:10px}
+.wnh-row{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
+.wnh-who .wnh-p{font-family:var(--display);font-size:22px;font-weight:700;margin-top:2px}
+.wnh-what{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+@media (max-width:600px){.wnh-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -2101,6 +2106,84 @@ function oddsHistory(){
     <p class="note">Each week is rebuilt with the same model using only the games played by then. "Now" also uses this week's lineups.</p></div>`;
 }
 
+// ----- What needs to happen: exact playoff and bye scenarios for the last regular-season week -----
+function playoffPicture(){
+  const S=curS; if(S.complete) return '';
+  const NM=nowModel(), {list,po,up,res,N,cond}=NM;
+  if(!up.length) return '';
+  const wks=[...new Set(up.map(g=>g.wk))]; if(wks.length!==1) return '';   // only once a single week is left
+  const G=up, n=G.length, nm=t=>esc(M[t.m].short);
+  const base={}; list.forEach(t=>base[t.id]=t.w+t.t/2);
+  // every combination of this week's results: who's in, who's out, and who comes down to points
+  const outcomes=[];
+  for(let mask=0;mask<(1<<n);mask++){
+    const W={...base}, win=G.map((g,i)=>(mask>>i)&1?g.at:g.ht); win.forEach(t=>W[t.id]++);
+    const st={}, tied={};
+    list.forEach(t=>{const w=W[t.id], ahead=list.filter(o=>W[o.id]>w), same=list.filter(o=>o!==t&&W[o.id]===w);
+      const slots=(k)=>{if(ahead.length>=k) return 'out'; if(ahead.length+same.length+1<=k) return 'in'; return 'pts';};
+      st[t.id]={po:slots(po),bye:slots(2)}; tied[t.id]=same;});
+    outcomes.push({win,st,tied});
+  }
+  const pfNow={}; list.forEach(t=>pfNow[t.id]=t.pf);
+  const stand=list.slice().sort((a,b)=>(base[b.id]-base[a.id])||(b.pf-a.pf));
+  // finds a plain condition on the other games: one game, two games (and / or), or three games (all)
+  const findCond=(subset,others,ok)=>{
+    const lits=[]; others.forEach(i=>['ht','at'].forEach(side=>lits.push({i,side,m:subset.map(o=>o.win[i]===G[i][side]),t:G[i][side]})));
+    const eq=a=>a.every((v,k)=>v===ok[k]);
+    for(const a of lits) if(eq(a.m)) return [[a]];
+    for(let x=0;x<lits.length;x++) for(let y=x+1;y<lits.length;y++){const a=lits[x],b=lits[y]; if(a.i===b.i) continue;
+      if(eq(a.m.map((v,k)=>v&&b.m[k]))) return [[a,b]]; if(eq(a.m.map((v,k)=>v||b.m[k]))) return [[a],[b]];}
+    for(let x=0;x<lits.length;x++) for(let y=x+1;y<lits.length;y++) for(let z=y+1;z<lits.length;z++){const a=lits[x],b=lits[y],c=lits[z]; if(a.i===b.i||a.i===c.i||b.i===c.i) continue;
+      if(eq(a.m.map((v,k)=>v&&b.m[k]&&c.m[k]))) return [[a,b,c]]; if(eq(a.m.map((v,k)=>v||b.m[k]||c.m[k]))) return [[a],[b],[c]];}
+    return null;
+  };
+  const winsTxt=lit=>`${nm(lit.t)} wins`;
+  const condTxt=c=>c.length===1?(c[0].length===1?winsTxt(c[0][0]):c[0].length===2?`${winsTxt(c[0][0])} and ${winsTxt(c[0][1])}`:`${winsTxt(c[0][0])}, ${winsTxt(c[0][1])} and ${winsTxt(c[0][2])}`)
+    :c.length===2?`${winsTxt(c[0][0])} or ${winsTxt(c[1][0])}`:`${winsTxt(c[0][0])}, ${winsTxt(c[1][0])} or ${winsTxt(c[2][0])}`;
+  const describe=(subset,gi,want)=>{
+    const others=G.map((_,i)=>i).filter(i=>i!==gi), ok=subset.map(want);
+    if(ok.every(Boolean)) return {all:true}; if(!ok.some(Boolean)) return {none:true};
+    const c=findCond(subset,others,ok); if(c) return {txt:`if ${condTxt(c)}`};
+    const nc=findCond(subset,others,ok.map(v=>!v)); if(nc) return {txt:`unless ${condTxt(nc)}`};
+    return {txt:`in ${ok.filter(Boolean).length} of the ${ok.length} ways the other games can go`};
+  };
+  const rows=stand.map(t=>{
+    const gi=G.findIndex(g=>g.ht===t||g.at===t), opp=gi<0?null:(G[gi].ht===t?G[gi].at:G[gi].ht);
+    const r=res[t.id], pPO=r.po/N, pBye=r.bye/N, c=cond[t.id];
+    const all=outcomes.map(o=>o.st[t.id].po), allB=outcomes.map(o=>o.st[t.id].bye);
+    let badge, lines=[];
+    if(all.every(v=>v==='in')) badge=allB.every(v=>v==='in')?['Clinched a bye','p-champ']:['Clinched','p-po'];
+    else if(all.every(v=>v==='out')) badge=['Eliminated','p-miss'];
+    else badge=null;
+    const say=(won,subsetWin)=>{ if(gi<0) return null;
+      const sub=outcomes.filter(o=>(o.win[gi]===t)===won);
+      const d=describe(sub,gi,o=>o.st[t.id].po==='in'), dp=describe(sub,gi,o=>o.st[t.id].po!=='out');
+      const pr=won?(c.w?c.wpo/c.w:null):(c.l?c.lpo/c.l:null), pct=pr==null?'':` <span class="sub">(${f0(pr*100)}% in the sims)</span>`;
+      const head=won?`<b>Win</b> vs ${nm(opp)}`:`<b>Lose</b> to ${nm(opp)}`;
+      if(d.all) return `${head}: in.${pct}`;
+      if(dp.none) return `${head}: out.`;
+      const tiedWith=[...new Set(sub.filter(o=>o.st[t.id].po==='pts').flatMap(o=>o.tied[t.id]))].filter(o=>o!==t);
+      const ahead=tiedWith.filter(o=>t.pf>pfNow[o.id]).sort((a,b)=>pfNow[b.id]-pfNow[a.id]), behind=tiedWith.filter(o=>t.pf<=pfNow[o.id]).sort((a,b)=>pfNow[a.id]-pfNow[b.id]);
+      const ptsTxt=tiedWith.length?` <span class="sub">If it comes down to points: ${ahead.length?`${nm(t)} ${M[t.m].short.includes('&')?'are':'is'} ahead of ${ahead.map(o=>`${nm(o)} by ${f1(t.pf-pfNow[o.id])}`).join(', ')}`:''}${ahead.length&&behind.length?'; ':''}${behind.length?`behind ${behind.map(o=>`${nm(o)} by ${f1(pfNow[o.id]-t.pf)}`).join(', ')}`:''}.</span>`:'';
+      if(d.none) return `${head}: needs a points tiebreaker.${ptsTxt}${pct}`;
+      return `${head}: in ${d.txt}.${ptsTxt}${pct}`;
+    };
+    if(!badge){ lines=[say(true),say(false)].filter(Boolean); }
+    // bye scenarios for teams still alive for one
+    let bye='';
+    if(!allB.every(v=>v==='in')&&!allB.every(v=>v==='out')&&gi>=0){
+      const sub=outcomes.filter(o=>o.win[gi]===t), d=describe(sub,gi,o=>o.st[t.id].bye==='in');
+      bye=d.all?'Bye: clinches one with a win.':d.none?'Bye: needs a win and a points tiebreaker.':`Bye: gets one with a win ${d.txt}.`;
+    }
+    return {t,badge,lines,bye,pPO,pBye};
+  });
+  const alive=rows.filter(r=>!r.badge), settled=rows.filter(r=>r.badge);
+  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>What Needs to Happen</h3><span class="sub">Week ${wks[0]}, the last week of the regular season</span></div>
+    ${settled.length?`<div class="wnh-set">${settled.map(r=>`<span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)} <span class="sub">${rec(r.t.w,r.t.l,r.t.t)}${r.bye?' · '+r.bye:''}</span>`).join('<br>')}</div>`:''}
+    <div class="wnh">${alive.map(r=>`<div class="wnh-row"><div class="wnh-who">${mlink(r.t.m,M[r.t.m].short)}<div class="sub">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.pf)} pts</div><div class="wnh-p num">${f0(r.pPO*100)}%</div></div><div class="wnh-what">${r.lines.map(l=>`<div>${l}</div>`).join('')}${r.bye?`<div class="sub">${r.bye}</div>`:''}</div></div>`).join('')}</div>
+    <p class="note">Top ${po} make the playoffs and the top 2 get a bye. Every combination of this week's ${n} games is checked. When teams finish with the same record, the one with more total points gets the spot, so "points" shows how far apart they are right now. Percentages are from the playoff odds simulations.</p></div>`;
+}
+
 // ----- Matchup preview page -----
 function vMatchup(aid,bid){
   const back=`<a class="chip" href="#now">‹ ${CUR} Season</a>`;
@@ -2543,6 +2626,7 @@ function vNow(){
   ${liveBracket()}
   ${recapCard()}
   ${nextWk?`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Week ${nextWk} ${isPO?'Playoff ':''}Matchups</h3><span class="sub">${NM.LW===nextWk?'Win chances from this week\'s lineups and '+CUR+' scoring':'Win chances from each team\'s '+CUR+' scoring'}</span></div><div class="mu-grid">${nextGames.map(muCard).join('')}</div></div>`:''}
+  ${playoffPicture()}
   ${scorecard()}
   ${nextWk?lineupAlerts(nextWk):''}
   <div class="card"><div class="head" style="margin-bottom:8px"><div><h3>Playoff Odds</h3><p class="note" style="margin:4px 0 0">${N.toLocaleString()} simulations of the remaining schedule. Each team's strength comes from this season's scoring (recent weeks count more), pulled slightly toward last season early on, with room for uncertainty. Tested against every season since 2015.${NM.LW!=null?` Week ${NM.LW} uses this week's starting lineups.`:''} Top ${po} make it, top 2 get a bye. Status checks every possible outcome; ties are broken by points.</p></div></div>${table('t-odds',oddsCols,odds,'po','desc')}</div>
