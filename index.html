@@ -512,11 +512,12 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 @media (max-width:600px){.wnh-row{grid-template-columns:1fr}}
 .wn-set{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px}.wn-chip{display:inline-flex;align-items:center;gap:6px;font-size:14px}
 .wn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.wn-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.wn-card{border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
 .wn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .wn-name{font-family:var(--display);font-size:20px;font-weight:700;text-transform:uppercase}
-.wn-big{font-family:var(--display);font-size:30px;font-weight:700;line-height:1;text-align:right}.wn-big span{display:block;font-family:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-.wn-line{display:grid;grid-template-columns:86px 88px 1fr 40px;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.wn-big{font-family:var(--display);font-size:30px;font-weight:700;line-height:1;text-align:right;color:var(--muted)}.wn-big.fav{color:var(--accent)}.wn-big span{display:block;font-family:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.wn-line{display:grid;grid-template-columns:84px 1fr 38px;gap:10px;align-items:center;font-size:13.5px;line-height:1.4;padding:8px 0 4px;border-top:1px solid var(--line)}
+.wn-lt{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .wn-lab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 .wn-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:3px 6px;border-radius:5px}
 .wn-tag.ok{background:var(--good-bg);color:var(--good)}.wn-tag.no{background:var(--bad-bg);color:var(--bad)}.wn-tag.mid{background:#fff4d6;color:#8a6100}
@@ -525,7 +526,7 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .wn-bye{font-size:13px;color:var(--gold);font-weight:600}
 .wn-tb{font-size:12.5px;color:var(--muted)}.wn-tb b{color:var(--ink);font-weight:600}
 @media (max-width:900px){.wn-grid{grid-template-columns:1fr}}
-@media (max-width:500px){.wn-line{grid-template-columns:80px 1fr 40px}.wn-line .wn-txt{grid-column:1/-1}}
+
 </style>
 </head>
 <body>
@@ -2191,13 +2192,13 @@ function playoffPicture(){
     return {t,opp,win:res2(true),loss:res2(false),bye,p:r.po/N,tbAhead,tbBehind};
   });
   const alive=rows.filter(r=>!r.badge), settled=rows.filter(r=>r.badge);
-  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${f0(x.p*100)}%</span></div>`;
+  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lt"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span></span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${f0(x.p*100)}%</span></div>`;
   const tbTxt=r=>{const a=r.tbAhead.map(o=>nm(o)), b=r.tbBehind.map(o=>nm(o)); if(!a.length&&!b.length) return '';
     return `<div class="wn-tb"><b>Points tiebreaker so far:</b> ${a.length?`ahead of ${list3(a)}`:''}${a.length&&b.length?'; ':''}${b.length?`behind ${list3(b)}`:''}</div>`;};
   return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>What Needs to Happen</h3><span class="sub">Week ${wks[0]} is the last week of the regular season</span></div>
     <div class="wn-set">${settled.map(r=>`<span class="wn-chip"><span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)}</span>`).join('')}</div>
-    <div class="wn-grid">${alive.map(r=>`<div class="wn-card">
-      <div class="wn-head"><div><div class="wn-name">${mlink(r.t.m,M[r.t.m].short)}</div><div class="sub">${rec(r.t.w,r.t.l,r.t.t)} · plays ${nm(r.opp)}</div></div><div class="wn-big num">${f0(r.p*100)}%<span>playoff chance</span></div></div>
+    <div class="mu-grid">${alive.map(r=>`<div class="wn-card">
+      <div class="wn-head"><div><span class="tl-row">${tlogo(r.t,26)}<span><b>${esc(r.t.n)}</b><div class="sub">${mlink(r.t.m)}</div></span></span><div class="sub" style="margin-top:4px">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.ppg)} PPG · plays ${esc(r.opp.n)}</div></div><div class="wn-big num ${r.p>=.5?'fav':''}">${f0(r.p*100)}%<span>playoff chance</span></div></div>
       ${line('If they win',r.win)}${line('If they lose',r.loss)}
       ${r.bye?`<div class="wn-bye">★ ${r.bye}</div>`:''}
       ${tbTxt(r)}</div>`).join('')}</div>
