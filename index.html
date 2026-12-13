@@ -2205,7 +2205,7 @@ function playoffPicture(){
       bye=d.all?'Gets a bye with a win':d.none?'':`Gets a bye with a win ${d.txt}`;}
     return {t,opp,win:res2(true),loss:res2(false),bye,p:r.po/N,tbAhead,tbBehind};
   });
-  const alive=rows.filter(r=>!r.badge), settled=rows.filter(r=>r.badge);
+  const alive=rows.filter(r=>!r.badge).sort((a,b)=>b.p-a.p), settled=rows.filter(r=>r.badge);
   const pr=(p,sure)=>sure?f0(p*100)+'%':p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
   const line=(lab,x)=>`<div class="wn-pan ${x.cls}"><div class="wn-ph"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span><span class="wn-p num">${pr(x.p,x.cls==='ok'||x.cls==='no')}</span></div><div class="wn-txt">${x.txt}</div>${x.sub?`<div class="wn-sub">${x.sub}</div>`:''}</div>`;
   const tbTxt=r=>{const a=r.tbAhead.map(o=>nm(o)), b=r.tbBehind.map(o=>nm(o)); if(!a.length&&!b.length) return '';
