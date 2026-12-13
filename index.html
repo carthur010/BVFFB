@@ -2216,7 +2216,7 @@ function playoffPicture(){
     <div class="wn-set">${settled.map(r=>`<span class="wn-chip"><span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)}</span>`).join('')}</div>
     <div class="mu-grid">${alive.map(r=>`<div class="wn-card">
       <div class="wn-head"><span class="tl-row">${tlogo(r.t,30)}<span><b>${esc(r.t.n)}</b><div class="sub">${mlink(r.t.m)}</div></span></span><div class="wn-big num ${r.p>=.5?'fav':''}">${pr(r.p,false)}<span>playoff chance</span></div></div>
-      <div class="wn-meta">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.ppg)} PPG · plays ${esc(r.opp.n)} ${liveTxt(r)}</div>
+      <div class="wn-meta">${rec(r.t.w,r.t.l,r.t.t)} · plays ${esc(r.opp.n)} ${liveTxt(r)}</div>
       ${line('If they win',r.win)}${line('If they lose',r.loss)}
       ${r.bye?`<div class="wn-bye">★ ${r.bye}</div>`:''}
       ${tbTxt(r)}</div>`).join('')}</div>
