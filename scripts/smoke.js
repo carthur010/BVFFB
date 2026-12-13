@@ -39,6 +39,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   // this week's matchup previews and last week's game recaps
   w.location.hash = 'now'; await wait(150);
   w.document.querySelectorAll('a[href^="#matchup-"],a[href^="#game-"]').forEach(a => routes.push(a.getAttribute('href').slice(1)));
+  w.document.querySelectorAll('[onclick*="matchup-"]').forEach(el => { const m = el.getAttribute('onclick').match(/'(matchup-[\d-]+)'/); if (m) routes.push(m[1]); });
   const bad = [];
   for (const r of [...new Set(routes)]) {
     current = r;

@@ -542,6 +542,7 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .ps-cut td{padding:0!important;border-bottom:2px dashed var(--accent);height:0;position:relative}.ps-cut.bye td{border-bottom-color:var(--gold)}.ps-cut span{position:absolute;right:6px;top:-9px;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;background:var(--surface);padding:0 6px;color:var(--accent)}.ps-cut.bye span{color:var(--gold)}
 @media (max-width:900px){.wn-grid{grid-template-columns:1fr}}
 
+.mu-click{cursor:pointer;transition:border-color .15s,box-shadow .15s}.mu-click:hover,.mu-click:focus-visible{border-color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08);outline:none}.mr-go{font-size:22px;line-height:1;color:var(--muted);flex-shrink:0}.mu-click:hover .mr-go{color:var(--ink)}
 .mu.mu2{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0}
 .mr-top{display:flex;justify-content:flex-start}.mr-top .pill{font-size:10px}
 .mr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
@@ -2648,7 +2649,8 @@ function vNow(){
     const wpc=p=>p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
     const liveTag=isLive?`<div class="mr-top"><span class="pill ${done?'p-po':'p-live'}">${done?'Final':'Live'}</span></div>`:'';
     const bar=`<div class="mr-bar"><div class="mr-bl"><span class="${pa>=.5?'lead':''}">${esc(M[a.m].short)} ${wpc(pa)}</span><span class="${pa<.5?'lead':''}">${wpc(1-pa)} ${esc(M[b.m].short)}</span></div><div class="mr-track"><i class="${pa>=.5?'lead':''}" style="width:${pa*100}%"></i><i class="${pa<.5?'lead':''}" style="width:${(1-pa)*100}%"></i></div></div>`;
-    return `<div class="mu mu2">${liveTag}${row(a,La,Lb)}${row(b,Lb,La)}${bar}<div class="mr-foot"><span class="sub">${hist}</span><a class="chip" href="#matchup-${a.id}-${b.id}">Matchup preview ›</a></div></div>`;};
+    const go=`matchup-${a.id}-${b.id}`;
+    return `<div class="mu mu2 mu-click" role="link" tabindex="0" aria-label="Matchup preview: ${esc(a.n)} vs ${esc(b.n)}" onclick="if(!event.target.closest('a'))location.hash='${go}'" onkeydown="if(event.key==='Enter')location.hash='${go}'">${liveTag}${row(a,La,Lb)}${row(b,Lb,La)}${bar}<div class="mr-foot"><span class="sub">${hist}</span><span class="mr-go">›</span></div></div>`;};
   // ---- playoff odds table
   const odds=list.map(t=>{const r=res[t.id], st=status[t.id]; const ew=r.w/N; return {t,po:r.po,bye:r.bye,title:r.title,final:r.final,ew,el:G-ew,seedAvg:r.seed/N,st,sos:sos[t.id],rem:remaining[t.id]};});
   const sosRank=odds.filter(o=>!isNaN(o.sos)).slice().sort((a,b)=>b.sos-a.sos);
