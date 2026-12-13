@@ -544,7 +544,7 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 
 .mu-click{cursor:pointer;transition:border-color .15s,box-shadow .15s}.mu-click:hover,.mu-click:focus-visible{border-color:var(--ink);box-shadow:0 2px 10px rgba(0,0,0,.08);outline:none}.mr-go{font-size:22px;line-height:1;color:var(--muted);flex-shrink:0}.mu-click:hover .mr-go{color:var(--ink)}
 .mu.mu2{display:flex;flex-direction:column;align-items:stretch;gap:10px;min-width:0}
-.mr-top{display:flex;justify-content:flex-start}.mr-top .pill{font-size:10px}
+.mr-top{display:flex;justify-content:space-between;align-items:center}.mr-top .pill{font-size:10px}
 .mr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
 .mr-team{display:flex;align-items:center;gap:8px;min-width:0}.mr-tx{min-width:0}
 .mr-name{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mr-own{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1706,12 +1706,21 @@ function recapCard(){
     cl?tile('Nail-biter','+'+f2(cl.margin),mlink(cl.win,M[cl.win].name),`over ${esc(M[cl.lose].short)}, ${f2(cl.ws)}–${f2(cl.ls)}`):''].join('');
   const lastWk=weeks[0];
   const heads=wireItems(S,wk,wk===lastWk).filter(x=>!['High score','Blowout','Nail-biter','Odds'].includes(x.tag));
-  const side=(t,s,win)=>`<div class="rs ${win?'w':''}"><span class="tn">${esc(t.n)}<span class="sub">${esc(M[t.m].short)}</span></span><span class="num sc">${f2(s)}</span></div>`;
+  // record through this week: ESPN's official record, minus any games after this week
+  // (ESPN breaks tied scores with its own tiebreaker, so official records beat recounting)
+  const regG=S.games.filter(g=>!g.po);
+  const calcW=t=>regG.filter(g=>(g.ht===t&&g.hs>g.as)||(g.at===t&&g.as>g.hs)).length;
+  const tieWon=t=>t.w>calcW(t);   // ESPN credited this team with a win in a tied game
+  const recAt=t=>{let w=t.w,l=t.l,tt=t.t; regG.filter(g=>g.wk>wk&&(g.ht===t||g.at===t)).forEach(g=>{const me=g.ht===t?g.hs:g.as, op=g.ht===t?g.as:g.hs; if(me>op)w--; else if(me<op)l--; else if(tieWon(t))w--; else l--;}); return rec(w,l,tt);};
+  const rrow=(t,sc,win)=>`<div class="mr-row"><div class="mr-team">${tlogo(t,28)}<div class="mr-tx"><b class="mr-name" title="${esc(t.n)}">${esc(t.n)}</b><div class="sub mr-own">${mlink(t.m)} · ${recAt(t)}</div></div></div><div class="mr-right"><div class="mr-score num ${win?'lead':''}">${f2(sc)}</div></div></div>`;
+  const resCard=g=>{const go=S===curS?`game-${wk}-${g.ht.id}-${g.at.id}`:'';
+    return `<div class="mu mu2${go?' mu-click':''}"${go?` role="link" tabindex="0" aria-label="Game recap: ${esc(g.wt.n)} vs ${esc(g.lt.n)}" onclick="if(!event.target.closest('a'))location.hash='${go}'" onkeydown="if(event.key==='Enter')location.hash='${go}'"`:''}>
+      <div class="mr-top"><span class="pill p-po">${g.tie?((tieWon(g.ht)||tieWon(g.at))?'Final · Won on tiebreaker':'Final · Tie'):'Final'}</span>${go?'<span class="mr-go">›</span>':''}</div>${(()=>{if(!g.tie) return rrow(g.wt,g.ws,true)+rrow(g.lt,g.ls,false); const hw=tieWon(g.ht), aw=tieWon(g.at), W=aw&&!hw?g.at:g.ht, L=W===g.ht?g.at:g.ht; return rrow(W,W===g.ht?g.hs:g.as,hw||aw)+rrow(L,L===g.ht?g.hs:g.as,false);})()}</div>`;};
   return `<div class="card" id="recap"><div class="head" style="margin-bottom:12px"><h3>Week ${wk} Recap</h3>
     <div class="ctrl"><label for="recap-wk">Week</label><select id="recap-wk">${weeks.map(w=>`<option value="${w}" ${w===wk?'selected':''}>Week ${w}</option>`).join('')}</select></div></div>
     <div class="sup-grid rc-tiles">${tiles}</div>
     ${heads.length?`<div class="rc-lbl">Headlines</div><div class="wire rc-wire">${heads.map(x=>`<div class="wire-item"><span class="wtag ${x.cls}">${x.tag}</span><span>${x.html}</span></div>`).join('')}</div>`:''}
-    <div class="rc-lbl">Results</div><div class="results rc-res">${wg.map(g=>`<div class="res">${side(g.wt,g.ws,!g.tie)}${side(g.lt,g.ls,false)}${S===curS?`<a class="bk-link" href="#game-${wk}-${g.ht.id}-${g.at.id}">Game recap ›</a>`:''}</div>`).join('')}</div></div>`;
+    <div class="rc-lbl">Results</div><div class="mu-grid rc-res">${wg.map(resCard).join('')}</div></div>`;
 }
 
 // historical pre-game win chances (same idea as the live model, simplified), for upset context
