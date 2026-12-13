@@ -504,7 +504,13 @@ details.how{margin-top:10px}details.how summary{cursor:pointer;font-size:13px;co
 .sg td,.sg th{white-space:nowrap;font-size:13px}.sg-self{font-weight:800;outline:2px solid var(--ink);outline-offset:-2px}
 .sg-up1{background:color-mix(in srgb,var(--good) 14%,transparent)}.sg-up2{background:color-mix(in srgb,var(--good) 30%,transparent)}
 .sg-dn1{background:color-mix(in srgb,var(--bad) 14%,transparent)}.sg-dn2{background:color-mix(in srgb,var(--bad) 30%,transparent)}
-td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);font-size:13px}
+td.oh{font-size:13px;font-weight:600}
+td.oh.b0{color:var(--muted);font-weight:400}td.oh.b1{background:color-mix(in srgb,var(--bad) 22%,transparent)}td.oh.b2{background:color-mix(in srgb,var(--bad) 10%,transparent)}td.oh.b3{background:var(--soft)}td.oh.b4{background:color-mix(in srgb,var(--good) 14%,transparent)}td.oh.b5{background:color-mix(in srgb,var(--good) 28%,transparent)}td.oh.b6{background:color-mix(in srgb,var(--good) 45%,transparent)}
+td.oh.in{background:var(--good);color:var(--surface);font-weight:800;font-size:11px;letter-spacing:.05em}td.oh.out{color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.05em}
+td.oh-now{border-left:2px solid var(--ink)}th.oh-now{border-left:2px solid var(--ink);color:var(--ink)}
+.oh-cut td{padding:0!important;height:0;border-bottom:2px dashed var(--accent)}
+.oh-key{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin:0 0 10px}.oh-key span{display:inline-flex;align-items:center;gap:4px}.oh-key i{display:inline-block;width:14px;height:14px;border-radius:3px}
+td.oh-d{font-size:13px;font-weight:700}
 .wnh-set{line-height:2;margin-bottom:10px}
 .wnh-row{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:12px 0;border-top:1px solid var(--line)}
 .wnh-who .wnh-p{font-family:var(--display);font-size:22px;font-weight:700;margin-top:2px}
@@ -2153,15 +2159,28 @@ function oddsHistory(){
   if(!ODDS_HIST.length) return '';
   const NM=nowModel(), cur=Object.fromEntries(S.list.map(t=>[t.id,NM.res[t.id].po/NM.N]));
   const teams=S.list.slice().sort((a,b)=>cur[b.id]-cur[a.id]);
-  const cell=p=>{const v=Math.round(p*100); return `<td class="r num oh" style="--p:${p}">${p>=.995?'99+':p<=.005&&p>0?'<1':v}</td>`;};
+  const band=p=>p<=0?0:p<.1?1:p<.3?2:p<.5?3:p<.7?4:p<.9?5:6;
+  const lbl=p=>p>=.995?'>99':p<=.005?'<1':Math.round(p*100);
+  const cell=(p,now,st)=>{const c=now?' oh-now':'';
+    if(now&&st&&st.clinched) return `<td class="r num oh in${c}" title="Clinched a playoff spot">IN</td>`;
+    if(st&&st.elim) return `<td class="r num oh out${c}" title="Eliminated">OUT</td>`;
+    if(p<=0) return `<td class="r num oh b1${c}" title="Not eliminated, but missed the playoffs in every simulation">&lt;1</td>`;
+    return `<td class="r num oh b${band(p)}${c}">${lbl(p)}</td>`;};
   const first=ODDS_HIST[0], last=ODDS_HIST[ODDS_HIST.length-1];
   const moves=teams.map(t=>({t,d:cur[t.id]-first.p[t.id]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
   const up=moves.filter(x=>x.d>0)[0], dn=moves.filter(x=>x.d<0)[0];
-  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>Playoff Odds Through the Season</h3><span class="sub">chance to make the playoffs after each week, %</span></div>
-    ${up||dn?`<p class="note" style="margin:0 0 10px">${up?`Biggest climb: ${esc(M[up.t.m].short)}, ${f0(first.p[up.t.id]*100)}% after Week ${first.wk} to ${f0(cur[up.t.id]*100)}% now.`:''} ${dn?`Biggest fall: ${esc(M[dn.t.m].short)}, ${f0(first.p[dn.t.id]*100)}% to ${f0(cur[dn.t.id]*100)}%.`:''}</p>`:''}
-    <div class="tblwrap"><table><thead><tr><th class="pin">Team</th>${ODDS_HIST.map(h=>`<th class="r">Wk ${h.wk}</th>`).join('')}<th class="r">Now</th></tr></thead><tbody>
-    ${teams.map(t=>`<tr><td class="pin"><b>${esc(M[t.m].short)}</b> <span class="sub">${rec(t.w,t.l,t.t)}</span></td>${ODDS_HIST.map(h=>cell(h.p[t.id])).join('')}${cell(cur[t.id])}</tr>`).join('')}</tbody></table></div>
-    <p class="note">Each week is rebuilt with the same model using only the games played by then. "Now" also uses this week's lineups.</p></div>`;
+  const pctTxt=p=>p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
+  const chg=t=>{const d=Math.round((cur[t.id]-last.p[t.id])*100); return d>0?`<span class="pos">▲${d}</span>`:d<0?`<span class="neg">▼${-d}</span>`:'<span class="sub">–</span>';};
+  const st=NM.status, po=S.po||6;
+  // per-team elimination flag for past weeks: once a team is out for good, show OUT from that week on
+  const outFrom=t=>{if(!(st[t.id]&&st[t.id].elim)) return Infinity; let w=Infinity; for(let i=ODDS_HIST.length-1;i>=0&&ODDS_HIST[i].p[t.id]===0;i--) w=ODDS_HIST[i].wk; return w;};
+  const keyCols=[['b1','under 10'],['b2','10–30'],['b3','30–50'],['b4','50–70'],['b5','70–90'],['b6','90+']];
+  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>Playoff Odds Through the Season</h3><span class="sub">Chance to make the playoffs after each week</span></div>
+    ${up||dn?`<p class="note" style="margin:0 0 10px">${up?`<b>Biggest climb:</b> ${esc(M[up.t.m].short)}, from ${pctTxt(first.p[up.t.id])} after Week ${first.wk} to ${pctTxt(cur[up.t.id])} now.`:''} ${dn?`<b>Biggest fall:</b> ${esc(M[dn.t.m].short)}, from ${pctTxt(first.p[dn.t.id])} to ${pctTxt(cur[dn.t.id])}.`:''}</p>`:''}
+    <div class="oh-key">${keyCols.map(k=>`<span><i class="${k[0]}" style="background:${k[0]==='b3'?'var(--soft)':`color-mix(in srgb,var(--${+k[0][1]<3?'bad':'good'}) ${({b1:22,b2:10,b4:14,b5:28,b6:45})[k[0]]}%,transparent)`}"></i>${k[1]}%</span>`).join('')}<span><i style="background:var(--good)"></i>IN = clinched</span><span><b style="font-size:11px">OUT</b> = eliminated</span></div>
+    <div class="tblwrap"><table><thead><tr><th class="pin">Team</th>${ODDS_HIST.map(h=>`<th class="r">Wk ${h.wk}</th>`).join('')}<th class="r oh-now">Now</th><th class="r">vs Wk ${last.wk}</th></tr></thead><tbody>
+    ${teams.map((t,i)=>{const of=outFrom(t); return `<tr><td class="pin"><b>${esc(M[t.m].short)}</b> <span class="sub">${rec(t.w,t.l,t.t)}</span></td>${ODDS_HIST.map(h=>cell(h.p[t.id],false,h.wk>=of?{elim:true}:null)).join('')}${cell(cur[t.id],true,st[t.id])}<td class="r num oh-d">${chg(t)}</td></tr>${i===po-1?`<tr class="oh-cut"><td colspan="${ODDS_HIST.length+3}"></td></tr>`:''}`;}).join('')}</tbody></table></div>
+    <p class="note">Each column is the playoff chance after that week, rebuilt using only the games played by then. "Now" also uses this week's lineups and live scores. Teams are sorted by their chance now, and the dashed line marks the top ${po}. The last column shows the change since Week ${last.wk}.</p></div>`;
 }
 
 // ----- What needs to happen: exact playoff and bye scenarios for the last regular-season week -----
