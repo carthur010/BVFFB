@@ -10,6 +10,10 @@ on:
     - cron: "17 15 * * 0"
   workflow_dispatch:
 
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
 permissions:
   contents: write
 
@@ -59,5 +63,6 @@ jobs:
             git config user.name "bvffb-bot"
             git config user.email "bvffb-bot@users.noreply.github.com"
             git commit -m "Refresh league data $(date -u +%Y-%m-%d)"
+            git pull --rebase
             git push
           fi

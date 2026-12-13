@@ -1,0 +1,53 @@
+name: Live scores
+
+# Every 15 minutes while NFL games are on (times are UTC; ET is UTC-5 in season):
+# Sunday 1pm-midnight, Monday and Thursday nights, and Saturday games late in the season.
+on:
+  schedule:
+    - cron: "*/15 18-23 * * 0"
+    - cron: "*/15 0-4 * * 1"
+    - cron: "*/15 1-4 * * 2"
+    - cron: "*/15 1-4 * * 5"
+    - cron: "*/15 18-23 * * 6"
+    - cron: "*/15 0-4 * * 0"
+  workflow_dispatch:
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull live scores
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          SWID: ${{ secrets.SWID }}
+        run: python3 scripts/update_live.py
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Safety check
+        run: |
+          npm install --no-save --silent jsdom@24
+          node scripts/smoke.js
+      - name: Commit if anything changed
+        run: |
+          git add data/live.json
+          if git diff --cached --quiet; then
+            echo "No change."
+          else
+            git config user.name "bvffb-bot"
+            git config user.email "bvffb-bot@users.noreply.github.com"
+            git commit -m "Live scores $(date -u +%H:%M) UTC"
+            git pull --rebase
+            git push
+          fi

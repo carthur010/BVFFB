@@ -527,6 +527,8 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .wn-tb{font-size:12.5px;color:var(--muted)}.wn-tb b{color:var(--ink);font-weight:600}
 @media (max-width:900px){.wn-grid{grid-template-columns:1fr}}
 
+.mu-live{margin-bottom:6px;font-size:14px}.mu-live .pill{font-size:10px}
+.live-bar{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 14px;font-size:14px}
 </style>
 </head>
 <body>
@@ -2504,7 +2506,13 @@ function nowModel(){
   const LU=window.LINEUPS, LW=(LU&&LU.y===S.y)?LU.wk:null, lproj={};
   if(LW!=null) list.forEach(t=>{const r=LU.teams[t.id]; if(r) lproj[t.id]=sum(r.map(x=>.7*(x.espn??x.ours)+.3*x.ours));});
   const LSD=21.7, LWT=.85;
-  const tm=(t,wk)=>{const m=model[t.id]; if(wk===LW&&lproj[t.id]!=null) return {mu:LWT*lproj[t.id]+(1-LWT)*m.mu, sd:LSD, lu:true}; return {mu:m.mu, sd:Math.sqrt(m.sig**2+m.se**2), lu:false};};
+  // live scores (refreshed every 15 minutes during games): projected final = current points + what's left to play
+  const LV=window.LIVE, liveOK=LV&&LV.y===S.y&&(Date.now()-new Date(LV.U))<36e5*6, LIVEW=liveOK?LV.wk:null, live={};
+  if(liveOK) LV.games.forEach(g=>[g.h,g.a].forEach(x=>{if(x.pts>0||g.final) live[x.id]={...x,final:g.final};}));
+  const tm=(t,wk)=>{const m=model[t.id];
+    if(wk===LIVEW&&live[t.id]){const L=live[t.id], base=(wk===LW&&lproj[t.id]!=null)?lproj[t.id]:m.mu; const frac=L.final?0:Math.max(.02,Math.min(1,L.rest/Math.max(1,base)));
+      return {mu:L.final?L.pts:L.proj, sd:L.final?.01:LSD*Math.sqrt(frac), lu:true, live:L};}
+    if(wk===LW&&lproj[t.id]!=null) return {mu:LWT*lproj[t.id]+(1-LWT)*m.mu, sd:LSD, lu:true}; return {mu:m.mu, sd:Math.sqrt(m.sig**2+m.se**2), lu:false};};
   const winP=(a,b,wk)=>{const A=tm(a,wk),B=tm(b,wk); return Phi((A.mu-B.mu)/Math.sqrt(A.sd**2+B.sd**2));};
   // simulation
   let seed=20261111; const rnd=()=>{seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296;};
@@ -2516,7 +2524,8 @@ function nowModel(){
     MU={}; list.forEach(t=>MU[t.id]=model[t.id].mu+model[t.id].se*norm());
     const W={},PF={}; list.forEach(t=>{W[t.id]=t.w+t.t/2; PF[t.id]=t.pf;});
     const won={};
-    up.forEach(g=>{const lu=g.wk===LW&&lproj[g.ht.id]!=null&&lproj[g.at.id]!=null; const a=lu?LWT*lproj[g.ht.id]+(1-LWT)*MU[g.ht.id]+LSD*norm():draw(g.ht.id), b=lu?LWT*lproj[g.at.id]+(1-LWT)*MU[g.at.id]+LSD*norm():draw(g.at.id); PF[g.ht.id]+=a; PF[g.at.id]+=b; if(a>b)W[g.ht.id]++; else W[g.at.id]++; if(g.wk===nxW){won[g.ht.id]=a>b; won[g.at.id]=!(a>b);}});
+    up.forEach(g=>{ if(g.wk===LIVEW&&live[g.ht.id]&&live[g.at.id]){const A=tm(g.ht,g.wk), B=tm(g.at,g.wk), a=A.mu+A.sd*norm(), b=B.mu+B.sd*norm(); PF[g.ht.id]+=a; PF[g.at.id]+=b; if(a>b)W[g.ht.id]++; else W[g.at.id]++; if(g.wk===nxW){won[g.ht.id]=a>b; won[g.at.id]=!(a>b);} return;}
+      const lu=g.wk===LW&&lproj[g.ht.id]!=null&&lproj[g.at.id]!=null; const a=lu?LWT*lproj[g.ht.id]+(1-LWT)*MU[g.ht.id]+LSD*norm():draw(g.ht.id), b=lu?LWT*lproj[g.at.id]+(1-LWT)*MU[g.at.id]+LSD*norm():draw(g.at.id); PF[g.ht.id]+=a; PF[g.at.id]+=b; if(a>b)W[g.ht.id]++; else W[g.at.id]++; if(g.wk===nxW){won[g.ht.id]=a>b; won[g.at.id]=!(a>b);}});
     const order=list.map(t=>t.id).sort((x,y)=>W[y]-W[x]||PF[y]-PF[x]);
     order.forEach((id,i)=>{if(!(id in won))return; const c=cond[id]; if(won[id]){c.w++; if(i<po)c.wpo++; if(i<2)c.wbye++;} else {c.l++; if(i<po)c.lpo++; if(i<2)c.lbye++;}});
     order.forEach((id,i)=>{const r=res[id]; r.w+=W[id]; r.pf+=PF[id]; r.seed+=i+1; if(i<po)r.po++; if(i<2)r.bye++;});
@@ -2551,7 +2560,7 @@ function nowModel(){
   const rankByWeek=[]; for(let w=1;w<=lastWk;w++){ const W={},PF={}; list.forEach(t=>{W[t.id]=0;PF[t.id]=0;});
     reg.filter(g=>g.wk<=w).forEach(g=>{PF[g.ht.id]+=g.hs; PF[g.at.id]+=g.as; if(g.hs>g.as)W[g.ht.id]++; else if(g.as>g.hs)W[g.at.id]++; else {W[g.ht.id]+=.5;W[g.at.id]+=.5;}});
     const o=list.map(t=>t.id).sort((x,y)=>W[y]-W[x]||PF[y]-PF[x]); rankByWeek.push(Object.fromEntries(o.map((id,i)=>[id,i+1])));}
-  NOWM={S,list,reg,po,G,lastWk,sc,model,up,remaining,winP,tm,LW,res,N,status,sos,pNow,rankByWeek,lgM,cond,nxW};
+  NOWM={S,list,reg,po,G,lastWk,sc,model,up,remaining,winP,tm,LW,live,LIVEW,LV:liveOK?LV:null,res,N,status,sos,pNow,rankByWeek,lgM,cond,nxW};
   return NOWM;
 }
 function vNow(){
@@ -2569,7 +2578,9 @@ function vNow(){
     let hist='First meeting'; if(h&&h.n){const lead=h.w>h.l?`${M[a.m].short} leads ${h.w}-${h.l}${h.t?'-'+h.t:''}`:h.l>h.w?`${M[b.m].short} leads ${h.l}-${h.w}${h.t?'-'+h.t:''}`:`Tied ${h.w}-${h.l}`; const L=h.list[h.list.length-1]; const lw=L.r==='W'?a.m:b.m;
       hist=`${lead} all-time · last met ${L.y} Wk ${L.wk}, ${esc(M[lw].short)} won ${f2(Math.max(L.ms,L.os))}-${f2(Math.min(L.ms,L.os))}`;}
     const side=(t,p)=>`<div class="mu-side"><div>${tm(t)}</div><div class="sub">${rec(t.w,t.l,t.t)} · ${f1(t.ppg)} PPG · form ${form(t)||'–'}</div><div class="mu-p num ${p>=.5?'fav':''}">${f0(p*100)}%</div></div>`;
-    return `<div class="mu">${side(a,pa)}<div class="mu-vs">vs</div>${side(b,1-pa)}<div class="mu-foot">${hist}<br><span class="sub">Favorite: ${esc(M[fav.m].short)} (${f0(fp*100)}%)</span><div style="margin-top:10px"><a class="chip" href="#matchup-${a.id}-${b.id}">Matchup preview ›</a></div></div></div>`;};
+    const La=NM.LIVEW===g.wk&&NM.live[a.id], Lb=NM.LIVEW===g.wk&&NM.live[b.id];
+    const liveLine=La||Lb?`<div class="mu-live"><span class="pill ${La&&La.final&&Lb&&Lb.final?'p-po':'p-live'}">${La&&La.final&&Lb&&Lb.final?'Final':'Live'}</span> <b class="num">${f2(La?La.pts:0)} – ${f2(Lb?Lb.pts:0)}</b>${La&&La.final&&Lb&&Lb.final?'':` <span class="sub">projected ${f1(La?La.proj:0)} – ${f1(Lb?Lb.proj:0)} · ${(La?La.left:0)} vs ${(Lb?Lb.left:0)} players left</span>`}</div>`:'';
+    return `<div class="mu">${side(a,pa)}<div class="mu-vs">vs</div>${side(b,1-pa)}<div class="mu-foot">${liveLine}${hist}<br><span class="sub">Favorite: ${esc(M[fav.m].short)} (${f0(fp*100)}%)</span><div style="margin-top:10px"><a class="chip" href="#matchup-${a.id}-${b.id}">Matchup preview ›</a></div></div></div>`;};
   // ---- playoff odds table
   const odds=list.map(t=>{const r=res[t.id], st=status[t.id]; const ew=r.w/N; return {t,po:r.po,bye:r.bye,title:r.title,final:r.final,ew,el:G-ew,seedAvg:r.seed/N,st,sos:sos[t.id],rem:remaining[t.id]};});
   const sosRank=odds.filter(o=>!isNaN(o.sos)).slice().sort((a,b)=>b.sos-a.sos);
@@ -2645,6 +2656,7 @@ function vNow(){
   const lk=t=>`<div class="rec-row" style="grid-template-columns:1fr auto"><span>${mlink(t.m)}<div class="sub">${rec(t.w,t.l,t.t)} · all-play ${f0(t.ap.w)}-${f0(t.ap.l)}</div></span><span class="val ${t.luck>=0?'pos':'neg'}">${sgn(t.luck)}</span></div>`;
   const standRows=stand.map((t,k)=>`<tr><td class="r num">${t.seed}</td><td class="pin">${tm(t)}</td><td class="r num">${rec(t.w,t.l,t.t)}</td><td class="r num">${f2(t.pf)}</td><td class="r num">${f2(t.pa)}</td><td class="r num"><span class="${(C[t.m].curStreak||'')[0]==='W'?'pos':'neg'}">${C[t.m].curStreak||''}</span></td></tr>${k===po-1?`<tr><td colspan="6" style="padding:0;border-bottom:2px dashed var(--accent)"></td></tr>`:''}`).join('');
   return `
+  ${NM.LV&&NM.LV.on?`<div class="live-bar"><span class="pill p-live">Live</span> Week ${NM.LV.wk} is in progress. Scores, win chances and playoff odds update about every 15 minutes · last update ${new Date(NM.LV.U).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</div>`:''}
   <div class="head"><div><h2>${CUR} Season</h2><p class="lede">Through Week ${lastWk} of ${G}. ${esc(M[stand[0].m].short)} leads at ${rec(stand[0].w,stand[0].l,stand[0].t)}. ${G-lastWk>0?`${G-lastWk} week${G-lastWk>1?'s':''} left before the ${po}-team playoff.`:'Regular season is done.'}</p></div><a class="chip" href="#season-${CUR}">Every week's results</a></div>
   ${liveBracket()}
   ${recapCard()}
@@ -2798,7 +2810,8 @@ window.ROUTE=route; window.RESETNOW=()=>{NOWM=null; BSIM=null;};
 window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0);});
 route();
 };
-window.LINEUPS=null; window.WEEKS=null; window.HIST=null; window.HIST_LOADING=false;
+window.LINEUPS=null; window.WEEKS=null; window.LIVE=null;
+fetch("data/live.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.LIVE=j; if(j&&window.ROUTE&&(location.hash==='#now'||location.hash.startsWith('#matchup'))){window.RESETNOW&&window.RESETNOW(); const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{}); window.HIST=null; window.HIST_LOADING=false;
 window.needHist=()=>{ if(window.HIST||window.HIST_LOADING) return; window.HIST_LOADING=true;
   fetch("data/history.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.HIST=j||{P:{},D:{},T:[],W:[],R:[]}; window.HIST_LOADING=false; if(window.ROUTE){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{window.HIST={P:{},D:{},T:[],W:[],R:[]};}); };
 fetch("data/weeks.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.WEEKS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#game')||location.hash==='#now')){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
