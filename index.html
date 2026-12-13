@@ -518,6 +518,7 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .wn-big{font-family:var(--display);font-size:30px;font-weight:700;line-height:1;text-align:right;color:var(--muted)}.wn-big.fav{color:var(--accent)}.wn-big span{display:block;font-family:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
 .wn-bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:2px}.wn-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}.wn-bar.low i{background:var(--muted)}
 .wn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.wn-wc{font-size:12px;font-weight:700;color:var(--ink);background:var(--soft);padding:1px 7px;border-radius:999px}
 .wn-live{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
 .wn-pan{border-radius:8px;padding:9px 11px;border-left:4px solid var(--line);background:var(--soft);display:flex;flex-direction:column;gap:4px}
 .wn-pan.ok,.wn-pan.safe{background:var(--good-bg);border-left-color:var(--good)}.wn-pan.no{background:var(--bad-bg);border-left-color:var(--bad)}.wn-pan.mid{background:#fff8e6;border-left-color:#e0a800}
@@ -2218,7 +2219,7 @@ function playoffPicture(){
     <div class="wn-set">${settled.map(r=>`<span class="wn-chip"><span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)}</span>`).join('')}</div>
     <div class="mu-grid">${alive.map(r=>`<div class="wn-card">
       <div class="wn-head"><span class="tl-row">${tlogo(r.t,30)}<span><b>${esc(r.t.n)}</b><div class="sub">${mlink(r.t.m)}</div></span></span><div class="wn-big num ${r.p>=.5?'fav':''}">${pr(r.p,false)}<span>playoff chance</span></div></div>
-      <div class="wn-meta">${rec(r.t.w,r.t.l,r.t.t)} · plays ${esc(r.opp.n)} ${liveTxt(r)}</div>
+      <div class="wn-meta">${rec(r.t.w,r.t.l,r.t.t)} · plays ${esc(r.opp.n)}</div><div class="wn-meta">${liveTxt(r)}<span class="wn-wc">${f0(NM.winP(r.t,r.opp,wks[0])*100)}% to win</span></div>
       ${line('If they win',r.win)}${line('If they lose',r.loss)}
       ${r.bye?`<div class="wn-bye">★ ${r.bye}</div>`:''}
       ${tbTxt(r)}</div>`).join('')}</div>
