@@ -510,6 +510,22 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .wnh-who .wnh-p{font-family:var(--display);font-size:22px;font-weight:700;margin-top:2px}
 .wnh-what{display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
 @media (max-width:600px){.wnh-row{grid-template-columns:1fr}}
+.wn-set{display:flex;flex-wrap:wrap;gap:8px 16px;margin-bottom:14px}.wn-chip{display:inline-flex;align-items:center;gap:6px;font-size:14px}
+.wn-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.wn-card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.wn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.wn-name{font-family:var(--display);font-size:20px;font-weight:700;text-transform:uppercase}
+.wn-big{font-family:var(--display);font-size:30px;font-weight:700;line-height:1;text-align:right}.wn-big span{display:block;font-family:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
+.wn-line{display:grid;grid-template-columns:86px 88px 1fr 40px;gap:8px;align-items:center;font-size:14px;padding:6px 0;border-top:1px solid var(--line)}
+.wn-lab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.wn-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:3px 6px;border-radius:5px}
+.wn-tag.ok{background:var(--good-bg);color:var(--good)}.wn-tag.no{background:var(--bad-bg);color:var(--bad)}.wn-tag.mid{background:#fff4d6;color:#8a6100}
+:root[data-theme="dark"] .wn-tag.mid{background:#3b3216;color:#f0d27a}
+.wn-p{text-align:right;color:var(--muted);font-size:13px}
+.wn-bye{font-size:13px;color:var(--gold);font-weight:600}
+.wn-tb{font-size:12.5px;color:var(--muted)}.wn-tb b{color:var(--ink);font-weight:600}
+@media (max-width:900px){.wn-grid{grid-template-columns:1fr}}
+@media (max-width:500px){.wn-line{grid-template-columns:80px 1fr 40px}.wn-line .wn-txt{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -2137,51 +2153,55 @@ function playoffPicture(){
       if(eq(a.m.map((v,k)=>v&&b.m[k]&&c.m[k]))) return [[a,b,c]]; if(eq(a.m.map((v,k)=>v||b.m[k]||c.m[k]))) return [[a],[b],[c]];}
     return null;
   };
-  const winsTxt=lit=>`${nm(lit.t)} wins`;
-  const condTxt=c=>c.length===1?(c[0].length===1?winsTxt(c[0][0]):c[0].length===2?`${winsTxt(c[0][0])} and ${winsTxt(c[0][1])}`:`${winsTxt(c[0][0])}, ${winsTxt(c[0][1])} and ${winsTxt(c[0][2])}`)
-    :c.length===2?`${winsTxt(c[0][0])} or ${winsTxt(c[1][0])}`:`${winsTxt(c[0][0])}, ${winsTxt(c[1][0])} or ${winsTxt(c[2][0])}`;
+  const loser=lit=>G[lit.i][lit.side==='ht'?'at':'ht'];
+  const list3=a=>a.length===1?a[0]:a.length===2?`${a[0]} and ${a[1]}`:`${a.slice(0,-1).join(', ')} and ${a[a.length-1]}`;
+  const listOr=a=>a.length===1?a[0]:a.length===2?`${a[0]} or ${a[1]}`:`${a.slice(0,-1).join(', ')} or ${a[a.length-1]}`;
+  // turn a condition into plain words about the rivals: "Matt or Jack C. loses", "Matt and Jack C. both lose"
+  const needTxt=c=>{ if(c.length===1){const ls=c[0].map(l=>nm(loser(l))); return ls.length===1?`${ls[0]} loses`:`${list3(ls)} all lose`;}
+    const ls=c.map(x=>nm(loser(x[0]))); return `${listOr(ls)} loses`; };
+  const winTxt=c=>{ if(c.length===1){const ws=c[0].map(l=>nm(l.t)); return ws.length===1?`${ws[0]} wins`:`${list3(ws)} all win`;}
+    const ws=c.map(x=>nm(x[0].t)); return `${listOr(ws)} wins`; };
   const describe=(subset,gi,want)=>{
     const others=G.map((_,i)=>i).filter(i=>i!==gi), ok=subset.map(want);
     if(ok.every(Boolean)) return {all:true}; if(!ok.some(Boolean)) return {none:true};
-    const c=findCond(subset,others,ok); if(c) return {txt:`if ${condTxt(c)}`};
-    const nc=findCond(subset,others,ok.map(v=>!v)); if(nc) return {txt:`unless ${condTxt(nc)}`};
-    return {txt:`in ${ok.filter(Boolean).length} of the ${ok.length} ways the other games can go`};
+    const c=findCond(subset,others,ok); if(c) return {txt:`if ${needTxt(c)}`};
+    const nc=findCond(subset,others,ok.map(v=>!v)); if(nc) return {txt:`unless ${winTxt(nc)}`};
+    return {txt:`with some help (${ok.filter(Boolean).length} of ${ok.length} ways)`};
   };
   const rows=stand.map(t=>{
     const gi=G.findIndex(g=>g.ht===t||g.at===t), opp=gi<0?null:(G[gi].ht===t?G[gi].at:G[gi].ht);
-    const r=res[t.id], pPO=r.po/N, pBye=r.bye/N, c=cond[t.id];
+    const r=res[t.id], c=cond[t.id];
     const all=outcomes.map(o=>o.st[t.id].po), allB=outcomes.map(o=>o.st[t.id].bye);
-    let badge, lines=[];
-    if(all.every(v=>v==='in')) badge=allB.every(v=>v==='in')?['Clinched a bye','p-champ']:['Clinched','p-po'];
-    else if(all.every(v=>v==='out')) badge=['Eliminated','p-miss'];
-    else badge=null;
-    const say=(won,subsetWin)=>{ if(gi<0) return null;
-      const sub=outcomes.filter(o=>(o.win[gi]===t)===won);
-      const d=describe(sub,gi,o=>o.st[t.id].po==='in'), dp=describe(sub,gi,o=>o.st[t.id].po!=='out');
-      const pr=won?(c.w?c.wpo/c.w:null):(c.l?c.lpo/c.l:null), pct=pr==null?'':` <span class="sub">(${f0(pr*100)}% in the sims)</span>`;
-      const head=won?`<b>Win</b> vs ${nm(opp)}`:`<b>Lose</b> to ${nm(opp)}`;
-      if(d.all) return `${head}: in.${pct}`;
-      if(dp.none) return `${head}: out.`;
-      const tiedWith=[...new Set(sub.filter(o=>o.st[t.id].po==='pts').flatMap(o=>o.tied[t.id]))].filter(o=>o!==t);
-      const ahead=tiedWith.filter(o=>t.pf>pfNow[o.id]).sort((a,b)=>pfNow[b.id]-pfNow[a.id]), behind=tiedWith.filter(o=>t.pf<=pfNow[o.id]).sort((a,b)=>pfNow[a.id]-pfNow[b.id]);
-      const ptsTxt=tiedWith.length?` <span class="sub">If it comes down to points: ${ahead.length?`${nm(t)} ${M[t.m].short.includes('&')?'are':'is'} ahead of ${ahead.map(o=>`${nm(o)} by ${f1(t.pf-pfNow[o.id])}`).join(', ')}`:''}${ahead.length&&behind.length?'; ':''}${behind.length?`behind ${behind.map(o=>`${nm(o)} by ${f1(pfNow[o.id]-t.pf)}`).join(', ')}`:''}.</span>`:'';
-      if(d.none) return `${head}: needs a points tiebreaker.${ptsTxt}${pct}`;
-      return `${head}: in ${d.txt}.${ptsTxt}${pct}`;
-    };
-    if(!badge){ lines=[say(true),say(false)].filter(Boolean); }
-    // bye scenarios for teams still alive for one
+    if(all.every(v=>v==='in')) return {t,badge:allB.every(v=>v==='in')?['Clinched a bye','p-champ']:['Clinched a spot','p-po']};
+    if(all.every(v=>v==='out')) return {t,badge:['Eliminated','p-miss']};
+    const tb=new Set(); outcomes.forEach(o=>{if(o.st[t.id].po==='pts') o.tied[t.id].forEach(x=>tb.add(x));});
+    const tbAhead=[...tb].filter(o=>t.pf>o.pf), tbBehind=[...tb].filter(o=>t.pf<=o.pf);
+    const res2=won=>{const sub=outcomes.filter(o=>(o.win[gi]===t)===won);
+      const d=describe(sub,gi,o=>o.st[t.id].po==='in'), canPts=sub.some(o=>o.st[t.id].po==='pts');
+      const p=won?(c.w?c.wpo/c.w:0):(c.l?c.lpo/c.l:0);
+      let cls, tag, txt;
+      if(d.all){cls='ok'; tag='In'; txt='Clinches a playoff spot';}
+      else if(d.none&&!canPts){cls='no'; tag='Out'; txt='Eliminated';}
+      else if(d.none){cls='mid'; tag='Points'; txt='Can only get in on the points tiebreaker';}
+      else {cls='mid'; tag='Needs help'; txt=`In ${d.txt}${canPts?'; if not, it goes to the points tiebreaker':''}`;}
+      return {cls,tag,txt,p};};
     let bye='';
-    if(!allB.every(v=>v==='in')&&!allB.every(v=>v==='out')&&gi>=0){
-      const sub=outcomes.filter(o=>o.win[gi]===t), d=describe(sub,gi,o=>o.st[t.id].bye==='in');
-      bye=d.all?'Bye: clinches one with a win.':d.none?'Bye: needs a win and a points tiebreaker.':`Bye: gets one with a win ${d.txt}.`;
-    }
-    return {t,badge,lines,bye,pPO,pBye};
+    if(gi>=0&&!allB.every(v=>v==='out')){const sub=outcomes.filter(o=>o.win[gi]===t), d=describe(sub,gi,o=>o.st[t.id].bye==='in');
+      bye=d.all?'Gets a bye with a win':d.none?'':`Gets a bye with a win ${d.txt}`;}
+    return {t,opp,win:res2(true),loss:res2(false),bye,p:r.po/N,tbAhead,tbBehind};
   });
   const alive=rows.filter(r=>!r.badge), settled=rows.filter(r=>r.badge);
-  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>What Needs to Happen</h3><span class="sub">Week ${wks[0]}, the last week of the regular season</span></div>
-    ${settled.length?`<div class="wnh-set">${settled.map(r=>`<span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)} <span class="sub">${rec(r.t.w,r.t.l,r.t.t)}${r.bye?' · '+r.bye:''}</span>`).join('<br>')}</div>`:''}
-    <div class="wnh">${alive.map(r=>`<div class="wnh-row"><div class="wnh-who">${mlink(r.t.m,M[r.t.m].short)}<div class="sub">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.pf)} pts</div><div class="wnh-p num">${f0(r.pPO*100)}%</div></div><div class="wnh-what">${r.lines.map(l=>`<div>${l}</div>`).join('')}${r.bye?`<div class="sub">${r.bye}</div>`:''}</div></div>`).join('')}</div>
-    <p class="note">Top ${po} make the playoffs and the top 2 get a bye. Every combination of this week's ${n} games is checked. When teams finish with the same record, the one with more total points gets the spot, so "points" shows how far apart they are right now. Percentages are from the playoff odds simulations.</p></div>`;
+  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${f0(x.p*100)}%</span></div>`;
+  const tbTxt=r=>{const a=r.tbAhead.map(o=>nm(o)), b=r.tbBehind.map(o=>nm(o)); if(!a.length&&!b.length) return '';
+    return `<div class="wn-tb"><b>Points tiebreaker so far:</b> ${a.length?`ahead of ${list3(a)}`:''}${a.length&&b.length?'; ':''}${b.length?`behind ${list3(b)}`:''}</div>`;};
+  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>What Needs to Happen</h3><span class="sub">Week ${wks[0]} is the last week of the regular season</span></div>
+    <div class="wn-set">${settled.map(r=>`<span class="wn-chip"><span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)}</span>`).join('')}</div>
+    <div class="wn-grid">${alive.map(r=>`<div class="wn-card">
+      <div class="wn-head"><div><div class="wn-name">${mlink(r.t.m,M[r.t.m].short)}</div><div class="sub">${rec(r.t.w,r.t.l,r.t.t)} · plays ${nm(r.opp)}</div></div><div class="wn-big num">${f0(r.p*100)}%<span>playoff chance</span></div></div>
+      ${line('If they win',r.win)}${line('If they lose',r.loss)}
+      ${r.bye?`<div class="wn-bye">★ ${r.bye}</div>`:''}
+      ${tbTxt(r)}</div>`).join('')}</div>
+    <p class="note">Top ${po} make the playoffs and the top 2 get a bye. Teams with the same record are separated by total points for the season. The percentages come from the playoff simulations, which also play out the points.</p></div>`;
 }
 
 // ----- Matchup preview page -----
