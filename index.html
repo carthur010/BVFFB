@@ -2489,7 +2489,7 @@ function vNow(){
   // ---- latest week results with rivalry notes
   const wg=reg.filter(g=>g.wk===lastWk);
   const wkHi=wg.flatMap(g=>[[g.ht,g.hs],[g.at,g.as]]).sort((a,b)=>b[1]-a[1])[0];
-  const wkHtml=wg.map(g=>{const h=C[g.win].h2h[g.lose]; return `<div class="gm"><span class="w">${esc(g.wt.n)}</span><span class="num w">${f2(g.ws)}</span><span class="l">${esc(g.lt.n)}</span><span class="num l">${f2(g.ls)}</span><span class="sub" style="grid-column:1/-1">${esc(M[g.win].short)} is now ${rec(h.w,h.l,h.t)} all-time vs ${esc(M[g.lose].short)}</span></div>`;}).join('');
+  const wkHtml=wg.map(g=>{const wm=g.tie?g.h:g.win, lm=g.tie?g.a:g.lose, h=(C[wm]&&C[wm].h2h[lm])||{w:0,l:0,t:0}; return `<div class="gm"><span class="w">${esc(g.wt.n)}</span><span class="num w">${f2(g.ws)}</span><span class="l">${esc(g.lt.n)}</span><span class="num l">${f2(g.ls)}</span><span class="sub" style="grid-column:1/-1">${g.tie?'Tie. ':''}${esc(M[wm].short)} is now ${rec(h.w,h.l,h.t)} all-time vs ${esc(M[lm].short)}</span></div>`;}).join('');
   // ---- weekly awards
   const awards=[]; for(let w=lastWk;w>=1;w--){const gs=reg.filter(g=>g.wk===w); if(!gs.length)continue; const sc2=gs.flatMap(g=>[[g.ht,g.hs],[g.at,g.as]]).sort((a,b)=>b[1]-a[1]); const nt=gs.filter(g=>!g.tie);
     const bl=nt.slice().sort((a,b)=>b.margin-a.margin)[0], cl=nt.slice().sort((a,b)=>a.margin-b.margin)[0];
