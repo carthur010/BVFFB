@@ -516,15 +516,25 @@ td.oh{background:color-mix(in srgb,var(--good) calc(var(--p)*45%),transparent);f
 .wn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .wn-name{font-family:var(--display);font-size:20px;font-weight:700;text-transform:uppercase}
 .wn-big{font-family:var(--display);font-size:30px;font-weight:700;line-height:1;text-align:right;color:var(--muted)}.wn-big.fav{color:var(--accent)}.wn-big span{display:block;font-family:inherit;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-top:3px}
-.wn-line{display:grid;grid-template-columns:84px 1fr 38px;gap:10px;align-items:center;font-size:13.5px;line-height:1.4;padding:8px 0 4px;border-top:1px solid var(--line)}
-.wn-lt{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.wn-bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-top:2px}.wn-bar i{display:block;height:100%;background:var(--accent);border-radius:3px}.wn-bar.low i{background:var(--muted)}
+.wn-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.wn-live{font-size:11px;font-weight:800;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.wn-pan{border-radius:8px;padding:9px 11px;border-left:4px solid var(--line);background:var(--soft);display:flex;flex-direction:column;gap:4px}
+.wn-pan.ok,.wn-pan.safe{background:var(--good-bg);border-left-color:var(--good)}.wn-pan.no{background:var(--bad-bg);border-left-color:var(--bad)}.wn-pan.mid{background:#fff8e6;border-left-color:#e0a800}
+:root[data-theme="dark"] .wn-pan.mid{background:#2e2814;border-left-color:#c9a227}
+.wn-ph{display:flex;align-items:center;gap:8px}
 .wn-lab{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.wn-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;text-align:center;padding:3px 6px;border-radius:5px}
-.wn-tag.ok{background:var(--good-bg);color:var(--good)}.wn-tag.safe{background:var(--good-bg);color:var(--good);opacity:.85}.wn-tag.no{background:var(--bad-bg);color:var(--bad)}.wn-tag.mid{background:#fff4d6;color:#8a6100}
-:root[data-theme="dark"] .wn-tag.mid{background:#3b3216;color:#f0d27a}
-.wn-p{text-align:right;color:var(--muted);font-size:13px}
-.wn-bye{font-size:13px;color:var(--gold);font-weight:600}
-.wn-tb{font-size:12.5px;color:var(--muted)}.wn-tb b{color:var(--ink);font-weight:600}
+.wn-tag{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;padding:2px 7px;border-radius:999px;background:var(--surface)}
+.wn-tag.ok,.wn-tag.safe{color:var(--good)}.wn-tag.no{color:var(--bad)}.wn-tag.mid{color:#8a6100}
+:root[data-theme="dark"] .wn-tag{background:rgba(0,0,0,.25)}:root[data-theme="dark"] .wn-tag.mid{color:#f0d27a}
+.wn-p{margin-left:auto;font-family:var(--display);font-size:20px;font-weight:700;line-height:1}
+.wn-pan.ok .wn-p,.wn-pan.safe .wn-p{color:var(--good)}.wn-pan.no .wn-p{color:var(--bad)}.wn-pan.mid .wn-p{color:#8a6100}:root[data-theme="dark"] .wn-pan.mid .wn-p{color:#f0d27a}
+.wn-txt{font-size:13.5px;font-weight:600;line-height:1.35;color:var(--ink)}.wn-sub{font-size:12.5px;line-height:1.35;color:var(--muted)}
+.wn-bye{font-size:12.5px;color:var(--gold);font-weight:700;display:flex;gap:6px;align-items:center}
+.wn-tb{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--muted)}
+.wn-tbh{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.wn-tbr{display:grid;grid-template-columns:62px 1fr;gap:6px;align-items:start}.wn-tbr>b{font-weight:600;color:var(--ink);padding-top:2px}.wn-tbr>span{display:flex;flex-wrap:wrap;gap:4px}
+.wn-ch{font-size:11.5px;padding:1px 7px;border-radius:999px;border:1px solid var(--line)}.wn-ch.a{background:var(--good-bg);border-color:transparent;color:var(--good)}.wn-ch.b{background:var(--bad-bg);border-color:transparent;color:var(--bad)}
 @media (max-width:900px){.wn-grid{grid-template-columns:1fr}}
 
 .mu-live{margin-bottom:6px;font-size:14px}.mu-live .pill{font-size:10px}
@@ -2183,12 +2193,13 @@ function playoffPicture(){
       const d=describe(sub,gi,o=>o.st[t.id].po==='in'), canPts=sub.some(o=>o.st[t.id].po==='pts');
       const p=won?(c.w?c.wpo/c.w:0):(c.l?c.lpo/c.l:0);
       let cls, tag, txt;
-      if(d.all){cls='ok'; tag='In'; txt='Clinches a playoff spot'; return {cls,tag,txt,p:1};}
-      else if(d.none&&!canPts){cls='no'; tag='Out'; txt='Eliminated'; return {cls,tag,txt,p:0};}
+      let note='';
+      if(d.all){cls='ok'; tag='In'; txt='Clinches a playoff spot'; return {cls,tag,txt,sub:note,p:1};}
+      else if(d.none&&!canPts){cls='no'; tag='Out'; txt='Eliminated'; return {cls,tag,txt,sub:note,p:0};}
       else if(d.none){cls='mid'; tag='Points'; txt='Can only get in on the points tiebreaker';}
-      else if(p>=.995&&canPts){cls='safe'; tag='Safe'; txt=`In ${d.txt}. If not, it goes to the points tiebreaker, and they're far enough ahead on points that only a collapse would knock them out`;}
-      else {cls='mid'; tag='Needs help'; txt=`In ${d.txt}${canPts?'; if not, it goes to the points tiebreaker':''}`;}
-      return {cls,tag,txt,p};};
+      else if(p>=.995&&canPts){cls='safe'; tag='Safe'; txt=`In ${d.txt}`; note=`If not, it goes to the points tiebreaker, and they're far enough ahead on points that only a collapse would knock them out`;}
+      else {cls='mid'; tag='Needs help'; txt=`In ${d.txt}`; note=canPts?'If not, it goes to the points tiebreaker':'';}
+      return {cls,tag,txt,sub:note,p};};
     let bye='';
     if(gi>=0&&!allB.every(v=>v==='out')){const sub=outcomes.filter(o=>o.win[gi]===t), d=describe(sub,gi,o=>o.st[t.id].bye==='in');
       bye=d.all?'Gets a bye with a win':d.none?'':`Gets a bye with a win ${d.txt}`;}
@@ -2196,13 +2207,17 @@ function playoffPicture(){
   });
   const alive=rows.filter(r=>!r.badge), settled=rows.filter(r=>r.badge);
   const pr=(p,sure)=>sure?f0(p*100)+'%':p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
-  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lt"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span></span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${pr(x.p,x.cls==='ok'||x.cls==='no')}</span></div>`;
+  const line=(lab,x)=>`<div class="wn-pan ${x.cls}"><div class="wn-ph"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span><span class="wn-p num">${pr(x.p,x.cls==='ok'||x.cls==='no')}</span></div><div class="wn-txt">${x.txt}</div>${x.sub?`<div class="wn-sub">${x.sub}</div>`:''}</div>`;
   const tbTxt=r=>{const a=r.tbAhead.map(o=>nm(o)), b=r.tbBehind.map(o=>nm(o)); if(!a.length&&!b.length) return '';
-    return `<div class="wn-tb"><b>Points tiebreaker so far:</b> ${a.length?`ahead of ${list3(a)}`:''}${a.length&&b.length?'; ':''}${b.length?`behind ${list3(b)}`:''}</div>`;};
+    return `<div class="wn-tb"><span class="wn-tbh">Points tiebreaker so far</span>${a.length?`<div class="wn-tbr"><b>Ahead of</b><span>${a.map(x=>`<span class="wn-ch a">${x}</span>`).join('')}</span></div>`:''}${b.length?`<div class="wn-tbr"><b>Behind</b><span>${b.map(x=>`<span class="wn-ch b">${x}</span>`).join('')}</span></div>`:''}</div>`;};
+  const liveTxt=r=>{const L=NM.LIVEW===wks[0]&&NM.live; if(!L||!r.opp||!L[r.t.id]||!L[r.opp.id]) return ''; const a=L[r.t.id], b=L[r.opp.id];
+    return `<span class="wn-live">${a.final?'Final':'Live'} ${f1(a.pts)}–${f1(b.pts)}</span>`;};
   return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>What Needs to Happen</h3><span class="sub">Week ${wks[0]} is the last week of the regular season</span></div>
     <div class="wn-set">${settled.map(r=>`<span class="wn-chip"><span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)}</span>`).join('')}</div>
     <div class="mu-grid">${alive.map(r=>`<div class="wn-card">
-      <div class="wn-head"><div><span class="tl-row">${tlogo(r.t,26)}<span><b>${esc(r.t.n)}</b><div class="sub">${mlink(r.t.m)}</div></span></span><div class="sub" style="margin-top:4px">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.ppg)} PPG · plays ${esc(r.opp.n)}</div></div><div class="wn-big num ${r.p>=.5?'fav':''}">${pr(r.p,false)}<span>playoff chance</span></div></div>
+      <div class="wn-head"><span class="tl-row">${tlogo(r.t,30)}<span><b>${esc(r.t.n)}</b><div class="sub">${mlink(r.t.m)}</div></span></span><div class="wn-big num ${r.p>=.5?'fav':''}">${pr(r.p,false)}<span>playoff chance</span></div></div>
+      <div class="wn-bar ${r.p>=.5?'':'low'}"><i style="width:${Math.max(1,r.p*100)}%"></i></div>
+      <div class="wn-meta">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.ppg)} PPG · plays ${esc(r.opp.n)} ${liveTxt(r)}</div>
       ${line('If they win',r.win)}${line('If they lose',r.loss)}
       ${r.bye?`<div class="wn-bye">★ ${r.bye}</div>`:''}
       ${tbTxt(r)}</div>`).join('')}</div>
