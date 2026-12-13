@@ -2181,8 +2181,8 @@ function playoffPicture(){
       const d=describe(sub,gi,o=>o.st[t.id].po==='in'), canPts=sub.some(o=>o.st[t.id].po==='pts');
       const p=won?(c.w?c.wpo/c.w:0):(c.l?c.lpo/c.l:0);
       let cls, tag, txt;
-      if(d.all){cls='ok'; tag='In'; txt='Clinches a playoff spot';}
-      else if(d.none&&!canPts){cls='no'; tag='Out'; txt='Eliminated';}
+      if(d.all){cls='ok'; tag='In'; txt='Clinches a playoff spot'; return {cls,tag,txt,p:1};}
+      else if(d.none&&!canPts){cls='no'; tag='Out'; txt='Eliminated'; return {cls,tag,txt,p:0};}
       else if(d.none){cls='mid'; tag='Points'; txt='Can only get in on the points tiebreaker';}
       else {cls='mid'; tag='Needs help'; txt=`In ${d.txt}${canPts?'; if not, it goes to the points tiebreaker':''}`;}
       return {cls,tag,txt,p};};
@@ -2192,13 +2192,14 @@ function playoffPicture(){
     return {t,opp,win:res2(true),loss:res2(false),bye,p:r.po/N,tbAhead,tbBehind};
   });
   const alive=rows.filter(r=>!r.badge), settled=rows.filter(r=>r.badge);
-  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lt"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span></span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${f0(x.p*100)}%</span></div>`;
+  const pr=(p,sure)=>sure?f0(p*100)+'%':p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
+  const line=(lab,x)=>`<div class="wn-line"><span class="wn-lt"><span class="wn-lab">${lab}</span><span class="wn-tag ${x.cls}">${x.tag}</span></span><span class="wn-txt">${x.txt}</span><span class="wn-p num">${pr(x.p,x.cls!=='mid')}</span></div>`;
   const tbTxt=r=>{const a=r.tbAhead.map(o=>nm(o)), b=r.tbBehind.map(o=>nm(o)); if(!a.length&&!b.length) return '';
     return `<div class="wn-tb"><b>Points tiebreaker so far:</b> ${a.length?`ahead of ${list3(a)}`:''}${a.length&&b.length?'; ':''}${b.length?`behind ${list3(b)}`:''}</div>`;};
   return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>What Needs to Happen</h3><span class="sub">Week ${wks[0]} is the last week of the regular season</span></div>
     <div class="wn-set">${settled.map(r=>`<span class="wn-chip"><span class="pill ${r.badge[1]}">${r.badge[0]}</span> ${mlink(r.t.m,M[r.t.m].short)}</span>`).join('')}</div>
     <div class="mu-grid">${alive.map(r=>`<div class="wn-card">
-      <div class="wn-head"><div><span class="tl-row">${tlogo(r.t,26)}<span><b>${esc(r.t.n)}</b><div class="sub">${mlink(r.t.m)}</div></span></span><div class="sub" style="margin-top:4px">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.ppg)} PPG · plays ${esc(r.opp.n)}</div></div><div class="wn-big num ${r.p>=.5?'fav':''}">${f0(r.p*100)}%<span>playoff chance</span></div></div>
+      <div class="wn-head"><div><span class="tl-row">${tlogo(r.t,26)}<span><b>${esc(r.t.n)}</b><div class="sub">${mlink(r.t.m)}</div></span></span><div class="sub" style="margin-top:4px">${rec(r.t.w,r.t.l,r.t.t)} · ${f1(r.t.ppg)} PPG · plays ${esc(r.opp.n)}</div></div><div class="wn-big num ${r.p>=.5?'fav':''}">${pr(r.p,false)}<span>playoff chance</span></div></div>
       ${line('If they win',r.win)}${line('If they lose',r.loss)}
       ${r.bye?`<div class="wn-bye">★ ${r.bye}</div>`:''}
       ${tbTxt(r)}</div>`).join('')}</div>
