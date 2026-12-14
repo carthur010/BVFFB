@@ -3072,7 +3072,7 @@ function vPlayoffs(){
   const path=t=>{const k=seedOf(t);
     if(k<=2){const q=k===1?[sd(4),sd(5)]:[sd(3),sd(6)]; return `Bye, then winner of ${nm(q[0])}–${nm(q[1])}`;}
     const o=sd({3:6,4:5,5:4,6:3}[k]); const g=k===4||k===5?g4:g3; if(g) return win(g)===t?'Won the quarterfinal':'Lost the quarterfinal';
-    return `QF vs ${nm(o)} · ${pc(wp(t,o,wks[0]))} to win`;};
+    return `1st round vs ${nm(o)} · ${pc(wp(t,o,wks[0]))} to win`;};
   const field=`<div class="pf-grid">${seeds.map((t,k)=>`<div class="pf-card" onclick="location.hash='franchise-${t.m}'" role="link" tabindex="0">
       <div class="pf-top"><span class="pf-seed">${k+1}</span>${stat(t)}</div>
       <div class="pf-team">${tlogo(t,40)}<div class="mr-tx"><b class="mr-name">${esc(t.n)}</b><div class="sub">${nm(t)} · ${rec(t.w,t.l,t.t)} · ${f1(t.ppg)} PPG</div></div></div>
@@ -3188,7 +3188,7 @@ function seedHistory(cur,P){
   return `<div class="card" id="po-seedh"><div class="head" style="margin-bottom:10px"><h3>History by Seed</h3><span class="sub">six-team playoffs · ${ys[0]}–${ys[ys.length-1]} · ${n} seasons</span></div>
     <p class="note" style="margin:0 0 10px">${best} seeds have won the most titles (${st[best].title} of ${n})${low&&low<6?`, and no seed lower than ${low} has won it all`:''}.${wowTxt}${curNote}</p>
     <div class="tblwrap"><table class="pot sht"><thead><tr><th class="r">Seed</th><th>${CUR}</th><th class="r ph-h">Made semis</th><th class="r">Made final</th><th class="r">Titles</th><th class="r ph-h">Playoff W-L</th><th class="ph-h">Champions</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="sh-grid">${mrec('4v5','QF · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','QF · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semi · 1 vs 4/5','1 seed','4/5 seeds')}${mrec('2vQF','Semi · 2 vs 3/6','2 seed','3/6 seeds')}${mrec('final','Final · higher vs lower','higher seed','lower seeds')}</div>
+    <div class="sh-grid">${mrec('4v5','1st Round · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','1st Round · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semi · 1 vs 4/5','1 seed','4/5 seeds')}${mrec('2vQF','Semi · 2 vs 3/6','2 seed','3/6 seeds')}${mrec('final','Final · higher vs lower','higher seed','lower seeds')}</div>
     <p class="note">Records are from the higher seed's side.</p></div>`;
 }
 // ---- 7. history, only for this year's field
