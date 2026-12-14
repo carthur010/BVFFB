@@ -2769,7 +2769,7 @@ function nowModel(){
   if(LW!=null) list.forEach(t=>{const r=LU.teams[t.id]; if(r) lproj[t.id]=sum(r.map(x=>.7*(x.espn??x.ours)+.3*x.ours));});
   const LSD=21.7, LWT=.85;
   // live scores (refreshed every 15 minutes during games): projected final = current points + what's left to play
-  const LV=window.LIVE, liveOK=LV&&LV.y===S.y&&(Date.now()-new Date(LV.U))<36e5*6, LIVEW=liveOK?LV.wk:null, live={};
+  const LV=window.LIVE, liveOK=LV&&LV.y===S.y&&LV.wk>lastWk, LIVEW=liveOK?LV.wk:null, live={};
   if(liveOK) LV.games.forEach(g=>[g.h,g.a].forEach(x=>{if(x.pts>0||g.final) live[x.id]={...x,final:g.final};}));
   const tm=(t,wk)=>{const m=model[t.id];
     if(wk===LIVEW&&live[t.id]){const L=live[t.id], base=(wk===LW&&lproj[t.id]!=null)?lproj[t.id]:m.mu; const frac=L.final?0:Math.max(.02,Math.min(1,L.rest/Math.max(1,base)));
