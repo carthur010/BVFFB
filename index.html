@@ -116,6 +116,11 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .qh{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .qh-t{display:grid;grid-template-columns:30px 1fr auto 1fr 30px;gap:8px;align-items:center}.qh-t span{display:flex;flex-direction:column}.qh-t small{color:var(--muted);font-size:12px}.qh-vs{color:var(--muted);font-size:12px;font-weight:700}
 .qh-row{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:13px;border-top:1px solid var(--line);padding-top:7px}
+.sh-sd{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:900}
+.sh-t{white-space:nowrap}.sh-t b{display:inline-block;min-width:18px}.sh-bar{display:inline-block;vertical-align:middle;width:60px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--muted) 15%,transparent);margin-left:6px;overflow:hidden}.sh-bar i{display:block;height:100%;background:var(--gold)}
+.sh-ch{font-size:12px;min-width:220px;white-space:normal!important;line-height:1.7}.sh-ch a{white-space:nowrap}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
+.sh-m{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.sh-m b{font-size:18px}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
 .po-sh{margin:28px 0 12px;font-size:22px}
@@ -3039,7 +3044,7 @@ function vPlayoffs(){
   const nm=t=>esc(M[t.m].short);
   const go=id=>`onclick="const e=document.getElementById('${id}'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})"`;
   if(S.complete){
-    return `<div class="head"><div><h2>Playoffs</h2><p class="lede">${CUR} is in the books. ${esc(M[S.champ.m].short)} won the title.</p></div></div>${roadBracket(S)}${fieldHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}`;
+    return `<div class="head"><div><h2>Playoffs</h2><p class="lede">${CUR} is in the books. ${esc(M[S.champ.m].short)} won the title.</p></div></div>${roadBracket(S)}${seedHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}${fieldHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}`;
   }
   const locked=!!B;
   const P=(t,k)=>locked?BS.res[t.id][k]/BS.N:NM.res[t.id][k]/N;
@@ -3140,10 +3145,50 @@ function vPlayoffs(){
       <div class="qh-row"><span class="sub">Playoffs</span><span>${po.length?po.map(x=>`<a href="#game-${x.y}-${x.wk}-${x.g.ht.id}">${x.y} ${rn(x.g).toLowerCase()}</a>: ${esc(M[x.r==='W'?a.m:b.m].short)} won`).join('<br>'):'First playoff meeting'}</span></div></div>`;};
   const qh=`<div class="card" id="po-h2h"><div class="head" style="margin-bottom:12px"><h3>Quarterfinal Head-to-Head</h3><span class="sub">${locked?'':'projected matchups · '}Week ${wks[0]}</span></div><div class="qh-grid">${h2hCard(sd(4),sd(5))}${h2hCard(sd(3),sd(6))}</div></div>`;
 
-  const nav=`<nav class="secnav" aria-label="Jump to section">${[live?['po-live','Live']:null,['po-field','The Field'],seedGrid?['po-seeds','Seeding']:null,['po-bracket','Bracket'],['po-path','Path'],race?['po-race','Title Race']:null,['po-h2h','Head-to-Head'],['po-hist','History']].filter(Boolean).map(x=>`<button type="button" data-sec="${x[0]}" ${go(x[0])}>${x[1]}</button>`).join('')}</nav>`;
+  const nav=`<nav class="secnav" aria-label="Jump to section">${[live?['po-live','Live']:null,['po-field','The Field'],seedGrid?['po-seeds','Seeding']:null,['po-bracket','Bracket'],['po-path','Path'],race?['po-race','Title Race']:null,['po-h2h','Head-to-Head'],['po-seedh','By Seed'],['po-hist','History']].filter(Boolean).map(x=>`<button type="button" data-sec="${x[0]}" ${go(x[0])}>${x[1]}</button>`).join('')}</nav>`;
   const lede=locked?`The ${CUR} bracket is set. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`:`Seeds lock after Week ${S.reg}. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`;
   return `<div class="head"><div><h2>${CUR} Playoffs</h2><p class="lede">${lede}</p></div></div>${nav}
-    ${live}<section id="po-field">${field}</section>${seedGrid}${bracket}${path2}${race}${qh}${fieldHistory(seeds,!locked)}`;
+    ${live}<section id="po-field">${field}</section>${seedGrid}${bracket}${path2}${race}${qh}${seedHistory(seeds,t=>pc(P(t,'title')))}${fieldHistory(seeds,!locked)}`;
+}
+
+// ---- history by seed (six-team format seasons)
+function seedHistory(cur,P){
+  const ys=DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete);
+  if(!ys.length) return '';
+  const st={}; for(let k=1;k<=6;k++) st[k]={n:0,semi:0,fin:0,title:0,w:0,l:0,champs:[]};
+  const mu={}; const addM=(key,hiWon)=>{const m=mu[key]=mu[key]||{hi:0,lo:0}; if(hiWon)m.hi++; else m.lo++;};
+  ys.forEach(y=>{const S=SEASONS[y], po=S.games.filter(g=>g.po&&!g.tie), wks=[...new Set(po.map(g=>g.wk))].sort((a,b)=>a-b);
+    S.list.filter(t=>t.made&&t.seed<=6).forEach(t=>{const x=st[t.seed]; x.n++;
+      const mine=po.filter(g=>g.ht===t||g.at===t);
+      mine.forEach(g=>{if(g.ws===(g.ht===t?g.hs:g.as))x.w++; else x.l++;});
+      if(t.seed<=2||mine.some(g=>g.wk===wks[1])) x.semi++;
+      if(mine.some(g=>g.wk===wks[wks.length-1])) x.fin++;
+      if(S.champ===t){x.title++; x.champs.push({y,t});}});
+    po.forEach(g=>{const a=g.ht,b=g.at, hi=a.seed<b.seed?a:b, lo=hi===a?b:a, hiWon=g.ws===(hi===g.ht?g.hs:g.as);
+      const r=wks.indexOf(g.wk); addM(r===0?`${hi.seed}v${lo.seed}`:r===1?`${hi.seed}vQF`:'final',hiWon);});});
+  const n=ys.length, pc0=(a,b)=>b?f0(a/b*100)+'%':'–';
+  const bar=(a,b)=>`<span class="sh-bar"><i style="width:${b?a/b*100:0}%"></i></span>`;
+  const rows=[1,2,3,4,5,6].map(k=>{const x=st[k], t=cur&&cur[k-1];
+    return `<tr><td class="r"><span class="sh-sd">${k}</span></td>
+      <td class="pin">${t?`<span class="tl-row">${tlogo(t,20)}<span><b>${esc(M[t.m].short)}</b>${P?`<div class="sub">${P(t)} title</div>`:''}</span></span>`:'<span class="sub">–</span>'}</td>
+      <td class="r num ph-h">${k<=2?'<span class="sub">bye</span>':`${x.semi}/${x.n}`}</td>
+      <td class="r num">${x.fin}/${x.n}</td>
+      <td class="r num sh-t"><b>${x.title}</b>${bar(x.title,n)}</td>
+      <td class="r num ph-h">${x.w}-${x.l}</td>
+      <td class="sh-ch ph-h">${x.champs.length?x.champs.map(c=>`<a class="sub" href="#season-${c.y}">${String(c.y).slice(2).padStart(3,"'")} ${esc(M[c.t.m].short)}</a>`).join(' · '):'<span class="sub">none yet</span>'}</td></tr>`;}).join('');
+  const mrec=(key,lbl,hiLbl,loLbl)=>{const m=mu[key]; if(!m) return ''; const t=m.hi+m.lo;
+    return `<div class="sh-m"><span class="sub">${lbl}</span><b>${hiLbl} ${m.hi}-${m.lo}</b><span class="sub">${m.hi>m.lo?`${hiLbl.toLowerCase()} wins ${pc0(m.hi,t)}`:m.lo>m.hi?`${loLbl} win ${pc0(m.lo,t)}`:'dead even'}</span></div>`;};
+  const best=[1,2,3,4,5,6].sort((a,b)=>st[b].title-st[a].title)[0];
+  const low=[6,5,4,3,2,1].find(k=>st[k].title);
+  const lbl={'4v5':['4 seeds','5 seeds'],'3v6':['3 seeds','6 seeds'],'1vQF':['1 seeds','4/5 seeds'],'2vQF':['2 seeds','3/6 seeds']};
+  const wow=Object.entries(lbl).map(([k,l])=>({k,l,m:mu[k]})).filter(x=>x.m&&x.m.hi+x.m.lo>=6).map(x=>({...x,r:Math.max(x.m.hi,x.m.lo)/(x.m.hi+x.m.lo)})).sort((a,b)=>b.r-a.r)[0];
+  const wowTxt=wow&&wow.r>=.8?(wow.m.hi>=wow.m.lo?` ${wow.l[0]} are ${wow.m.hi}-${wow.m.lo} against ${wow.l[1]}.`:` ${wow.l[1]} are ${wow.m.lo}-${wow.m.hi} against ${wow.l[0]}.`):'';
+  const curNote=cur&&wow&&wow.k==='4v5'&&cur[3]&&cur[4]?` This year that's ${esc(M[cur[3].m].short)} vs ${esc(M[cur[4].m].short)}.`:'';
+  return `<div class="card" id="po-seedh"><div class="head" style="margin-bottom:10px"><h3>History by Seed</h3><span class="sub">six-team playoffs · ${ys[0]}–${ys[ys.length-1]} · ${n} seasons</span></div>
+    <p class="note" style="margin:0 0 10px">${best} seeds have the most titles (${st[best].title} of ${n}).${low&&low>2?` Lowest seed to win it all: ${low}.`:''}${wowTxt}${curNote}</p>
+    <div class="tblwrap"><table class="pot sht"><thead><tr><th class="r">Seed</th><th>${CUR}</th><th class="r ph-h">Made semis</th><th class="r">Made final</th><th class="r">Titles</th><th class="r ph-h">Playoff W-L</th><th class="ph-h">Champions</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="sh-grid">${mrec('4v5','Quarterfinal · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','Quarterfinal · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semifinal · 1 seed','1 seed','4/5 seeds')}${mrec('2vQF','Semifinal · 2 seed','2 seed','3/6 seeds')}${mrec('final','Championship','Higher seed','lower seeds')}</div>
+    <p class="note">Rows count how often each seed got that far. The matchup records are from the higher seed's side.</p></div>`;
 }
 // ---- 7. history, only for this year's field
 function fieldHistory(teams,proj){
