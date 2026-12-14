@@ -11,6 +11,11 @@ on:
     - cron: "4,19,34,49 18-23 * * 6"
     - cron: "4,19,34,49 0-4 * * 0"
   workflow_dispatch:
+    inputs:
+      keep_going:
+        description: "Keep refreshing every 15 minutes until the games are over (up to about 5.5 hours)"
+        type: boolean
+        default: false
 
 concurrency:
   group: data-refresh
@@ -22,32 +27,37 @@ permissions:
 jobs:
   live:
     runs-on: ubuntu-latest
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Pull live scores
-        env:
-          ESPN_S2: ${{ secrets.ESPN_S2 }}
-          SWID: ${{ secrets.SWID }}
-        run: python3 scripts/update_live.py
       - uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - name: Safety check
+      - run: npm install --no-save --silent jsdom@24
+      - name: Pull live scores, check, publish (repeats every 15 minutes when keep_going is on)
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          SWID: ${{ secrets.SWID }}
+          KEEP_GOING: ${{ inputs.keep_going && 'yes' || 'no' }}
         run: |
-          npm install --no-save --silent jsdom@24
-          node scripts/smoke.js
-      - name: Commit if anything changed
-        run: |
-          git add data/live.json
-          if git diff --cached --quiet; then
-            echo "No change."
-          else
-            git config user.name "bvffb-bot"
-            git config user.email "bvffb-bot@users.noreply.github.com"
-            git commit -m "Live scores $(date -u +%H:%M) UTC"
-            git pull --rebase
-            git push
-          fi
+          git config user.name "bvffb-bot"
+          git config user.email "bvffb-bot@users.noreply.github.com"
+          start=$(date +%s)
+          while true; do
+            git pull --rebase --quiet || true
+            python3 scripts/update_live.py
+            node scripts/smoke.js
+            git add data/live.json
+            if git diff --cached --quiet; then echo "No change."; else
+              git commit -q -m "Live scores $(date -u +%H:%M) UTC"
+              for n in 1 2 3; do git pull --rebase --quiet && git push --quiet && break; sleep 10; done
+            fi
+            [ "$KEEP_GOING" = "yes" ] || break
+            on=$(python3 -c "import json;print(json.load(open('data/live.json')).get('on'))")
+            [ "$on" = "True" ] || { echo "Games are over."; break; }
+            [ $(( $(date +%s) - start )) -lt 19800 ] || { echo "Time limit reached."; break; }
+            sleep 900
+          done
