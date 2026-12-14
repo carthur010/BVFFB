@@ -1844,41 +1844,57 @@ function vGame(wk,hid,aid){
   if(!g) return `<div class="card">${back}<p class="note">Game not found.</p></div>`;
   const Wd=window.WEEKS, T=Wd&&Wd.y===curS.y&&Wd.weeks[wk];
   const A=g.ht, B=g.at, as=g.hs, bs=g.as;
-  const side=(t,s,al)=>`<div class="mx-side ${al}"><div class="mx-seed">${g.wt===t&&!g.tie?'Winner':g.tie?'Tie':'&nbsp;'}</div>${tlogo(t,48)}<div class="mx-tn">${esc(t.n)}</div><div>${mlink(t.m)}</div><div class="mx-p num ${g.wt===t&&!g.tie?'fav':''}">${f2(s)}</div></div>`;
+  const preP=(()=>{const h=histProbs().find(x=>x.g===g); if(!h) return ''; const fav=M[h.favM].short, up=!h.favWon; return `<div class="sub mx-basis">Pregame: ${esc(fav)} ${f0(h.p*100)}% favorite${g.tie?'':up?' · <b>upset</b>':' · held up'}</div>`;})();
+  const liveUp=window.LIVE&&window.LIVE.wk===wk&&window.LIVE.y===curS.y&&(NOWM||nowModel()).up.some(x=>x.wk===wk&&((x.ht===A&&x.at===B)||(x.ht===B&&x.at===A)));
+  const seriesTxt=(()=>{const h=C[A.m]&&C[A.m].h2h[B.m]; if(!h||!h.list) return ''; const L=h.list.filter(x=>x.y<curS.y||(x.y===curS.y&&x.wk<=wk)); const w=L.filter(x=>x.r==='W').length, l=L.filter(x=>x.r==='L').length, t=L.length-w-l;
+    const txt=w>l?`${esc(M[A.m].short)} leads the series ${w}-${l}${t?'-'+t:''}`:l>w?`${esc(M[B.m].short)} leads the series ${l}-${w}${t?'-'+t:''}`:`Series tied ${w}-${l}${t?'-'+t:''}`; return `<div class="sub mx-basis">${txt}</div>`;})();
+  const recAfter=t=>{let w=0,l=0,tt=0; curS.games.filter(x=>!x.po&&x.wk<=wk&&(x.ht===t||x.at===t)).forEach(x=>{const me=x.ht===t?x.hs:x.as, op=x.ht===t?x.as:x.hs; if(me>op)w++; else if(me<op)l++; else tt++;}); return rec(w,l,tt);};
+  const side=(t,s,al)=>`<div class="mx-side ${al}"><div class="mx-seed">${g.wt===t&&!g.tie?'Winner':g.tie?'Tie':'&nbsp;'}</div>${tlogo(t,48)}<div class="mx-tn">${esc(t.n)}</div><div>${mlink(t.m)}</div><div class="sub">${g.po?'':`${recAfter(t)} after Week ${wk}`}</div><div class="mx-p num ${g.wt===t&&!g.tie?'fav':''}">${f2(s)}</div></div>`;
   const hero=`<div class="card mx-hero"><div class="mx-top">${back}<span class="pill p-live">Week ${wk} recap</span></div>
-    <div class="mx-grid">${side(A,as,'l')}<div class="mx-mid"><div class="mx-vs">final</div><div class="sub">${g.tie?'Tie':`${esc(M[g.wt.m].short)} by ${f2(g.margin)}`}</div></div>${side(B,bs,'r')}</div></div>`;
+    <div class="mx-grid">${side(A,as,'l')}<div class="mx-mid"><div class="mx-vs">final</div><div class="sub">${g.tie?'Tie':g.tb?`Tied ${f2(as)}–${f2(bs)}. ${esc(M[g.wt.m].short)} won on ESPN's tiebreaker`:`${esc(M[g.wt.m].short)} by ${f2(g.margin)}`}</div>${preP}${seriesTxt}${liveUp?`<div style="margin-top:8px"><a class="chip" href="#matchup-${A.id}-${B.id}">Matchup page ›</a></div>`:''}</div>${side(B,bs,'r')}</div></div>`;
   if(!T||!T[A.id]||!T[B.id]) return hero+`<div class="card"><p class="note" style="margin:0">${Wd?'Player scoring for this game is not available.':'Loading player scoring…'}</p></div>`;
   const ra=T[A.id], rb=T[B.id];
   const sE=x=>sum(x.st.map(r=>r[5]||0)), sO=x=>sum(x.st.map(r=>r[6]));
   const slotName=sl=>(window.LINEUPS&&window.LINEUPS.slots&&window.LINEUPS.slots[sl])||({0:'QB',2:'RB',4:'WR',5:'WR/TE',6:'TE',16:'D/ST',17:'K',23:'FLEX'}[sl]||'');
   const order=[...new Set([...ra.st,...rb.st].map(r=>r[0]))];
-  const cell=(r,al)=>r?`<div class="lu-p"><b>${esc(r[1])}</b><div class="sub">${r[2]} · ${r[3]} · proj ${r[5]!=null?f1(r[5]):'–'} / ${f1(r[6])}</div></div>`:'<div class="lu-p sub">Empty</div>';
-  const pts=(r,o)=>r?`<span class="num lu-n ${o&&r[4]>o[4]?'better':''}"><b>${f2(r[4])}</b></span>`:'<span class="lu-n">–</span>';
-  const delta=r=>r&&r[5]!=null?`<span class="num lu-n ${r[4]-r[5]>=0?'gm-up':'gm-dn'}">${r[4]-r[5]>=0?'+':''}${f1(r[4]-r[5])}</span>`:'<span class="lu-n"></span>';
+  const cell=(r,al)=>r?`<div class="lu-p"><b>${esc(r[1])}</b><div class="sub">${r[2]} · ${r[3]} · ours ${f1(r[6])}</div></div>`:'<div class="lu-p sub">Empty</div>';
+  const pts=r=>{if(!r) return '<span class="lu-n">–</span>'; const d=r[5]!=null?r[4]-r[5]:null; return `<span class="num lu-n ${d==null||Math.abs(d)<.05?'':d>0?'pos':'neg'}"><b>${f2(r[4])}</b>${d!=null?`<div class="lb-d">${d>=0?'+':''}${f1(d)}</div>`:''}</span>`;};
+  const delta=r=>r?`<span class="num lu-n sub">${r[5]!=null?f1(r[5]):'–'}</span>`:'<span class="lu-n"></span>';
   const rows=[]; order.forEach(sl=>{const xa=ra.st.filter(r=>r[0]===sl), xb=rb.st.filter(r=>r[0]===sl); for(let k=0;k<Math.max(xa.length,xb.length);k++){const a=xa[k], b=xb[k];
-    rows.push(`<div class="lu-row"><div class="lu-side">${cell(a)}${delta(a)}${pts(a,b)}</div><div class="lu-slot">${slotName(sl)}</div><div class="lu-side r">${pts(b,a)}${delta(b)}${cell(b)}</div></div>`);}});
-  const hd=`<div class="lu-row lu-hd"><div class="lu-side"><span class="lu-tn">${esc(A.n)}</span><span class="lu-n">vs ESPN</span><span class="lu-n">Pts</span></div><div class="lu-slot"></div><div class="lu-side r"><span class="lu-n">Pts</span><span class="lu-n">vs ESPN</span><span class="lu-tn" style="text-align:right">${esc(B.n)}</span></div></div>`;
+    rows.push(`<div class="lu-row"><div class="lu-side">${cell(a)}${delta(a)}${pts(a)}</div><div class="lu-slot">${slotName(sl)}</div><div class="lu-side r">${pts(b)}${delta(b)}${cell(b)}</div></div>`);}});
+  const hd=`<div class="lu-row lu-hd"><div class="lu-side"><span class="lu-tn">${esc(A.n)}</span><span class="lu-n">ESPN</span><span class="lu-n">Pts</span></div><div class="lu-slot"></div><div class="lu-side r"><span class="lu-n">Pts</span><span class="lu-n">ESPN</span><span class="lu-tn" style="text-align:right">${esc(B.n)}</span></div></div>`;
   const ft=`<div class="lu-row lu-tot"><div class="lu-side"><span>Total</span><span></span><span class="num lu-n">${f2(as)}</span></div><div class="lu-slot"></div><div class="lu-side r"><span class="num lu-n">${f2(bs)}</span><span></span><span></span></div></div>`;
+  const empties={[A.id]:[],[B.id]:[]}; order.forEach(sl=>{const xa=ra.st.filter(r=>r[0]===sl).length, xb=rb.st.filter(r=>r[0]===sl).length; for(let k=xa;k<xb;k++) empties[A.id].push(slotName(sl)); for(let k=xb;k<xa;k++) empties[B.id].push(slotName(sl));});
+  const mistakes=[[A,ra],[B,rb]].map(([t,x])=>{const zero=x.st.filter(r=>r[5]===0&&r[4]===0).map(r=>`${esc(r[1])} (${r[2]}, projected 0.0)`), em=empties[t.id];
+    if(!zero.length&&!em.length) return ''; const parts=[]; if(zero.length) parts.push(`started ${zero.join(' and ')}`); if(em.length) parts.push(`left ${em.length>1?em.length+' spots':'a '+em[0]+' spot'} empty`);
+    return `<li><b>${esc(M[t.m].short)}</b> ${parts.join(' and ')}${g.wt===t&&!g.tie?' and still won':''}.</li>`;}).join('');
   const allP=[...ra.st.map(r=>({r,t:A})),...rb.st.map(r=>({r,t:B}))];
   const mvp=allP.slice().sort((x,y)=>y.r[4]-x.r[4])[0], bust=allP.filter(x=>x.r[5]!=null).sort((x,y)=>(x.r[4]-x.r[5])-(y.r[4]-y.r[5]))[0], boom=allP.filter(x=>x.r[5]!=null).sort((x,y)=>(y.r[4]-y.r[5])-(x.r[4]-x.r[5]))[0];
   const left=(x,s)=>Math.max(0,x.opt-s);
   const loser=g.tie?null:g.lt, lx=loser===A?ra:rb, ws=g.tie?null:Math.max(as,bs);
   const couldWin=loser&&lx.opt>ws;
   const tile=(k,v,sub)=>`<div class="tile"><div class="k">${k}</div><div class="v num">${v}</div><div class="sub">${sub}</div></div>`;
+  const wkSc=(weekly[curS.y+'-'+wk]||[]).map(o=>Math.round(o.s*100)), nT=wkSc.length;
+  const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
+  const rankTxt=s0=>{if(!nT) return ''; const sc=Math.round(s0*100), hi=wkSc.filter(v=>v>sc).length, same=wkSc.filter(v=>v===sc).length; const r=hi+1; return `${same>1?'tied for ':''}${r===1?'highest':r+same-1===nT?'lowest':ord(r)} of ${nT} that week`;};
+  let oddsTiles='';
+  if(!g.po&&curS===SEASONS[CUR]){oddsHistory(); const H=ODDS_HIST||[], pre=H.find(h=>h.wk===wk-1), aft=H.find(h=>h.wk===wk);
+    if(pre&&aft){const pct=p=>p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
+      oddsTiles=[A,B].map(t=>{const a=pre.p[t.id], b=aft.p[t.id], d=Math.round((b-a)*100); if(a<.005&&b<.005) return tile(`${esc(M[t.m].short)}'s playoff odds`,'Out','already out of the race'); return tile(`${esc(M[t.m].short)}'s playoff odds`,`${pct(a)} → ${pct(b)}`,d?`${d>0?'up':'down'} ${Math.abs(d)} points with this ${g.wt===t?'win':'loss'}`:'no change');}).join('');}}
   const stats=`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Game Story</h3><span class="sub">Week ${wk}</span></div><div class="tiles">
     ${tile('Player of the game',f2(mvp.r[4]),`${esc(mvp.r[1])} (${esc(M[mvp.t.m].short)})`)}
     ${boom?tile('Biggest boom',`+${f1(boom.r[4]-boom.r[5])}`,`${esc(boom.r[1])} (${esc(M[boom.t.m].short)}) vs ESPN`):''}
     ${bust?tile('Biggest bust',f1(bust.r[4]-bust.r[5]),`${esc(bust.r[1])} (${esc(M[bust.t.m].short)}) vs ESPN`):''}
     ${tile('ESPN projected',`${f1(sE(ra))}–${f1(sE(rb))}`,`${esc(M[(sE(ra)>=sE(rb)?A:B).m].short)} favored · ${(sE(ra)>=sE(rb))===(as>=bs)?'got it right':'got it wrong'}`)}
     ${tile('We projected',`${f1(sO(ra))}–${f1(sO(rb))}`,`${esc(M[(sO(ra)>=sO(rb)?A:B).m].short)} favored · ${(sO(ra)>=sO(rb))===(as>=bs)?'got it right':'got it wrong'}`)}
-    </div></div>`;
+    </div>${nT||oddsTiles?`<div class="mx-lbl" style="margin-top:14px">What it meant</div><div class="tiles">${nT?tile(`${esc(M[A.m].short)}'s score`,f2(as),rankTxt(as))+tile(`${esc(M[B.m].short)}'s score`,f2(bs),rankTxt(bs)):''}${oddsTiles}</div>`:''}${mistakes?`<div class="mx-lbl" style="margin-top:14px">Lineup mistakes</div><ul class="mx-scen">${mistakes}</ul>`:''}</div>`;
   const bench=`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Bench Report</h3><span class="sub">best possible lineup, from the same roster</span></div><div class="tiles">
     ${tile(`${esc(M[A.m].short)} left on the bench`,f2(left(ra,as)),`best possible ${f2(ra.opt)} · bench scored ${f2(ra.bench)}`)}
     ${tile(`${esc(M[B.m].short)} left on the bench`,f2(left(rb,bs)),`best possible ${f2(rb.opt)} · bench scored ${f2(rb.bench)}`)}
-    </div>${loser?`<p class="note">${couldWin?`<b>${esc(M[loser.m].short)} could have won.</b> The best possible lineup scores ${f2(lx.opt)}, more than ${esc(M[g.wt.m].short)}'s ${f2(ws)}.`:`Even a perfect lineup wouldn't have saved ${esc(M[loser.m].short)}: ${f2(lx.opt)} vs ${f2(ws)}.`}</p>`:''}</div>`;
+    </div>${[[A,ra],[B,rb]].map(([t,x])=>x.sw&&x.sw.length?`<p class="note"><b>${esc(M[t.m].short)}'s best lineup:</b> ${x.sw.slice(0,3).map(w=>`start ${esc(w[0])} (${f2(w[1])})${w[2]?` over ${esc(w[2])} (${f2(w[3])})`:' in the empty spot'}`).join('; ')}.</p>`:'').join('')}${loser?`<p class="note">${couldWin?`<b>${esc(M[loser.m].short)} could have won.</b> The best possible lineup scores ${f2(lx.opt)}, more than ${esc(M[g.wt.m].short)}'s ${f2(ws)}.`:`Even a perfect lineup wouldn't have saved ${esc(M[loser.m].short)}: ${f2(lx.opt)} vs ${f2(ws)}.`}</p>`:''}</div>`;
   const others=curS.games.filter(x=>x.wk===wk&&x!==g&&!x.po);
-  return `${hero}${stats}<div class="card"><div class="head" style="margin-bottom:10px"><h3>Box Score</h3><a class="chip" href="#versus-${A.m}-${B.m}">Head-to-head history</a></div><div class="lu">${hd}${rows.join('')}${ft}</div><p class="note">Proj shows ESPN / ours before the game. "vs ESPN" is points above or below ESPN's projection.</p></div>${bench}
-    ${others.length?`<div class="card"><div class="head" style="margin-bottom:10px"><h3>Other Week ${wk} Games</h3></div><div class="mx-others">${others.map(x=>`<a href="#game-${wk}-${x.ht.id}-${x.at.id}">${esc(M[x.wt.m].short)} over ${esc(M[x.lt.m].short)}</a>`).join('')}</div></div>`:''}`;
+  return `${hero}${stats}<div class="card"><div class="head" style="margin-bottom:10px"><h3>Box Score</h3><a class="chip" href="#versus-${A.m}-${B.m}">Head-to-head history</a></div><div class="lu">${hd}${rows.join('')}${ft}</div><p class="note">ESPN is ESPN's projection before the game. Points are green when a player beat it and red when he fell short; the small number is the difference. "ours" is our projection.</p></div>${bench}
+    ${others.length?`<div class="card"><div class="head" style="margin-bottom:10px"><h3>Other Week ${wk} Games</h3></div><div class="mx-others">${others.map(x=>`<a href="#game-${wk}-${x.ht.id}-${x.at.id}">${esc(M[x.wt.m].short)} ${f2(x.ws)}, ${esc(M[x.lt.m].short)} ${f2(x.ls)}</a>`).join('')}</div></div>`:''}`;
 }
 // ----- Transactions: draft and trades; player records -----
 const histWait=title=>{window.needHist(); return `<div class="card"><h3>${title}</h3><p class="note" style="margin:0">Loading…</p></div>`;};
@@ -2384,6 +2400,7 @@ function vMatchup(aid,bid){
   if(!A||!B) return `<div class="card">${back}<p class="note">Matchup not found.</p></div>`;
   const isG=g=>(g.ht===A&&g.at===B)||(g.ht===B&&g.at===A);
   const game=up.find(isG)||(curS.poUp||[]).find(isG), isPO=!!(game&&game.po);
+  if(!game){const pg=curS.games.filter(g=>(g.ht===A&&g.at===B)||(g.ht===B&&g.at===A)).sort((x,y)=>y.wk-x.wk)[0]; if(pg) return vGame(pg.wk,pg.ht.id,pg.at.id);}
   if(!game) return `<div class="card">${back}<h3 style="margin-top:12px">No upcoming game</h3><p class="note">${esc(A.n)} and ${esc(B.n)} don't have a game left on the schedule. <a href="#versus-${A.m}-${B.m}">See their head-to-head history</a>.</p></div>`;
   const wk=game?game.wk:nxW;
   const pa=winP(A,B,wk), pb=1-pa, TA=tm(A,wk), TB=tm(B,wk);

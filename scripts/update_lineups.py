@@ -171,7 +171,19 @@ def main():
                 if best:
                     used.add(best[2])
                     total += best[0]
-        return round(total, 2)
+        # the swaps that get there: bench players in the best lineup, paired with the starters they replace
+        name = lambda i: entries[i]["playerPoolEntry"]["player"]["fullName"]
+        pts = {p[2]: p[0] for p in pool}
+        ins = sorted((i for i in used if entries[i]["lineupSlotId"] in BENCH), key=lambda i: -pts[i])
+        outs = [i for i, e in enumerate(entries) if e["lineupSlotId"] not in BENCH and i not in used]
+        sw = []
+        for i in ins:
+            el = set(entries[i]["playerPoolEntry"]["player"].get("eligibleSlots", []))
+            o = min((j for j in outs if entries[j]["lineupSlotId"] in el), default=None, key=lambda j: pts[j])
+            if o is not None:
+                outs.remove(o)
+            sw.append([name(i), round(pts[i], 2), name(o) if o is not None else None, round(pts[o], 2) if o is not None else None])
+        return round(total, 2), sw
 
     weeks = {}
     for w, ms in boxes.items():
@@ -198,7 +210,8 @@ def main():
                     st.append([e["lineupSlotId"], pl["fullName"], POS.get(pos, "?"), pro.get(pl.get("proTeamId"), {}).get("abbrev", "FA"),
                                round(act, 2), None if esp is None else round(esp, 1), round(mine, 1)])
                 st.sort(key=lambda r: (SLOT_ORDER.index(r[0]) if r[0] in SLOT_ORDER else 99, -r[4]))
-                wt[str(side["teamId"])] = {"st": st, "bench": round(bench, 2), "opt": optimal(entries, w)}
+                opt, sw = optimal(entries, w)
+                wt[str(side["teamId"])] = {"st": st, "bench": round(bench, 2), "opt": opt, "sw": sw}
         weeks[str(w)] = wt
     WEEKS.write_text(json.dumps({"y": year, "snap": snaps, "weeks": weeks}, separators=(",", ":")))
     print(f"Week {wk}: {sum(len(v) for v in out_teams.values())} starters written; {len(weeks)} finished weeks.")
