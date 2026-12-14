@@ -121,6 +121,7 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .sh-ch{font-size:12px;min-width:220px;white-space:normal!important;line-height:1.7}.sh-ch a{white-space:nowrap}
 .sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
 .sh-m{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.sh-m b{font-size:18px}
+.head>.sub::first-letter,.head>div>.sub::first-letter{text-transform:uppercase}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
 .po-sh{margin:28px 0 12px;font-size:22px}
@@ -3171,11 +3172,11 @@ function seedHistory(cur,P){
   const rows=[1,2,3,4,5,6].map(k=>{const x=st[k], t=cur&&cur[k-1];
     return `<tr><td class="r"><span class="sh-sd">${k}</span></td>
       <td class="pin">${t?`<span class="tl-row">${tlogo(t,20)}<span><b>${esc(M[t.m].short)}</b>${P?`<div class="sub">${P(t)} title</div>`:''}</span></span>`:'<span class="sub">–</span>'}</td>
-      <td class="r num ph-h">${k<=2?'<span class="sub">bye</span>':`${x.semi}/${x.n}`}</td>
+      <td class="r num ph-h">${k<=2?'<span class="sub">Bye</span>':`${x.semi}/${x.n}`}</td>
       <td class="r num">${x.fin}/${x.n}</td>
       <td class="r num sh-t"><b>${x.title}</b>${bar(x.title,n)}</td>
       <td class="r num ph-h">${x.w}-${x.l}</td>
-      <td class="sh-ch ph-h">${x.champs.length?x.champs.map(c=>`<a class="sub" href="#season-${c.y}">${String(c.y).slice(2).padStart(3,"'")} ${esc(M[c.t.m].short)}</a>`).join(' · '):'<span class="sub">none yet</span>'}</td></tr>`;}).join('');
+      <td class="sh-ch ph-h">${x.champs.length?x.champs.map(c=>`<a class="sub" href="#season-${c.y}">${String(c.y).slice(2).padStart(3,"'")} ${esc(M[c.t.m].short)}</a>`).join(' · '):'<span class="sub">None yet</span>'}</td></tr>`;}).join('');
   const mrec=(key,lbl,hiLbl,loLbl)=>{const m=mu[key]; if(!m) return ''; const t=m.hi+m.lo;
     return `<div class="sh-m"><span class="sub">${lbl}</span><b>${hiLbl} ${m.hi}-${m.lo}</b><span class="sub">${m.hi>m.lo?`${hiLbl.toLowerCase()} wins ${pc0(m.hi,t)}`:m.lo>m.hi?`${loLbl} win ${pc0(m.lo,t)}`:'dead even'}</span></div>`;};
   const best=[1,2,3,4,5,6].sort((a,b)=>st[b].title-st[a].title)[0];
