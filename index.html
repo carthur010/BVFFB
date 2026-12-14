@@ -514,6 +514,9 @@ td.oh-now{border-left:2px solid var(--ink)}th.oh-now{border-left:2px solid var(-
 .oh-tag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:999px}.oh-tag.in{background:var(--good-bg);color:var(--good)}.oh-tag.out{background:var(--soft);color:var(--muted)}
 .oh-more{margin-top:12px}.oh-more summary{cursor:pointer;font-weight:700;font-size:14px;padding:6px 0}.oh-more[open] summary{margin-bottom:10px}
 @media (max-width:640px){.oh-sum th:nth-child(3),.oh-sum td:nth-child(3),.oh-sum th:nth-child(4),.oh-sum td:nth-child(4),.oh-sum th:nth-child(5),.oh-sum td:nth-child(5){display:none}.oh-sp{width:150px}}
+.oh-grad{display:inline-block;width:120px;height:10px;border-radius:5px;background:linear-gradient(90deg,color-mix(in srgb,var(--bad) 40%,transparent),transparent 50%,color-mix(in srgb,var(--good) 60%,transparent))}
+.oh-k2{margin-left:10px}.oh-in{background:var(--good);color:var(--surface);font-size:10px;padding:1px 5px;border-radius:3px}.oh-outk{font-size:10px;color:var(--muted)}
+.oh-grid td.oh{padding-left:4px;padding-right:8px;min-width:40px}.oh-grid th.oh-wk{min-width:40px}td.oh.gone{background:transparent}
 .oh-key{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:12px;color:var(--muted);margin:0 0 10px}.oh-key span{display:inline-flex;align-items:center;gap:4px}.oh-key i{display:inline-block;width:14px;height:14px;border-radius:3px}
 td.oh-d{font-size:13px;font-weight:700}
 .wnh-set{line-height:2;margin-bottom:10px}
@@ -2186,11 +2189,12 @@ function oddsHistory(){
   const teams=S.list.slice().sort((a,b)=>cur[b.id]-cur[a.id]);
   const band=p=>p<=0?0:p<.1?1:p<.3?2:p<.5?3:p<.7?4:p<.9?5:6;
   const lbl=p=>p>=.995?'>99':p<=.005?'<1':Math.round(p*100);
-  const cell=(p,now,st)=>{const c=now?' oh-now':'';
+  const shade=p=>p>=.5?`background:color-mix(in srgb,var(--good) ${Math.round((p-.5)*2*60)}%,transparent)`:`background:color-mix(in srgb,var(--bad) ${Math.round((.5-p)*2*40)}%,transparent)`;
+  const cell=(p,now,st,firstOut)=>{const c=now?' oh-now':'';
     if(now&&st&&st.clinched) return `<td class="r num oh in${c}" title="Clinched a playoff spot">IN</td>`;
-    if(st&&st.elim) return `<td class="r num oh out${c}" title="Eliminated">OUT</td>`;
-    if(p<=0) return `<td class="r num oh b1${c}" title="Not eliminated, but missed the playoffs in every simulation">&lt;1</td>`;
-    return `<td class="r num oh b${band(p)}${c}">${lbl(p)}</td>`;};
+    if(st&&st.elim) return firstOut||now?`<td class="r num oh out${c}" title="Eliminated">OUT</td>`:`<td class="r oh gone${c}"></td>`;
+    if(p<=0) return `<td class="r num oh${c}" style="${shade(0)}" title="Not eliminated, but missed the playoffs in every simulation">&lt;1</td>`;
+    return `<td class="r num oh${c}" style="${shade(p)}">${lbl(p)}</td>`;};
   const first=ODDS_HIST[0], last=ODDS_HIST[ODDS_HIST.length-1];
   const moves=teams.map(t=>({t,d:cur[t.id]-first.p[t.id]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
   const up=moves.filter(x=>x.d>0)[0], dn=moves.filter(x=>x.d<0)[0];
@@ -2200,27 +2204,12 @@ function oddsHistory(){
   // per-team elimination flag for past weeks: once a team is out for good, show OUT from that week on
   const outFrom=t=>{if(!(st[t.id]&&st[t.id].elim)) return Infinity; let w=Infinity; for(let i=ODDS_HIST.length-1;i>=0&&ODDS_HIST[i].p[t.id]===0;i--) w=ODDS_HIST[i].wk; return w;};
   const keyCols=[['b1','under 10'],['b2','10–30'],['b3','30–50'],['b4','50–70'],['b5','70–90'],['b6','90+']];
-  // one easy row per team: trend line, where they started, best and worst, now, change since last week
-  const spark=t=>{const of=outFrom(t), pts=[...ODDS_HIST.map(h=>({wk:h.wk,p:h.p[t.id],out:h.wk>=of})),{wk:'Now',p:cur[t.id],out:!!(st[t.id]&&st[t.id].elim)}];
-    const W=260,H=34,n=pts.length,x=i=>4+i*(W-8)/(n-1),y=p=>3+(1-p)*(H-6);
-    const live=pts.filter(q=>!q.out), d=live.map((q,i)=>`${i?'L':'M'}${x(pts.indexOf(q)).toFixed(1)},${y(q.p).toFixed(1)}`).join('');
-    const good=cur[t.id]>=.5, col=st[t.id]&&st[t.id].elim?'var(--muted)':good?'var(--good)':'var(--bad)';
-    const lastI=live.length?pts.indexOf(live[live.length-1]):0;
-    return `<svg class="oh-sp" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Playoff chance by week"><line x1="0" x2="${W}" y1="${y(.5)}" y2="${y(.5)}" class="oh-mid"/>${live.length>1?`<path d="${d}" fill="none" stroke="${col}" stroke-width="2" vector-effect="non-scaling-stroke"/>`:''}${live.length?`<circle cx="${x(lastI)}" cy="${y(pts[lastI].p)}" r="3.2" fill="${col}"/>`:''}${pts.map((q,i)=>`<rect x="${x(i)-(W/n)/2}" y="0" width="${W/n}" height="${H}" fill="transparent"><title>${q.wk==='Now'?'Now':'After Week '+q.wk}: ${q.out?'eliminated':pctTxt(q.p)}</title></rect>`).join('')}</svg>`;};
-  const bestOf=t=>{let b=null; ODDS_HIST.forEach(h=>{if(!b||h.p[t.id]>b.p) b={p:h.p[t.id],wk:'Wk '+h.wk};}); if(!(st[t.id]&&st[t.id].elim)&&cur[t.id]>b.p) b={p:cur[t.id],wk:'now'}; return b;};
-  const worstOf=t=>{let b=null; const of=outFrom(t); ODDS_HIST.forEach(h=>{if(h.wk>=of) return; if(!b||h.p[t.id]<b.p) b={p:h.p[t.id],wk:'Wk '+h.wk};}); if(!(st[t.id]&&st[t.id].elim)&&(!b||cur[t.id]<b.p)) b={p:cur[t.id],wk:'now'}; return b;};
-  const nowCell=t=>{const S2=st[t.id]||{}; if(S2.clinched) return '<span class="oh-tag in">Clinched</span>'; if(S2.elim) return '<span class="oh-tag out">Out</span>'; const p=cur[t.id]; return `<b class="num ${p>=.5?'pos':'neg'}">${pctTxt(p)}</b>`;};
-  const sumRows=teams.map((t,i)=>{const b=bestOf(t), w=worstOf(t);
-    return `<tr><td class="pin"><b>${esc(M[t.m].short)}</b> <span class="sub">${rec(t.w,t.l,t.t)}</span></td><td class="oh-spc">${spark(t)}</td><td class="r num">${pctTxt(first.p[t.id])}</td><td class="r num">${pctTxt(b.p)} <span class="sub">${b.wk}</span></td><td class="r num">${w?`${pctTxt(w.p)} <span class="sub">${w.wk}</span>`:'–'}</td><td class="r">${nowCell(t)}</td><td class="r num oh-d">${chg(t)}</td></tr>${i===po-1?`<tr class="oh-cut"><td colspan="7"></td></tr>`:''}`;}).join('');
   return `<div class="card" id="sec-hist"><div class="head" style="margin-bottom:10px"><h3>Playoff Odds Through the Season</h3><span class="sub">Each team's chance to make the playoffs, week by week</span></div>
     ${up||dn?`<p class="note" style="margin:0 0 10px">${up?`<b>Biggest climb:</b> ${esc(M[up.t.m].short)}, from ${pctTxt(first.p[up.t.id])} after Week ${first.wk} to ${pctTxt(cur[up.t.id])} now.`:''} ${dn?`<b>Biggest fall:</b> ${esc(M[dn.t.m].short)}, from ${pctTxt(first.p[dn.t.id])} to ${pctTxt(cur[dn.t.id])}.`:''}</p>`:''}
-    <div class="tblwrap"><table class="oh-sum"><thead><tr><th class="pin">Team</th><th>Trend, Week ${first.wk} to now</th><th class="r">Week ${first.wk}</th><th class="r">Best</th><th class="r">Worst</th><th class="r">Now</th><th class="r">vs Wk ${last.wk}</th></tr></thead><tbody>${sumRows}</tbody></table></div>
-    <p class="note">The line tracks each team's playoff chance after every week, and the dotted line is 50%. Green lines are teams above 50% now, red are below. Hover the line for any week's number. The dashed red line marks the top ${po}.</p>
-    <details class="oh-more"><summary>Show every week's numbers</summary>
-    <div class="oh-key">${keyCols.map(k=>`<span><i class="${k[0]}" style="background:${k[0]==='b3'?'var(--soft)':`color-mix(in srgb,var(--${+k[0][1]<3?'bad':'good'}) ${({b1:22,b2:10,b4:14,b5:28,b6:45})[k[0]]}%,transparent)`}"></i>${k[1]}%</span>`).join('')}<span><i style="background:var(--good)"></i>IN = clinched</span><span><b style="font-size:11px">OUT</b> = eliminated</span></div>
-    <div class="tblwrap"><table><thead><tr><th class="pin">Team</th>${ODDS_HIST.map(h=>`<th class="r">Wk ${h.wk}</th>`).join('')}<th class="r oh-now">Now</th><th class="r">vs Wk ${last.wk}</th></tr></thead><tbody>
-    ${teams.map((t,i)=>{const of=outFrom(t); return `<tr><td class="pin"><b>${esc(M[t.m].short)}</b> <span class="sub">${rec(t.w,t.l,t.t)}</span></td>${ODDS_HIST.map(h=>cell(h.p[t.id],false,h.wk>=of?{elim:true}:null)).join('')}${cell(cur[t.id],true,st[t.id])}<td class="r num oh-d">${chg(t)}</td></tr>${i===po-1?`<tr class="oh-cut"><td colspan="${ODDS_HIST.length+3}"></td></tr>`:''}`;}).join('')}</tbody></table></div>
-    <p class="note">Each column is the playoff chance after that week, rebuilt using only the games played by then. "Now" also uses this week's lineups and live scores. Teams are sorted by their chance now, and the dashed line marks the top ${po}. The last column shows the change since Week ${last.wk}.</p></details></div>`;
+    <div class="oh-key"><span>Unlikely</span><i class="oh-grad"></i><span>Likely</span><span class="oh-k2"><b class="oh-in">IN</b> clinched</span><span class="oh-k2"><b class="oh-outk">OUT</b> eliminated that week</span></div>
+    <div class="tblwrap"><table class="oh-grid"><thead><tr><th class="pin">Team · week</th>${ODDS_HIST.map(h=>`<th class="r oh-wk">${h.wk}</th>`).join('')}<th class="r oh-now">Now</th><th class="r">vs Wk ${last.wk}</th></tr></thead><tbody>
+    ${teams.map((t,i)=>{const of=outFrom(t); return `<tr><td class="pin"><b>${esc(M[t.m].short)}</b> <span class="sub">${rec(t.w,t.l,t.t)}</span></td>${ODDS_HIST.map(h=>cell(h.p[t.id],false,h.wk>=of?{elim:true}:null,h.wk===of)).join('')}${cell(cur[t.id],true,st[t.id])}<td class="r num oh-d">${chg(t)}</td></tr>${i===po-1?`<tr class="oh-cut"><td colspan="${ODDS_HIST.length+3}"></td></tr>`:''}`;}).join('')}</tbody></table></div>
+    <p class="note">Each column is the playoff chance after that week, rebuilt using only the games played by then. "Now" also uses this week's lineups and live scores. Teams are sorted by their chance now, and the dashed line marks the top ${po}. The last column shows the change since Week ${last.wk}.</p></div>`;
 }
 
 // ----- What needs to happen: exact playoff and bye scenarios for the last regular-season week -----
