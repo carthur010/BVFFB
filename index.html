@@ -420,6 +420,7 @@ main>.mx-two{gap:22px}
 @media (max-width:800px){.mx-two{grid-template-columns:1fr}.mx-tn{font-size:20px}.mx-p{font-size:40px}}
 .mx-lbl{margin:16px 0 8px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted)}
 .mx-scen{margin:0;padding-left:18px;font-size:14px;line-height:1.6}
+.lb-d{font-size:10.5px;font-weight:600;opacity:.85}
 .lb-st{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.lb-st.live{color:var(--accent)}.lb-st.pre{color:var(--muted)}.lb-st.done{color:var(--good)}
 .lu{display:flex;flex-direction:column;font-size:14px}
 .lu-row{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -581,6 +582,9 @@ td.oh-d{font-size:13px;font-weight:700}
 .mr-score{font-family:var(--display);font-size:30px;font-weight:700;line-height:1;color:var(--muted)}.mr-score.lead{color:var(--ink)}
 .mr-pre{font-family:var(--display);font-size:22px;font-weight:700;line-height:1;color:var(--ink)}
 .mr-proj{font-size:11.5px;color:var(--muted);white-space:nowrap;margin-top:2px}
+.mx-final{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--good);border-radius:12px;padding:12px 16px;margin-bottom:16px;font-size:15px}
+.mx-pre{margin-bottom:16px}.mx-pre>summary{cursor:pointer;list-style:none;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-family:var(--display);font-size:18px;font-weight:700;text-transform:uppercase}.mx-pre>summary::-webkit-details-marker{display:none}.mx-pre>summary::before{content:'▸ ';}.mx-pre[open]>summary::before{content:'▾ ';}.mx-pre>summary .sub{font-family:var(--body,inherit);font-size:13px;font-weight:400;text-transform:none;margin-left:6px}.mx-pre[open]>summary{margin-bottom:16px}
+.mx-need{font-size:13px;color:var(--ink);background:var(--soft);border-radius:8px;padding:8px 10px;margin-top:8px;max-width:420px;line-height:1.4;text-align:center}
 .mx-live{display:flex;align-items:baseline;justify-content:center;gap:10px;font-family:var(--display);font-size:40px;font-weight:700;color:var(--muted);line-height:1}.mx-live .lead{color:var(--ink)}.mx-dash{font-size:28px}
 .mr-dots{letter-spacing:0;color:var(--good);font-size:8px;margin-left:3px;vertical-align:1px}.mr-dots i{font-style:normal;color:var(--line)}
 .mr-bar{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:8px}
@@ -2343,16 +2347,32 @@ function liveBox(A,B,wk){
   const sa=g.h.id===A.id?g.h:g.a, sb=g.h.id===A.id?g.a:g.h; if(!sa.pl||!sb.pl) return '';
   const ORDER=[0,2,3,4,5,6,7,23,16,17], SL=(window.LINEUPS&&LINEUPS.slots)||{};
   const slots=[...new Set([...sa.pl,...sb.pl].map(p=>p.s))].sort((x,y)=>(ORDER.indexOf(x)+99*(ORDER.indexOf(x)<0))-(ORDER.indexOf(y)+99*(ORDER.indexOf(y)<0)));
-  const stTag=p=>p.st===1?'<span class="lb-st live">Playing</span>':p.st===0?'<span class="lb-st pre">Yet to play</span>':'<span class="lb-st done">Done</span>';
+  const kick=k=>new Date(k).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'});
+  const stTag=p=>p.st===1?'<span class="lb-st live">Playing</span>':p.st===0?`<span class="lb-st pre">${p.k?'Plays '+kick(p.k):'Yet to play'}</span>`:'<span class="lb-st done">Done</span>';
   const cell=p=>p?`<span class="lu-p"><b>${esc(p.n)}</b> <span class="sub">${p.pos}</span><div>${stTag(p)}</div></span>`:'<span class="lu-p sub">Empty</span>';
-  const pts=(p,o)=>p?`<span class="num lu-n ${o&&p.pts>o.pts?'better':''}"><b>${f2(p.pts)}</b></span>`:'<span class="lu-n">–</span>';
+  const pts=p=>{if(!p) return '<span class="lu-n">–</span>'; const d=p.pts-p.proj, cls=p.st===2?(d>=0?'pos':'neg'):p.st===0?'sub':'';
+    return `<span class="num lu-n ${cls}"><b>${f2(p.pts)}</b>${p.st===2?`<div class="lb-d">${d>=0?'+':''}${f1(d)}</div>`:''}</span>`;};
   const pj=p=>p?`<span class="num lu-n sub">${f1(p.proj)}</span>`:'<span class="lu-n"></span>';
   const rows=[]; slots.forEach(sl=>{const xa=sa.pl.filter(p=>p.s===sl), xb=sb.pl.filter(p=>p.s===sl); for(let k=0;k<Math.max(xa.length,xb.length);k++){const a=xa[k], b=xb[k];
-    rows.push(`<div class="lu-row"><div class="lu-side">${cell(a)}${pj(a)}${pts(a,b)}</div><div class="lu-slot">${SL[sl]||''}</div><div class="lu-side r">${pts(b,a)}${pj(b)}${cell(b)}</div></div>`);}});
+    rows.push(`<div class="lu-row"><div class="lu-side">${cell(a)}${pj(a)}${pts(a)}</div><div class="lu-slot">${SL[sl]||''}</div><div class="lu-side r">${pts(b)}${pj(b)}${cell(b)}</div></div>`);}});
   const hd=`<div class="lu-row lu-hd"><div class="lu-side"><span class="lu-tn">${esc(A.n)}</span><span class="lu-n">Proj</span><span class="lu-n">Pts</span></div><div class="lu-slot"></div><div class="lu-side r"><span class="lu-n">Pts</span><span class="lu-n">Proj</span><span class="lu-tn" style="text-align:right">${esc(B.n)}</span></div></div>`;
   const ft=`<div class="lu-row lu-tot"><div class="lu-side"><span>Total</span><span class="num lu-n sub">${f1(sa.proj)}</span><span class="num lu-n">${f2(sa.pts)}</span></div><div class="lu-slot"></div><div class="lu-side r"><span class="num lu-n">${f2(sb.pts)}</span><span class="num lu-n sub">${f1(sb.proj)}</span><span></span></div></div>`;
   const when=new Date(LV.U).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
-  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>${g.final?'Final':'Live'} Box Score</h3><span class="sub">${g.final?'':`<span class="pill p-live">Live</span> `}updated ${when}</span></div><div class="lu">${hd}${rows.join('')}${ft}</div><p class="note">Pts is each starter's score so far. Proj is ESPN's projection for the full game. Total Proj is ESPN's projected final.</p></div>`;
+  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>${g.final?'Final':'Live'} Box Score</h3><span class="sub">${g.final?'':`<span class="pill p-live">Live</span> `}updated ${when}</span></div><div class="lu">${hd}${rows.join('')}${ft}</div><p class="note">Pts is each starter's score so far, in green when a finished player beat his projection and red when he fell short (the small number is the difference). Proj is ESPN's projection for the full game. Total Proj is ESPN's projected final.</p></div>`;
+}
+
+// what the trailing team needs, from the live box score
+function liveNeed(A,B,wk){
+  const LV=window.LIVE; if(!LV||LV.y!==curS.y||LV.wk!==wk) return '';
+  const g=LV.games.find(x=>(x.h.id===A.id&&x.a.id===B.id)||(x.h.id===B.id&&x.a.id===A.id)); if(!g||g.final) return '';
+  const S={[g.h.id]:g.h,[g.a.id]:g.a}, a=S[A.id], b=S[B.id]; if(!a.pl||!b.pl) return '';
+  const left=x=>x.pl.filter(p=>p.st!==2), rest=x=>left(x).reduce((m,p)=>m+Math.max(0,p.st===0?p.proj:p.proj-p.pts),0);
+  const [T,TS,O,OS]=a.pts<b.pts?[A,a,B,b]:[B,b,A,a]; if(TS.pts===OS.pts) return '';
+  const tl=left(TS), ol=left(OS), oFin=OS.pts+rest(OS), need=oFin-TS.pts;
+  if(!tl.length) return `<div class="mx-need">${esc(M[T.m].short)} is out of players${ol.length?`. ${esc(M[O.m].short)} leads by ${f2(OS.pts-TS.pts)}`:''}.</div>`;
+  const names=tl.slice().sort((x,y)=>y.proj-x.proj).slice(0,3).map(p=>`${esc(p.n)}, proj ${f1(p.st===0?p.proj:Math.max(0,p.proj-p.pts))}`).join('; ');
+  const exp=rest(TS);
+  return `<div class="mx-need"><b>${esc(M[T.m].short)} needs ${f1(need)} more</b> from ${tl.length} player${tl.length>1?'s':''} left (${names}${tl.length>3?'; …':''})${ol.length?` to pass ${esc(M[O.m].short)}'s projected finish`:` to pass ${esc(M[O.m].short)}`}. ${exp>=need?'On pace to do it.':`Projected for ${f1(exp)}.`}</div>`;
 }
 
 // ----- Matchup preview page -----
@@ -2384,11 +2404,11 @@ function vMatchup(aid,bid){
   const dmu=TA.mu-TB.mu, dsd=Math.sqrt(tsd(A)**2+tsd(B)**2);
   const pClose=Phi((5-dmu)/dsd)-Phi((-5-dmu)/dsd), pBlow=1-Phi((40-dmu)/dsd)+Phi((-40-dmu)/dsd);
   const hero=`<div class="card mx-hero"><div class="mx-top">${back}<span class="pill p-live">${isPO?(wk===curS.reg+3?'Championship':wk===curS.reg+2?'Semifinal':'Quarterfinal')+' · ':''}Week ${wk}</span></div>
-    <div class="mx-grid">${side(A,pa,'l')}<div class="mx-mid">${isLive?`<div class="mx-live num"><span class="${LVA.pts>=LVB.pts?'lead':''}">${f2(LVA.pts)}</span><span class="mx-dash">–</span><span class="${LVB.pts>LVA.pts?'lead':''}">${f2(LVB.pts)}</span></div><div class="sub">${isFinal?'<span class="pill p-po">Final</span>':`<span class="pill p-live">Live</span> updated ${new Date(NM.LV.U).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`}</div>${isFinal?'':`<div class="sub mx-basis">${esc(M[favT.m].short)} projected to win by ${f1(spread)}</div>`}`:`<div class="mx-vs">vs</div><div class="sub">${esc(M[favT.m].short)} by ${f1(spread)}</div><div class="sub mx-basis">${TA.lu&&TB.lu?'mostly this week\'s lineups, a little season form':'based on season scoring'}</div>`}</div>${side(B,pb,'r')}</div>
+    <div class="mx-grid">${side(A,pa,'l')}<div class="mx-mid">${isLive?`<div class="mx-live num"><span class="${LVA.pts>=LVB.pts?'lead':''}">${f2(LVA.pts)}</span><span class="mx-dash">–</span><span class="${LVB.pts>LVA.pts?'lead':''}">${f2(LVB.pts)}</span></div><div class="sub">${isFinal?'<span class="pill p-po">Final</span>':`<span class="pill p-live">Live</span> updated ${new Date(NM.LV.U).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}`}</div>${isFinal?'':`<div class="sub mx-basis">${esc(M[favT.m].short)} projected to win by ${f1(spread)}</div>`}${liveNeed(A,B,wk)}`:`<div class="mx-vs">vs</div><div class="sub">${esc(M[favT.m].short)} by ${f1(spread)}</div><div class="sub mx-basis">${TA.lu&&TB.lu?'mostly this week\'s lineups, a little season form':'based on season scoring'}</div>`}</div>${side(B,pb,'r')}</div>
     <div class="mx-bar"><i style="width:${pa*100}%"></i></div>
-    <div class="tiles" style="margin-top:16px">${rangeTile(A)}${rangeTile(B)}
+    ${isFinal?'':`<div class="tiles" style="margin-top:16px">${rangeTile(A)}${rangeTile(B)}
       <div class="tile"><div class="k">Nail-biter</div><div class="v num">${f0(pClose*100)}%</div><div class="sub">decided by under 5</div></div>
-      <div class="tile"><div class="k">Blowout</div><div class="v num">${f0(pBlow*100)}%</div><div class="sub">decided by 40+</div></div></div></div>`;
+      <div class="tile"><div class="k">Blowout</div><div class="v num">${f0(pBlow*100)}%</div><div class="sub">decided by 40+</div></div></div>`}</div>`;
   // playoff stakes
   const PRE=isLive?preModel():null;
   const stake=t=>{const c=cond[t.id], r=res[t.id], st=status[t.id], MIN=50;
@@ -2520,7 +2540,11 @@ function vMatchup(aid,bid){
       const mx=Math.max(...Object.values(L.teams).map(v=>v.length)); if(rows.length&&rows.length<mx) out.push(`<b>${esc(M[t.m].short)}</b> has an empty starting spot`);});
     return out.length?`<div class="mx-warn"><b>Lineup warning.</b> ${out.join(' · ')}.</div>`:'';})();
   const lb=liveBox(A,B,wk);
-  return `${hero}${lb}${lb?'':warn}${lb?'':lineupCard(A,B,wk)}${stakes}${upset}<div class="mx-two">${tapeHtml}${chart}</div>${h2hHtml}${rest}${otherHtml?`<div class="card"><div class="head" style="margin-bottom:10px"><h3>Other Week ${wk} ${isPO?'Playoff ':''}Matchups</h3></div>${otherHtml}</div>`:''}`;
+  const recapG=isFinal&&curS.games.find(g=>g.wk===wk&&((g.ht===A&&g.at===B)||(g.ht===B&&g.at===A)));
+  const finalBan=isFinal?`<div class="mx-final"><span class="pill p-po">Final</span> <b>${esc((LVA.pts>=LVB.pts?A:B).n)}</b> won ${f2(Math.max(LVA.pts,LVB.pts))}–${f2(Math.min(LVA.pts,LVB.pts))}. ${recapG?`<a class="chip" href="#game-${wk}-${recapG.ht.id}-${recapG.at.id}">Game recap ›</a>`:'<span class="sub">The full game recap posts with the next morning update.</span>'}</div>`:'';
+  const pregame=`${upset}<div class="mx-two">${tapeHtml}${chart}</div>`;
+  const folded=isLive?`<details class="mx-pre"><summary>Pregame preview <span class="sub">Upset Watch, Tale of the Tape and Week by Week</span></summary>${pregame}</details>`:pregame;
+  return `${finalBan}${hero}${lb}${lb?'':warn}${lb?'':lineupCard(A,B,wk)}${stakes}${folded}${h2hHtml}${rest}${otherHtml?`<div class="card"><div class="head" style="margin-bottom:10px"><h3>Other Week ${wk} ${isPO?'Playoff ':''}Matchups</h3></div>${otherHtml}</div>`:''}`;
 }
 // ----- League timeline -----
 function vTimeline(){

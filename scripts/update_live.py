@@ -64,7 +64,7 @@ def main():
                 # 0 = not started, 1 = playing now, 2 = done (or bye)
                 st = 2 if k is None or now >= k + GAME_MS else (0 if now < k else 1)
                 players.append({"s": e["lineupSlotId"], "n": pl.get("fullName", "?"), "pos": POS.get(pl.get("defaultPositionId"), "?"),
-                                "pts": round(act, 2), "proj": round(proj, 1), "st": st})
+                                "pts": round(act, 2), "proj": round(proj, 1), "st": st, **({"k": k} if st == 0 and k else {})})
                 if k is None:          # bye or unknown: nothing left to play
                     continue
                 if now < k:
