@@ -2196,8 +2196,10 @@ function oddsHistory(){
     if(p<=0) return `<td class="r num oh${c}" style="${shade(0)}" title="Not eliminated, but missed the playoffs in every simulation">&lt;1</td>`;
     return `<td class="r num oh${c}" style="${shade(p)}">${lbl(p)}</td>`;};
   const first=ODDS_HIST[0], last=ODDS_HIST[ODDS_HIST.length-1];
-  const moves=teams.map(t=>({t,d:cur[t.id]-first.p[t.id]})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d));
-  const up=moves.filter(x=>x.d>0)[0], dn=moves.filter(x=>x.d<0)[0];
+  // biggest climb: from a team's lowest week to now; biggest fall: from its highest week to now
+  const ext=(t,hi)=>ODDS_HIST.reduce((b,h)=>(!b||(hi?h.p[t.id]>b.p:h.p[t.id]<b.p))?{p:h.p[t.id],wk:h.wk}:b,null);
+  const up=teams.map(t=>{const lo=ext(t,false); return {t,from:lo,d:cur[t.id]-lo.p};}).filter(x=>x.d>0).sort((a,b)=>b.d-a.d)[0];
+  const dn=teams.map(t=>{const hi=ext(t,true); return {t,from:hi,d:hi.p-cur[t.id]};}).filter(x=>x.d>0).sort((a,b)=>b.d-a.d)[0];
   const pctTxt=p=>p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
   const chg=t=>{const d=Math.round((cur[t.id]-last.p[t.id])*100); return d>0?`<span class="pos">▲${d}</span>`:d<0?`<span class="neg">▼${-d}</span>`:'<span class="sub">–</span>';};
   const st=NM.status, po=S.po||6;
@@ -2205,7 +2207,7 @@ function oddsHistory(){
   const outFrom=t=>{if(!(st[t.id]&&st[t.id].elim)) return Infinity; let w=Infinity; for(let i=ODDS_HIST.length-1;i>=0&&ODDS_HIST[i].p[t.id]===0;i--) w=ODDS_HIST[i].wk; return w;};
   const keyCols=[['b1','under 10'],['b2','10–30'],['b3','30–50'],['b4','50–70'],['b5','70–90'],['b6','90+']];
   return `<div class="card" id="sec-hist"><div class="head" style="margin-bottom:10px"><h3>Playoff Odds Through the Season</h3><span class="sub">Each team's chance to make the playoffs, week by week</span></div>
-    ${up||dn?`<p class="note" style="margin:0 0 10px">${up?`<b>Biggest climb:</b> ${esc(M[up.t.m].short)}, from ${pctTxt(first.p[up.t.id])} after Week ${first.wk} to ${pctTxt(cur[up.t.id])} now.`:''} ${dn?`<b>Biggest fall:</b> ${esc(M[dn.t.m].short)}, from ${pctTxt(first.p[dn.t.id])} to ${pctTxt(cur[dn.t.id])}.`:''}</p>`:''}
+    ${up||dn?`<p class="note" style="margin:0 0 10px">${up?`<b>Biggest climb:</b> ${esc(M[up.t.m].short)}, from ${pctTxt(up.from.p)} after Week ${up.from.wk} to ${pctTxt(cur[up.t.id])} now.`:''} ${dn?`<b>Biggest fall:</b> ${esc(M[dn.t.m].short)}, from ${pctTxt(dn.from.p)} after Week ${dn.from.wk} to ${pctTxt(cur[dn.t.id])} now.`:''}</p>`:''}
     <div class="oh-key"><span>Unlikely</span><i class="oh-grad"></i><span>Likely</span><span class="oh-k2"><b class="oh-in">IN</b> clinched</span><span class="oh-k2"><b class="oh-outk">OUT</b> eliminated that week</span></div>
     <div class="tblwrap"><table class="oh-grid"><thead><tr><th class="pin">Team · week</th>${ODDS_HIST.map(h=>`<th class="r oh-wk">${h.wk}</th>`).join('')}<th class="r oh-now">Now</th><th class="r">vs Wk ${last.wk}</th></tr></thead><tbody>
     ${teams.map((t,i)=>{const of=outFrom(t); return `<tr><td class="pin"><b>${esc(M[t.m].short)}</b> <span class="sub">${rec(t.w,t.l,t.t)}</span></td>${ODDS_HIST.map(h=>cell(h.p[t.id],false,h.wk>=of?{elim:true}:null,h.wk===of)).join('')}${cell(cur[t.id],true,st[t.id])}<td class="r num oh-d">${chg(t)}</td></tr>${i===po-1?`<tr class="oh-cut"><td colspan="${ODDS_HIST.length+3}"></td></tr>`:''}`;}).join('')}</tbody></table></div>
