@@ -31,7 +31,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   await wait(2000);
   const data = JSON.parse(file('league.json'));
   const years = Object.keys(data.S);
-  const routes = ['home', 'now', 'playoffs', 'playoffs-2013', 'playoffs-2025', 'standings', 'champions', 'ratings', 'trends', 'timeline', 'h2h', 'achievements',
+  const routes = ['home', 'now', 'playoffs', 'standings', 'champions', 'ratings', 'trends', 'timeline', 'h2h', 'achievements',
     'records-games', 'records-seasons', 'records-playoffs', 'records-streaks', 'records-career', 'records-players',
     'draft', 'draft-all', 'trades', 'waivers', 'franchise', 'versus-0-1',
     ...years.map(y => 'season-' + y), ...years.map(y => 'draft-' + y),
