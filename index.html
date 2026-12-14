@@ -3267,8 +3267,11 @@ const loadLive=()=>fetch("data/live.json?t="+Date.now(),{cache:"no-store"}).then
   const changed=!!j&&(!window.LIVE||window.LIVE.U!==j.U); if(!changed) return; window.LIVE=j;
   if(window.ROUTE&&liveView()){window.RESETNOW&&window.RESETNOW(); const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);} if(typeof renderFooter==='function') renderFooter();}).catch(()=>{});
 loadLive();
-setInterval(()=>{if(document.visibilityState==='visible'&&window.LIVE&&window.LIVE.on) loadLive();},120000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&window.LIVE&&window.LIVE.on) loadLive();});
+// reload when a new version of the site is published, so an open tab never runs old code
+let SITEV=null; const checkSite=()=>fetch(location.pathname+"?v="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>{const v=r.headers.get("etag")||r.headers.get("last-modified"); if(!v) return; if(SITEV&&v!==SITEV) location.reload(); SITEV=v;}).catch(()=>{});
+checkSite();
+setInterval(()=>{if(document.visibilityState!=='visible') return; checkSite(); if(window.LIVE&&window.LIVE.on) loadLive();},120000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible') return; checkSite(); if(window.LIVE&&window.LIVE.on) loadLive();});
 window.needHist=()=>{ if(window.HIST||window.HIST_LOADING) return; window.HIST_LOADING=true;
   fetch("data/history.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.HIST=j||{P:{},D:{},T:[],W:[],R:[]}; window.HIST_LOADING=false; if(window.ROUTE){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{window.HIST={P:{},D:{},T:[],W:[],R:[]};}); };
 fetch("data/weeks.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.WEEKS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#game')||location.hash==='#now')){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
