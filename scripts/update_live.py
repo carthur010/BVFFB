@@ -13,6 +13,7 @@ OUT = Path(__file__).resolve().parent.parent / "data" / "live.json"
 BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl"
 BENCH = {20, 21}
 GAME_MS = 3.25 * 3600 * 1000  # a typical NFL game, kickoff to final
+POS = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST"}
 
 
 def get(url):
@@ -51,7 +52,7 @@ def main():
             continue
         sides = []
         for side in (m["home"], m["away"]):
-            cur, rest, n_left = 0.0, 0.0, 0
+            cur, rest, n_left, players = 0.0, 0.0, 0, []
             for e in (side.get("rosterForCurrentScoringPeriod") or {}).get("entries", []):
                 if e["lineupSlotId"] in BENCH:
                     continue
@@ -60,6 +61,10 @@ def main():
                 proj = stat(pl, 1) or 0.0
                 cur += act
                 k = kick.get(pl.get("proTeamId"))
+                # 0 = not started, 1 = playing now, 2 = done (or bye)
+                st = 2 if k is None or now >= k + GAME_MS else (0 if now < k else 1)
+                players.append({"s": e["lineupSlotId"], "n": pl.get("fullName", "?"), "pos": POS.get(pl.get("defaultPositionId"), "?"),
+                                "pts": round(act, 2), "proj": round(proj, 1), "st": st})
                 if k is None:          # bye or unknown: nothing left to play
                     continue
                 if now < k:
@@ -77,7 +82,7 @@ def main():
             started_any = started_any or total > 0
             left_any = left_any or n_left > 0
             sides.append({"id": side["teamId"], "pts": round(total or 0, 2), "proj": round(final_proj or 0, 2),
-                          "left": n_left, "rest": round(rest, 2)})
+                          "left": n_left, "rest": round(rest, 2), "pl": players})
         games.append({"h": sides[0], "a": sides[1], "final": m.get("winner") not in (None, "UNDECIDED")})
 
     data = {"y": year, "wk": wk, "U": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
