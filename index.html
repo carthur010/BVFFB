@@ -119,8 +119,8 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .sh-sd{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:900}
 .sh-t{white-space:nowrap}.sh-t b{display:inline-block;min-width:18px}.sh-bar{display:inline-block;vertical-align:middle;width:60px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--muted) 15%,transparent);margin-left:6px;overflow:hidden}.sh-bar i{display:block;height:100%;background:var(--gold)}
 .sh-ch{font-size:12px;min-width:220px;white-space:normal!important;line-height:1.7}.sh-ch a{white-space:nowrap}
-.sh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:14px}
-.sh-m{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.sh-m b{font-size:18px}
+.sh-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
+.sh-m{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}.sh-m b{font-size:24px;line-height:1.1}.sh-l{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);white-space:nowrap}.sh-bar2{height:6px;border-radius:3px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden}.sh-bar2 i{display:block;height:100%;background:var(--gold)}
 .head>.sub::first-letter,.head>div>.sub::first-letter{text-transform:uppercase}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
@@ -607,7 +607,7 @@ td.oh-d{font-size:13px;font-weight:700}
 .bk2-g{border:1px solid var(--line);border-radius:8px;overflow:hidden}.bk2-t{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13.5px}.bk2-t+.bk2-t{border-top:1px solid var(--line)}
 .bk2-s{width:16px;font-weight:800;color:var(--muted);text-align:center}.bk2-n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk2-p{font-size:12px;color:var(--good);font-weight:700}.bk2-t.bye .bk2-n{font-weight:400}
 @media (max-width:640px){.bk2{grid-template-columns:1fr}
- .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .bx{grid-template-columns:1fr;gap:18px} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
+ .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:1fr;gap:18px} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
  .ps th:nth-child(2),.ps td:nth-child(2),.ps th:nth-child(6),.ps td:nth-child(6){display:none}
  .ps th:nth-child(4),.ps td:nth-child(4),.ps th:nth-child(5),.ps td:nth-child(5){display:none}
  #t-odds th:nth-child(3),#t-odds td:nth-child(3),#t-odds th:nth-child(4),#t-odds td:nth-child(4),#t-odds th:nth-child(6),#t-odds td:nth-child(6),#t-odds th:nth-child(7),#t-odds td:nth-child(7),#t-odds th:nth-child(9),#t-odds td:nth-child(9),#t-odds th:nth-child(10),#t-odds td:nth-child(10){display:none}
@@ -3178,7 +3178,7 @@ function seedHistory(cur,P){
       <td class="r num ph-h">${x.w}-${x.l}</td>
       <td class="sh-ch ph-h">${x.champs.length?x.champs.map(c=>`<a class="sub" href="#season-${c.y}">${String(c.y).slice(2).padStart(3,"'")} ${esc(M[c.t.m].short)}</a>`).join(' · '):'<span class="sub">None yet</span>'}</td></tr>`;}).join('');
   const mrec=(key,lbl,hiLbl,loLbl)=>{const m=mu[key]; if(!m) return ''; const t=m.hi+m.lo;
-    return `<div class="sh-m"><span class="sub">${lbl}</span><b>${hiLbl} ${m.hi}-${m.lo}</b><span class="sub">${m.hi>m.lo?`${hiLbl.toLowerCase()} wins ${pc0(m.hi,t)}`:m.lo>m.hi?`${loLbl} win ${pc0(m.lo,t)}`:'dead even'}</span></div>`;};
+    const up=m.lo>m.hi; return `<div class="sh-m"><span class="sh-l">${lbl}</span><b class="num">${m.hi}-${m.lo}</b><span class="sh-bar2"><i style="width:${m.hi/t*100}%"></i></span><span class="sub">${up?`${loLbl[0].toUpperCase()+loLbl.slice(1)} win ${pc0(m.lo,t)}`:m.hi>m.lo?`${hiLbl[0].toUpperCase()+hiLbl.slice(1)} wins ${pc0(m.hi,t)}`:'Dead even'}</span></div>`;};
   const best=[1,2,3,4,5,6].sort((a,b)=>st[b].title-st[a].title)[0];
   const low=[6,5,4,3,2,1].find(k=>st[k].title);
   const lbl={'4v5':['4 seeds','5 seeds'],'3v6':['3 seeds','6 seeds'],'1vQF':['1 seeds','4/5 seeds'],'2vQF':['2 seeds','3/6 seeds']};
@@ -3186,10 +3186,10 @@ function seedHistory(cur,P){
   const wowTxt=wow&&wow.r>=.8?(wow.m.hi>=wow.m.lo?` ${wow.l[0]} are ${wow.m.hi}-${wow.m.lo} against ${wow.l[1]}.`:` ${wow.l[1]} are ${wow.m.lo}-${wow.m.hi} against ${wow.l[0]}.`):'';
   const curNote=cur&&wow&&wow.k==='4v5'&&cur[3]&&cur[4]?` This year that's ${esc(M[cur[3].m].short)} vs ${esc(M[cur[4].m].short)}.`:'';
   return `<div class="card" id="po-seedh"><div class="head" style="margin-bottom:10px"><h3>History by Seed</h3><span class="sub">six-team playoffs · ${ys[0]}–${ys[ys.length-1]} · ${n} seasons</span></div>
-    <p class="note" style="margin:0 0 10px">${best} seeds have the most titles (${st[best].title} of ${n}).${low&&low>2?` Lowest seed to win it all: ${low}.`:''}${wowTxt}${curNote}</p>
+    <p class="note" style="margin:0 0 10px">${best} seeds have won the most titles (${st[best].title} of ${n})${low&&low<6?`, and no seed lower than ${low} has won it all`:''}.${wowTxt}${curNote}</p>
     <div class="tblwrap"><table class="pot sht"><thead><tr><th class="r">Seed</th><th>${CUR}</th><th class="r ph-h">Made semis</th><th class="r">Made final</th><th class="r">Titles</th><th class="r ph-h">Playoff W-L</th><th class="ph-h">Champions</th></tr></thead><tbody>${rows}</tbody></table></div>
-    <div class="sh-grid">${mrec('4v5','Quarterfinal · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','Quarterfinal · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semifinal · 1 seed','1 seed','4/5 seeds')}${mrec('2vQF','Semifinal · 2 seed','2 seed','3/6 seeds')}${mrec('final','Championship','Higher seed','lower seeds')}</div>
-    <p class="note">Rows count how often each seed got that far. The matchup records are from the higher seed's side.</p></div>`;
+    <div class="sh-grid">${mrec('4v5','QF · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','QF · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semi · 1 vs 4/5','1 seed','4/5 seeds')}${mrec('2vQF','Semi · 2 vs 3/6','2 seed','3/6 seeds')}${mrec('final','Final · higher vs lower','higher seed','lower seeds')}</div>
+    <p class="note">Records are from the higher seed's side.</p></div>`;
 }
 // ---- 7. history, only for this year's field
 function fieldHistory(teams,proj){
