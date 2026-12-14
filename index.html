@@ -1803,19 +1803,7 @@ function lineupCard(A,B,wk){
     <div class="lu">${hd}${rows.join('')}${ft}</div>
     <details class="how"><summary>How this works</summary><p class="note">ESPN's numbers are ESPN's own projections. Ours come from each player's recent games (recent weeks count more), pulled toward a typical starter at his position, with zero for byes and players ruled out and a discount for doubtful or questionable. In a 2026 backtest, ours missed by about 6.4 points per starter and ESPN's by 6.35. The arrow marks the edge at each spot using the average of both. The header's blended projection is 85% these lineups (ESPN 70%, ours 30%) and 15% season form. Lineups refresh Thursday afternoon, Saturday night and Sunday morning, so late swaps may not show yet.</p></details></div>`;
 }
-// ----- Lineup alerts, projections scorecard, game recap pages -----
-function lineupAlerts(nextWk){
-  const L=window.LINEUPS; if(!L||L.y!==curS.y||L.wk!==nextWk) return '';
-  const bad=[], watch=[];
-  curS.list.forEach(t=>{(L.teams[t.id]||[]).forEach(r=>{const why=r.bye?'on bye':r.inj==='O'?'ruled out':r.inj==='IR'?'on IR':r.inj==='SSPD'?'suspended':r.inj==='D'?'doubtful':null;
-    if(why) bad.push({t,r,why}); else if(r.inj==='Q') watch.push({t,r});});});
-  const empty=curS.list.filter(t=>L.teams[t.id]&&L.teams[t.id].length<Object.values(L.teams).reduce((m,v)=>Math.max(m,v.length),0));
-  const upd=L.U?new Date(L.U).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}):'';
-  const row=x=>`<div class="rec-row" style="grid-template-columns:minmax(0,1fr) auto"><span>${mlink(x.t.m,M[x.t.m].short)} is starting <b>${esc(x.r.n)}</b> <span class="sub">${x.r.pos} · ${x.r.pro}</span></span><span class="pill ${x.why?'lu-bad':'lu-q'}">${x.why||'questionable'}</span></div>`;
-  return `<div class="card"><div class="head" style="margin-bottom:10px"><h3>Lineup Alerts</h3><span class="sub">Week ${L.wk} · as of ${upd}</span></div>
-    ${bad.length||empty.length?`<div class="rec-list">${bad.map(row).join('')}${empty.map(t=>`<div class="rec-row" style="grid-template-columns:minmax(0,1fr) auto"><span>${mlink(t.m,M[t.m].short)} has an empty starting spot</span><span class="pill lu-bad">empty</span></div>`).join('')}</div>`:'<p class="note" style="margin:0">Every starter is active. Nobody is starting a player on bye or ruled out.</p>'}
-    ${watch.length?`<div class="mx-lbl">Questionable starters</div><div class="rec-list">${watch.map(row).join('')}</div>`:''}</div>`;
-}
+// ----- Projections scorecard, game recap pages -----
 function scorecard(){
   const Wd=window.WEEKS; if(!Wd||Wd.y!==curS.y) return '';
   const wks=Object.keys(Wd.weeks).map(Number).sort((a,b)=>a-b).filter(w=>w>=1); if(!wks.length) return '';
@@ -2832,7 +2820,6 @@ function vNow(){
   ${playoffPicture()}
   ${projStandings()}
   ${scorecard()}
-  ${nextWk?lineupAlerts(nextWk):''}
   <div class="card" id="sec-odds"><div class="head" style="margin-bottom:8px"><div><h3>Playoff Odds</h3><p class="note" style="margin:4px 0 0">${N.toLocaleString()} simulations of the remaining schedule. Each team's strength comes from this season's scoring (recent weeks count more), pulled slightly toward last season early on, with room for uncertainty. Tested against every season since 2015.${NM.LW!=null?` Week ${NM.LW} uses this week's starting lineups.`:''} Top ${po} make it, top 2 get a bye. Status checks every possible outcome; ties are broken by points.</p></div></div>${table('t-odds',oddsCols,odds,'po','desc')}</div>
   <div class="grid2" id="sec-stand">
     <div class="card"><h3>Standings</h3><div class="tblwrap"><table><thead><tr><th class="r">#</th><th class="pin">Team</th><th class="r">W-L</th><th class="r">PF</th><th class="r">PA</th><th class="r">Strk</th></tr></thead><tbody>${standRows}</tbody></table></div><p class="note">Dashed line marks the playoff cut (top ${po}).</p></div>
