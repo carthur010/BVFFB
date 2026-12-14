@@ -3022,11 +3022,9 @@ function vPlayoffs(sel){
   const PY=DONE.filter(y=>SEASONS[y].games.some(g=>g.po)).slice().reverse();
   const pick=+sel&&SEASONS[+sel]?+sel:PY[0];
   const histRows=DONE.slice().reverse().map(y=>{const X=SEASONS[y], f=X.final;
-    return `<tr${y===pick?' class="hl"':''} onclick="location.hash='playoffs-${y}'" style="cursor:pointer"><td class="num"><b>${y}</b></td><td class="pin"><span class="tl-row">${tlogo(X.champ,22)}<span><b>${mlink(X.champ.m)}</b><div class="sub">${esc(X.champ.n)}${X.po?` · ${X.champ.seed} seed`:''}</div></span></span></td><td>${X.ru?mlink(X.ru.m):'–'}${X.ru&&X.po?`<div class="sub">${X.ru.seed} seed</div>`:''}</td><td class="r num">${f?`${f2(f.ws)}–${f2(f.ls)}`:'<span class="sub">no playoff</span>'}</td></tr>`;}).join('');
-  const hist=`<div class="card"><div class="head" style="margin-bottom:10px"><h3>Champions</h3><span class="sub">tap a season to see its bracket</span></div>
-    <div class="tblwrap"><table class="pot po-hist"><thead><tr><th>Season</th><th>Champion</th><th>Runner-up</th><th class="r">Title game</th></tr></thead><tbody>${histRows}</tbody></table></div></div>
-    <div class="ynav" style="margin:14px 0 8px"><span class="sub">Bracket</span><select aria-label="Choose a season's bracket" onchange="location.hash='playoffs-'+this.value">${PY.map(y=>`<option value="${y}"${y===pick?' selected':''}>${y}</option>`).join('')}</select><a class="chip" href="#season-${pick}">Full ${pick} season ›</a></div>
-    ${pick?roadBracket(SEASONS[pick]):''}`;
+    return `<tr onclick="location.hash='season-${y}'" style="cursor:pointer"><td class="num"><b>${y}</b></td><td class="pin"><span class="tl-row">${tlogo(X.champ,22)}<span><b>${mlink(X.champ.m)}</b><div class="sub">${esc(X.champ.n)}${X.po?` · ${X.champ.seed} seed`:''}</div></span></span></td><td>${X.ru?mlink(X.ru.m):'–'}${X.ru&&X.po?`<div class="sub">${X.ru.seed} seed</div>`:''}</td><td class="r num">${f?`${f2(f.ws)}–${f2(f.ls)}`:'<span class="sub">no playoff</span>'}</td></tr>`;}).join('');
+  const hist=`<div class="card"><div class="head" style="margin-bottom:10px"><h3>Champions</h3><span class="sub">tap a season for its full recap</span></div>
+    <div class="tblwrap"><table class="pot po-hist"><thead><tr><th>Season</th><th>Champion</th><th>Runner-up</th><th class="r">Title game</th></tr></thead><tbody>${histRows}</tbody></table></div></div>`;
   // 4. records
   const pg=GAMES.filter(g=>g.po&&!g.tie&&SEASONS[g.y].complete);
   const one=pg.filter(g=>!g.multi);
