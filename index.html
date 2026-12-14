@@ -3038,15 +3038,7 @@ function vPlayoffs(sel){
   const cind=DONE.filter(y=>SEASONS[y].po).map(y=>SEASONS[y].champ).sort((a,b)=>b.seed-a.seed);
   const recs=`<div class="card" id="po-mgr"><div class="head" style="margin-bottom:10px"><h3>Playoff Résumés</h3><span class="sub">all-time, by manager</span></div>
     <div class="tblwrap"><table class="pot"><thead><tr><th>Manager</th><th class="r">Titles</th><th class="r">Finals</th><th class="r">Trips</th><th class="r">Playoff W-L</th><th class="r">Win %</th></tr></thead><tbody>${mrows}</tbody></table></div>
-    <p class="note">Trips counts playoff appearances out of seasons that had a playoff.</p></div>
-    <div class="grid2">
-    ${list('Highest Playoff Scores',scores.slice().sort((a,b)=>b[1]-a[1]).map(([t,v,o,g])=>({v,who:mlink(t.m),det:`vs ${esc(M[o.m].short)} · ${gl(g)}`})),f2,'single-week games only')}
-    ${list('Lowest Playoff Scores',scores.slice().sort((a,b)=>a[1]-b[1]).map(([t,v,o,g])=>({v,who:mlink(t.m),det:`vs ${esc(M[o.m].short)} · ${gl(g)}`})),f2)}
-    ${list('Biggest Blowouts',one.slice().sort((a,b)=>b.margin-a.margin).map(g=>({v:g.margin,who:mlink(g.win),det:`${f2(g.ws)}–${f2(g.ls)} over ${esc(M[g.lose].short)} · ${gl(g)}`})),v=>'+'+f2(v),'single-week games only')}
-    ${list('Closest Games',one.slice().sort((a,b)=>a.margin-b.margin).map(g=>({v:g.margin,who:mlink(g.win),det:`${f2(g.ws)}–${f2(g.ls)} over ${esc(M[g.lose].short)} · ${gl(g)}`})),f2)}
-    ${list('Biggest Upsets',ups.map(u=>({v:u.v,who:`${mlink(u.w.m)} <span class="sub">(${u.w.seed} seed)</span>`,det:`over ${esc(M[u.l.m].short)} (${u.l.seed} seed) · ${gl(u.g)}`})),v=>v+' seeds','by seed gap')}
-    ${list('Lowest-Seeded Champions',cind.map(t=>({v:t.seed,who:mlink(t.m),det:`${esc(t.n)} · ${t.y} · ${rec(t.w,t.l,t.t)}`})),v=>ord(v)+' seed')}
-    </div>`;
+    <p class="note">Trips counts playoff appearances out of seasons that had a playoff.</p></div>`;
   const nav=`<nav class="secnav" aria-label="Jump to section">${[['po-now','Bracket'],['po-race','Title Race'],['po-hist','History'],['po-rec','Records']].map(x=>`<button type="button" data-sec="${x[0]}" onclick="const e=document.getElementById('${x[0]}'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})">${x[1]}</button>`).join('')}</nav>`;
   const lede=S.complete?`${CUR} is in the books.`:BS?`${CUR} bracket is set.`:`${CUR} seeds lock after Week ${S.reg}.`;
   return `<div class="head"><div><h2>Playoffs</h2><p class="lede">${lede} ${DONE.length} seasons of playoff history below.</p></div></div>${nav}
