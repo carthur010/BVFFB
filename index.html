@@ -3268,7 +3268,7 @@ const loadLive=()=>fetch("data/live.json?t="+Date.now(),{cache:"no-store"}).then
   if(window.ROUTE&&liveView()){window.RESETNOW&&window.RESETNOW(); const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);} if(typeof renderFooter==='function') renderFooter();}).catch(()=>{});
 loadLive();
 // reload when a new version of the site is published, so an open tab never runs old code
-let SITEV=null; const checkSite=()=>fetch(location.pathname+"?v="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>{const v=r.headers.get("etag")||r.headers.get("last-modified"); if(!v) return; if(SITEV&&v!==SITEV) location.reload(); SITEV=v;}).catch(()=>{});
+let SITEV=null; const checkSite=()=>{try{return fetch(location.pathname+"?v="+Date.now(),{method:"HEAD",cache:"no-store"}).then(r=>{const v=r.headers.get("etag")||r.headers.get("last-modified"); if(!v) return; if(SITEV&&v!==SITEV) location.reload(); SITEV=v;}).catch(()=>{});}catch(e){return Promise.resolve();}};
 checkSite();
 setInterval(()=>{if(document.visibilityState!=='visible') return; checkSite(); if(window.LIVE&&window.LIVE.on) loadLive();},120000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible') return; checkSite(); if(window.LIVE&&window.LIVE.on) loadLive();});
