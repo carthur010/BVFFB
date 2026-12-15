@@ -608,8 +608,9 @@ td.oh-d{font-size:13px;font-weight:700}
 .bk2-s{width:16px;font-weight:800;color:var(--muted);text-align:center}.bk2-n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk2-p{font-size:12px;color:var(--good);font-weight:700}.bk2-t.bye .bk2-n{font-weight:400}
 @media (max-width:640px){.bk2{grid-template-columns:1fr}
  .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:1fr;gap:18px} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
- .ps th:nth-child(2),.ps td:nth-child(2),.ps th:nth-child(6),.ps td:nth-child(6){display:none}
- .ps th:nth-child(4),.ps td:nth-child(4),.ps th:nth-child(5),.ps td:nth-child(5){display:none}
+ .ps:not(.fs) th:nth-child(2),.ps:not(.fs) td:nth-child(2),.ps:not(.fs) th:nth-child(6),.ps:not(.fs) td:nth-child(6){display:none}
+ .ps:not(.fs) th:nth-child(4),.ps:not(.fs) td:nth-child(4),.ps:not(.fs) th:nth-child(5),.ps:not(.fs) td:nth-child(5){display:none}
+ .fs th:nth-child(4),.fs td:nth-child(4){display:none} .fs .pin{position:static;white-space:normal}
  #t-odds th:nth-child(3),#t-odds td:nth-child(3),#t-odds th:nth-child(4),#t-odds td:nth-child(4),#t-odds th:nth-child(6),#t-odds td:nth-child(6),#t-odds th:nth-child(7),#t-odds td:nth-child(7),#t-odds th:nth-child(9),#t-odds td:nth-child(9),#t-odds th:nth-child(10),#t-odds td:nth-child(10){display:none}
  .ps .pin,#t-odds .pin{white-space:normal;position:static;min-width:0}.ps .tlogo,#t-odds .tlogo{display:none}.ps td,.ps th,#t-odds td,#t-odds th{padding-left:6px;padding-right:6px}
  .secnav{flex-wrap:nowrap!important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}.secnav::-webkit-scrollbar{display:none}.secnav button{flex-shrink:0}
@@ -2391,7 +2392,7 @@ function projStandings(){
     const fin=list.slice().sort((a,b)=>((b.w+b.t/2)-(a.w+a.t/2))||(b.pf-a.pf));
     const tm2=t=>`<span class="tl-row">${tlogo(t,24)}<span><b>${esc(t.n)}</b><div class="sub">${mlink(t.m)}</div></span></span>`;
     const rowsF=fin.map((t,k)=>`<tr><td class="r num"><b>${k+1}</b></td><td class="pin">${tm2(t)}</td><td class="r num">${rec(t.w,t.l,t.t)}</td><td class="r num">${f2(t.pf)}</td><td class="r">${k<2?'<span class="pill p-champ">Bye</span>':k<po?'<span class="pill p-po">Playoffs</span>':'<span class="sub">Out</span>'}</td></tr>${k===1?'<tr class="ps-cut bye"><td colspan="5"><span>Bye line</span></td></tr>':''}${k===po-1?'<tr class="ps-cut po"><td colspan="5"><span>Playoff line</span></td></tr>':''}`).join('');
-    return `<div class="card" id="sec-proj"><div class="head" style="margin-bottom:10px"><h3>Final Seeds</h3><span class="sub">Regular season complete</span></div><div class="tblwrap"><table class="ps"><thead><tr><th class="r">Seed</th><th class="pin">Team</th><th class="r">W-L</th><th class="r">PF</th><th class="r"></th></tr></thead><tbody>${rowsF}</tbody></table></div></div>`;
+    return `<div class="card" id="sec-proj"><div class="head" style="margin-bottom:10px"><h3>Final Seeds</h3><span class="sub">Regular season complete</span></div><div class="tblwrap"><table class="ps fs"><thead><tr><th class="r">Seed</th><th class="pin">Team</th><th class="r">W-L</th><th class="r">PF</th><th class="r"></th></tr></thead><tbody>${rowsF}</tbody></table></div></div>`;
   }
   const wks=[...new Set(up.map(g=>g.wk))]; if(wks.length!==1) return '';
   const wk=wks[0], isLive=NM.LIVEW===wk;
