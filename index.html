@@ -3121,7 +3121,7 @@ function vPlayoffs(){
   const byeP=t=>locked?(t.seed<=2?1:0):NM.res[t.id].bye/N;
   const path2=`<div class="card" id="po-path"><div class="head" style="margin-bottom:10px"><h3>Path to the Title</h3><span class="sub">chance to reach each round</span></div>
     <div class="tblwrap"><table class="pot ptt"><thead><tr><th>Team</th>${locked?'':'<th class="r ph-h">Playoffs</th>'}<th class="r ph-h">Bye</th><th class="r">Semis</th><th class="r">Final</th><th class="r">Title</th></tr></thead><tbody>
-    ${pt.map(t=>`<tr><td class="pin"><span class="tl-row">${tlogo(t,22)}<span><b>${nm(t)}</b><div class="sub ph-h">${esc(t.n)}</div></span></span></td>${locked?'':`<td class="r num ph-h">${pc(poP(t))}</td>`}<td class="r num ph-h">${byeP(t)?pc(byeP(t)):'–'}</td><td class="r num">${pc(P(t,'semi'))}</td><td class="r num">${pc(P(t,'final'))}</td><td class="r num pt-t"><span class="pt-bar" style="width:${maxT?P(t,'title')/maxT*100:0}%"></span><b>${pc(P(t,'title'))}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+    ${pt.map(t=>`<tr><td class="pin"><span class="tl-row">${tlogo(t,22)}<span><b>${nm(t)}</b><div class="sub ph-h">${esc(t.n)}</div></span></span></td>${locked?'':`<td class="r num ph-h">${pc(poP(t))}</td>`}<td class="r num ph-h">${byeP(t)>=1?'✓':byeP(t)?pc(byeP(t)):'–'}</td><td class="r num">${locked&&t.seed<=2?'✓':pc(P(t,'semi'))}</td><td class="r num">${pc(P(t,'final'))}</td><td class="r num pt-t"><span class="pt-bar" style="width:${maxT?P(t,'title')/maxT*100:0}%"></span><b>${pc(P(t,'title'))}</b></td></tr>`).join('')}</tbody></table></div></div>`;
 
   // ---- 5. title race
   let race=''; oddsHistory(); const H=(ODDS_HIST||[]).filter(h=>h.t);
