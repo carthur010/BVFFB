@@ -3358,7 +3358,7 @@ function historySays(seeds,P,wks,curWk,opps){
       ${items.map(([g,txt])=>`<div class="hr-i ${g===true?'up':g===false?'dn':''}">${g===true?'▲':g===false?'▼':'•'} ${txt}</div>`).join('')}
       <div class="hr-f"><span class="sub">History score</span><b class="num ${score>=60?'pos':score<40?'neg':''}">${score}</b></div></div>`;};
   const reportCard=`<div class="card" id="po-report"><div class="head" style="margin-bottom:12px"><h3>History Report</h3><span class="sub">What the Past Says About Each Team</span></div><div class="hr-grid">${curP.map(report).join('')}</div>
-    <p class="note"><span class="ph-only">Swipe for all six teams. </span>▲ is a good sign from history, ▼ a bad one. The history score is the share of good signs, with the champion profile counting most and head-to-head and title recency counting half. None of this changes the odds, which come only from this season's scoring and lineups.</p></div>`;
+    <p class="note"><span class="ph-only">Swipe for all six teams. </span>▲ is a good sign from history, ▼ a bad one. The history score is the share of good signs, with the champion profile counting most and head-to-head and title recency counting half. Seed stats start in 2015, when the six-team playoff began; everything about the manager himself (clutch, titles, head-to-head) goes back to 2011. None of this changes the odds, which come only from this season's scoring and lineups.</p></div>`;
   return `<h2 class="po-sh" id="po-history">What History Says</h2>${reportCard}${clutchCard}${champCard}`;
 }
 const ord2=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
@@ -3388,7 +3388,7 @@ function withBye(cur){
     <div class="tiles">${tile('1 seeds in the semis',rec(by(1)),`${sg(dOwn(by(1)))} vs their own average`)}${tile('2 seeds in the semis',rec(by(2)),`${sg(dOwn(by(2)))} vs their own average`)}${tile('Below their average',`${cold} of ${n}`,'bye teams in the semifinal')}${tile('Opponents came in hot',f1(oqAvg),`first-round score, ${sg(oqHot)} vs their average`)}</div>
     <div class="tblwrap" style="margin-top:12px"><table class="pot byt"><thead><tr><th>Year</th><th>1 seed in the semifinal</th><th>2 seed in the semifinal</th></tr></thead><tbody>
     ${yrs.map(y=>`<tr><td class="num"><b>${y}</b></td><td>${cell(rows.find(r=>r.y===y&&r.b.seed===1))}</td><td>${cell(rows.find(r=>r.y===y&&r.b.seed===2))}</td></tr>`).join('')}</tbody></table></div>
-    ${now}<p class="note">"Own average" is the bye team's regular-season points per game. 🏆 marks the bye teams that went on to win the title.</p></div>`;
+    ${now}<p class="note">Starts in 2015, the first season with byes. "Own average" is the bye team's regular-season points per game. 🏆 marks the bye teams that went on to win the title.</p></div>`;
 }
 // ---- history by seed (six-team format seasons)
 function seedHistory(cur,P){
@@ -3427,7 +3427,7 @@ function seedHistory(cur,P){
     <p class="note" style="margin:0 0 10px">${best} seeds have won the most titles (${st[best].title} of ${n})${low&&low<6?`, and no seed lower than ${low} has won it all`:''}.${wowTxt}${curNote}</p>
     <div class="tblwrap"><table class="pot sht"><thead><tr><th class="r">Seed</th><th>${CUR}</th><th class="r ph-h">Made semis</th><th class="r">Made final</th><th class="r">Titles</th><th class="r ph-h">Playoff W-L</th><th class="ph-h">Champions</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="sh-grid">${mrec('4v5','1st Round · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','1st Round · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semi · 1 vs 4/5','1 seed','4/5 seeds')}${mrec('2vQF','Semi · 2 vs 3/6','2 seed','3/6 seeds')}${mrec('final','Final · higher vs lower','higher seed','lower seeds')}</div>
-    <p class="note">Records are from the higher seed's side.</p></div>`;
+    <p class="note">Records are from the higher seed's side. Starts in 2015, when the six-team playoff with byes began. Before that, 2011–2014 used four teams and no byes, and 2012 had no playoff.</p></div>`;
 }
 function poTab(b,id){const w=b.closest('section'); w.querySelectorAll('.po-tabs button').forEach(x=>x.classList.toggle('on',x===b)); ['po-seedh','po-bye','po-fh'].forEach(k=>{const e=document.getElementById(k); if(e) e.style.display=k===id?'block':'none';});}
 window.poTab=poTab;
