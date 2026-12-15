@@ -149,7 +149,7 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .clt tr.cl-out td{opacity:.55}.clt .pf-chip{font-size:10px;padding:1px 6px}
 .lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.lk{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lk-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}.lk-s{margin-left:auto;font-size:18px;font-weight:900;color:var(--accent)}.lk-c{display:flex;flex-direction:column;font-size:12px}.lk-c .ok{color:var(--good)}.lk-c .no{color:var(--muted)}
 .hr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.hr{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px}.hr-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.hr-odds{margin-left:auto}
-.hr-i{font-size:13px}.hr-i.up{color:var(--good)}.hr-i.dn{color:var(--bad)}.hr-f{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:6px;margin-top:auto}.hr-f b{font-size:18px;color:var(--accent)}
+.hr-i{font-size:13px}.hr-i.up{color:var(--good)}.hr-i.dn{color:var(--bad)}.hr-f{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:6px;margin-top:auto}.hr-f b{font-size:18px}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
 .po-sh{margin:28px 0 12px;font-size:22px}
@@ -3345,17 +3345,20 @@ function historySays(seeds,P,wks,curWk,opps){
   // 3. history report per team
   const seedRec=(k)=>{let w=0,l=0,t=0; DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete).forEach(y=>{const S=SEASONS[y]; const tm=S.list.find(x=>x.made&&x.seed===k); if(!tm) return; S.games.filter(g=>g.po&&(g.ht===tm||g.at===tm)).forEach(g=>{if(g.tie) return; if(g.ws===(g.ht===tm?g.hs:g.as)) w++; else l++;}); if(S.champ===tm) t++;}); return {w,l,t};};
   const report=x=>{const t=x.t, c=C[t.m], cl=clutch(t.m), sr=seedRec(t.seed), lt=c.titles.filter(y=>y<CUR).slice(-1)[0], o=opps(t), items=[];
-    if(cl) items.push([cl.d>=0,`Clutch ${sg(cl.d)} per playoff game (${cl.n} games, ${cl.w}-${cl.l})`]); else items.push([null,'No playoff games yet']);
-    items.push([sr.w>=sr.l,`${t.seed} seeds: ${sr.w}-${sr.l} in the playoffs, ${sr.t} title${sr.t===1?'':'s'} since 2015`]);
-    if(o){const h=c.h2h[o.m]||{list:[]}, po=h.list.filter(z=>z.po), pw=po.filter(z=>z.r==='W').length; items.push([po.length?pw>=po.length-pw:null,po.length?`${pw}-${po.length-pw} vs ${nm(o)} in the playoffs`:`Never met ${nm(o)} in the playoffs`]);}
-    items.push([lt?CUR-lt<=5:false,lt?`Last title ${lt} (${CUR-lt} year${CUR-lt===1?'':'s'} ago)`:'Still chasing a first title']);
-    items.push([x.formD>=0,`Last 3 weeks ${sg(x.formD)} vs his average`]);
-    const L=look(x).score;
+    // each item: [good?, text, weight]; the history score is the weighted share of good signs
+    if(cl) items.push([cl.d>=0,`Clutch ${sg(cl.d)} per playoff game (${cl.n} games, ${cl.w}-${cl.l})`,1]); else items.push([null,'No playoff games yet',0]);
+    items.push([sr.w>=sr.l,`${t.seed} seeds: ${sr.w}-${sr.l} in the playoffs, ${sr.t} title${sr.t===1?'':'s'} since 2015`,1]);
+    if(o){const h=c.h2h[o.m]||{list:[]}, po=h.list.filter(z=>z.po), pw=po.filter(z=>z.r==='W').length; items.push(po.length?[pw>=po.length-pw,`${pw}-${po.length-pw} vs ${nm(o)} in the playoffs`,.5]:[null,`Never met ${nm(o)} in the playoffs`,0]);}
+    items.push([lt?CUR-lt<=5:false,lt?`Last title ${lt} (${CUR-lt} year${CUR-lt===1?'':'s'} ago)`:'Still chasing a first title',.5]);
+    items.push([x.formD>=0,`Last 3 weeks ${sg(x.formD)} vs his average`,1]);
+    const hits=crit.filter(c2=>c2.cur(x)), lk=look(x).score;
+    items.push([hits.length>=3?true:hits.length===2?null:false,`Champion profile: ${hits.length} of ${crit.length} traits${hits.length?` (${hits.map(c2=>c2.k.replace(' (last 3 weeks above his average)','').toLowerCase()).join(', ')})`:''}`,1.5]);
+    const tw=items.reduce((m,it)=>m+(it[0]==null?0:it[2]),0), gw=items.reduce((m,it)=>m+(it[0]===true?it[2]:0),0), score=tw?Math.round(gw/tw*100):50;
     return `<div class="hr"><div class="hr-h"><span class="sh-sd">${t.seed}</span>${tlogo(t,24)}<b>${nm(t)}</b><span class="hr-odds sub">${pc(P(t,'title'))} title</span></div>
       ${items.map(([g,txt])=>`<div class="hr-i ${g===true?'up':g===false?'dn':''}">${g===true?'▲':g===false?'▼':'•'} ${txt}</div>`).join('')}
-      <div class="hr-f"><span class="sub">Champion lookalike</span><b class="num">${f0(L*100)}</b></div></div>`;};
+      <div class="hr-f"><span class="sub">History score</span><b class="num ${score>=60?'pos':score<40?'neg':''}">${score}</b></div></div>`;};
   const reportCard=`<div class="card" id="po-report"><div class="head" style="margin-bottom:12px"><h3>History Report</h3><span class="sub">What the Past Says About Each Team</span></div><div class="hr-grid">${curP.map(report).join('')}</div>
-    <p class="note"><span class="ph-only">Swipe for all six teams. </span>▲ is a good sign from history, ▼ a bad one. None of this changes the odds, which come only from this season's scoring and lineups.</p></div>`;
+    <p class="note"><span class="ph-only">Swipe for all six teams. </span>▲ is a good sign from history, ▼ a bad one. The history score is the share of good signs, with the champion profile counting most and head-to-head and title recency counting half. None of this changes the odds, which come only from this season's scoring and lineups.</p></div>`;
   return `<h2 class="po-sh" id="po-history">What History Says</h2>${reportCard}${clutchCard}${champCard}`;
 }
 const ord2=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
