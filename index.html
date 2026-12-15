@@ -1938,8 +1938,11 @@ function vGame(wk,hid,aid){
   const rankTxt=s0=>{if(!nT) return ''; const sc=Math.round(s0*100), hi=wkSc.filter(v=>v>sc).length, same=wkSc.filter(v=>v===sc).length; const r=hi+1; return `${same>1?'tied for ':''}${r===1?'highest':r+same-1===nT?'lowest':ord(r)} of ${nT} that week`;};
   let oddsTiles='';
   if(!g.po&&curS===SEASONS[CUR]){oddsHistory(); const H=ODDS_HIST||[], pre=H.find(h=>h.wk===wk-1), aft=H.find(h=>h.wk===wk);
-    if(pre&&aft){const pct=p=>p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
-      oddsTiles=[A,B].map(t=>{const a=pre.p[t.id], b=aft.p[t.id], d=Math.round((b-a)*100); if(a<.005&&b<.005) return tile(`${esc(M[t.m].short)}'s playoff odds`,'Out','already out of the race'); return tile(`${esc(M[t.m].short)}'s playoff odds`,`${pct(a)} → ${pct(b)}`,d?`${d>0?'up':'down'} ${Math.abs(d)} points with this ${g.wt===t?'win':'loss'}`:'no change');}).join('');}}
+    if(pre&&aft){const pct=p=>p>=1?'In':p<=0?'Out':p>=.995?'>99%':p<.005?'<1%':f0(p*100)+'%';
+      oddsTiles=[A,B].map(t=>{const a=pre.p[t.id], b=aft.p[t.id], d=Math.round((b-a)*100), wl=g.wt===t?'win':'loss', lbl=`${esc(M[t.m].short)}'s playoff odds`;
+        if(a<=0&&b<=0) return tile(lbl,'Out','already out of the race'); if(a>=1&&b>=1) return tile(lbl,'In','already clinched');
+        const sub=b>=1?(wl==='win'?'clinched with this win':'clinched despite the loss'):b<=0?(wl==='win'?'eliminated despite the win':'eliminated with this loss'):d?`${d>0?'up':'down'} ${Math.abs(d)} points with this ${wl}`:'no change';
+        return tile(lbl,`${pct(a)} → ${pct(b)}`,sub);}).join('');}}
   const stats=`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Game Story</h3><span class="sub">Week ${wk}</span></div><div class="tiles">
     ${tile('Player of the game',f2(mvp.r[4]),`${esc(mvp.r[1])} (${esc(M[mvp.t.m].short)})`)}
     ${boom?tile('Biggest boom',`+${f1(boom.r[4]-boom.r[5])}`,`${esc(boom.r[1])} (${esc(M[boom.t.m].short)}) vs ESPN`):''}
