@@ -3347,9 +3347,9 @@ function historySays(seeds,P,wks,curWk,opps){
   const report=x=>{const t=x.t, c=C[t.m], cl=clutch(t.m), sr=seedRec(t.seed), lt=c.titles.filter(y=>y<CUR).slice(-1)[0], o=opps(t), items=[];
     // each item: [good?, text, weight]; the history score is the weighted share of good signs
     if(cl) items.push([cl.d>=0,`Clutch ${sg(cl.d)} per playoff game (${cl.n} games, ${cl.w}-${cl.l})`,1]); else items.push([null,'No playoff games yet',0]);
-    items.push([sr.w>=sr.l,`${t.seed} seeds: ${sr.w}-${sr.l} in the playoffs, ${sr.t?`${sr.t} title${sr.t===1?'':'s'} since 2015`:'never won a championship'}`,1]);
+    items.push([sr.w>=sr.l,`All ${t.seed} seeds since 2015: ${sr.w}-${sr.l} in the playoffs, ${sr.t?`${sr.t} title${sr.t===1?'':'s'}`:'never won a championship'}`,1]);
     if(o){const h=c.h2h[o.m]||{list:[]}, po=h.list.filter(z=>z.po), pw=po.filter(z=>z.r==='W').length; items.push(po.length?[pw>=po.length-pw,`${pw}-${po.length-pw} vs ${nm(o)} in the playoffs`,.5]:[null,`Never met ${nm(o)} in the playoffs`,0]);}
-    items.push([lt?CUR-lt<=5:false,lt?`Last title ${lt} (${CUR-lt} year${CUR-lt===1?'':'s'} ago)`:'Still chasing a first title',.5]);
+    items.push([lt?CUR-lt<=5:false,lt?`His last title: ${lt} (${CUR-lt} year${CUR-lt===1?'':'s'} ago)`:'Still chasing his first title',.5]);
     items.push([x.formD>=0,`Last 3 weeks ${sg(x.formD)} vs his average`,1]);
     const hits=crit.filter(c2=>c2.cur(x)), lk=look(x).score;
     items.push([hits.length>=3?true:hits.length===2?null:false,`Champion profile: ${hits.length} of ${crit.length} traits${hits.length?` (${hits.map(c2=>c2.k.replace(' (last 3 weeks above his average)','').toLowerCase()).join(', ')})`:''}`,1.5]);
