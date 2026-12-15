@@ -123,6 +123,12 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .sh-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:14px}
 .sh-m{border:1px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}.sh-m b{font-size:24px;line-height:1.1}.sh-l{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);white-space:nowrap}.sh-bar2{height:6px;border-radius:3px;background:color-mix(in srgb,var(--muted) 18%,transparent);overflow:hidden}.sh-bar2 i{display:block;height:100%;background:var(--gold)}
 .head>.sub::first-letter,.head>div>.sub::first-letter{text-transform:uppercase}
+.fd-path{margin-top:2px}.ptt .pf-chip{margin-left:4px;vertical-align:1px}
+.ch-m{display:none}.ph-only{display:none}
+.bx-h2h{border-top:1px solid var(--line)}.bx-h2h summary{cursor:pointer;font-size:12px;font-weight:700;padding:6px 10px;color:var(--muted);list-style:none}.bx-h2h summary::-webkit-details-marker{display:none}.bx-h2h summary::after{content:' ▾'}.bx-h2h[open] summary::after{content:' ▴'}
+.bx-h2h .qh{border:0;border-radius:0;padding:0 10px 10px;gap:6px}.bx-h2h .qh-row{grid-template-columns:62px 1fr;font-size:12px}
+.po-tabs{display:flex;gap:6px;margin:4px 0 10px}.po-tabs button{font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.po-tabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+#po-fh{display:none}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
 .po-sh{margin:28px 0 12px;font-size:22px}
@@ -608,7 +614,7 @@ td.oh-d{font-size:13px;font-weight:700}
 .bk2-g{border:1px solid var(--line);border-radius:8px;overflow:hidden}.bk2-t{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13.5px}.bk2-t+.bk2-t{border-top:1px solid var(--line)}
 .bk2-s{width:16px;font-weight:800;color:var(--muted);text-align:center}.bk2-n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk2-p{font-size:12px;color:var(--good);font-weight:700}.bk2-t.bye .bk2-n{font-weight:400}
 @media (max-width:640px){.bk2{grid-template-columns:1fr}
- .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:1fr;gap:18px} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
+ .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:repeat(3,86%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch} .bx-col{scroll-snap-align:start} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px;justify-content:flex-start} .ch-d{display:none} .ch-m{display:block} .ph-only{display:inline} .ptt .fd-path{display:none} .ptt .pt-t{min-width:58px} .ptt td,.ptt th{padding-left:4px;padding-right:4px} .ptt .tlogo{display:none} .ptt .sh-sd{width:22px;height:22px;font-size:12px} .ptt .pf-chip{font-size:10px;padding:2px 6px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
  .ps:not(.fs) th:nth-child(2),.ps:not(.fs) td:nth-child(2),.ps:not(.fs) th:nth-child(6),.ps:not(.fs) td:nth-child(6){display:none}
  .ps:not(.fs) th:nth-child(4),.ps:not(.fs) td:nth-child(4),.ps:not(.fs) th:nth-child(5),.ps:not(.fs) td:nth-child(5){display:none}
  .fs th:nth-child(4),.fs td:nth-child(4){display:none} .fs .pin{position:static;white-space:normal}
@@ -972,8 +978,8 @@ function sortTh(th){const id=th.dataset.t,k=th.dataset.k,st=TBL[id];
   document.getElementById(id).innerHTML=tableInner(id);}
 
 // SVG line chart
-function lineChart({series, xs, yMin, yMax, invert, yFmt, h=260, yTicks, marks, endLabels}){
-  const W=760,H=h,L=46,R=endLabels?134:14,T=14,B=30, iw=W-L-R, ih=H-T-B;
+function lineChart({series, xs, yMin, yMax, invert, yFmt, h=260, yTicks, marks, endLabels, w=760}){
+  const W=w,H=h,L=w<500?36:46,R=endLabels?(w<500?108:134):14,T=14,B=30, iw=W-L-R, ih=H-T-B;
   const allY=series.flatMap(s=>s.pts.filter(p=>p[1]!=null).map(p=>p[1]));
   let lo=yMin!=null?yMin:Math.min(...allY), hi=yMax!=null?yMax:Math.max(...allY);
   if(yMin==null){const pad=(hi-lo)*.1||1; lo-=pad; hi+=pad;}
@@ -984,7 +990,7 @@ function lineChart({series, xs, yMin, yMax, invert, yFmt, h=260, yTicks, marks, 
   let s=`<svg viewBox="0 0 ${W} ${H}" role="img">`;
   ticks.forEach(t=>{s+=`<line x1="${L}" x2="${W-R}" y1="${yv(t)}" y2="${yv(t)}" stroke="var(--line)"/><text x="${L-6}" y="${yv(t)+4}" font-size="11" text-anchor="end" fill="var(--muted)">${yFmt?yFmt(t):Math.round(t)}</text>`;});
   (marks||[]).forEach((m,mi)=>{ if(xs.indexOf(m.x)<0) return; const x=xi(m.x); s+=`<line x1="${x}" x2="${x}" y1="${T}" y2="${T+ih}" stroke="var(--muted)" stroke-dasharray="2 3"/><text x="${x+4}" y="${T+10+mi*13}" font-size="10" fill="var(--muted)">${esc(m.label)}</text>`; });
-  const step=Math.ceil(xs.length/12);
+  const step=Math.ceil(xs.length/(W<500?6:12));
   xs.forEach((x,k)=>{ if(k%step===0||k===xs.length-1) s+=`<text x="${xi(x)}" y="${H-8}" font-size="11" text-anchor="middle" fill="var(--muted)">${/^\d{4}$/.test(String(x))?"'"+String(x).slice(2):x}</text>`; });
   series.forEach(se=>{
     const pts=se.pts.filter(p=>p[1]!=null);
@@ -3050,7 +3056,7 @@ function vPlayoffs(){
   const nm=t=>esc(M[t.m].short);
   const go=id=>`onclick="const e=document.getElementById('${id}'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})"`;
   if(S.complete){
-    return `<div class="head"><div><h2>Playoffs</h2><p class="lede">${CUR} is in the books. ${esc(M[S.champ.m].short)} won the title.</p></div></div>${roadBracket(S)}${seedHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}${fieldHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}`;
+    return `<div class="head"><div><h2>Playoffs</h2><p class="lede">${CUR} is in the books. ${esc(M[S.champ.m].short)} won the title.</p></div></div>${roadBracket(S)}<section id="po-hist"><div class="po-tabs"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${seedHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}${fieldHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}</section>`;
   }
   const locked=!!B;
   const P=(t,k)=>locked?BS.res[t.id][k]/BS.N:NM.res[t.id][k]/N;
@@ -3078,12 +3084,14 @@ function vPlayoffs(){
     if(k<=2){const q=k===1?[sd(4),sd(5)]:[sd(3),sd(6)]; return `Bye, then winner of ${nm(q[0])}–${nm(q[1])}`;}
     const o=sd({3:6,4:5,5:4,6:3}[k]); const g=k===4||k===5?g4:g3; if(g) return win(g)===t?'Won the quarterfinal':'Lost the quarterfinal';
     return `1st round vs ${nm(o)} · ${pc(wp(t,o,wks[0]))} to win`;};
-  const field=`<div class="pf-grid">${seeds.map((t,k)=>`<div class="pf-card" onclick="location.hash='franchise-${t.m}'" role="link" tabindex="0">
-      <div class="pf-top"><span class="pf-seed">${k+1}</span>${stat(t)}</div>
-      <div class="pf-team">${tlogo(t,40)}<div class="mr-tx"><b class="mr-name">${esc(t.n)}</b><div class="sub">${nm(t)} · ${rec(t.w,t.l,t.t)} · ${f1(t.ppg)} PPG</div></div></div>
-      <div class="pf-odds"><span class="pf-big num">${pc(P(t,'title'))}</span><span class="sub">to win it all</span></div>
-      <div class="pf-path">${path(t)}</div></div>`).join('')}</div>
-    <p class="note">${locked?'Seeds are locked.':`Seeds shown are each team's most likely spot. They lock when Week ${S.reg} ends.`}</p>`;
+  const fieldTeams=S.list.filter(t=>locked?t.seed<=6:(seeds.includes(t)||NM.res[t.id].po>0)).sort((a,b)=>{const ia=seeds.indexOf(a), ib=seeds.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib)||poP(b)-poP(a);});
+  const maxT=Math.max(...fieldTeams.map(t=>P(t,'title')));
+  const byeP=t=>locked?(t.seed<=2?1:0):NM.res[t.id].bye/N;
+  const field=`<div class="card" id="po-field"><div class="head" style="margin-bottom:10px"><h3>The Field</h3><span class="sub">${locked?'Seeds locked · ':''}Chance to reach each round</span></div>
+    <div class="tblwrap"><table class="pot ptt"><thead><tr><th class="r">Seed</th><th>Team</th>${locked?'':'<th class="r ph-h">Playoffs</th><th class="r ph-h">Bye</th>'}<th class="r">Semis</th><th class="r">Final</th><th class="r">Title</th></tr></thead><tbody>
+    ${fieldTeams.map(t=>{const k=seeds.indexOf(t)+1;
+      return `<tr><td class="r"><span class="sh-sd">${k||'–'}</span></td><td class="pin"><span class="tl-row">${tlogo(t,26)}<span><b>${nm(t)}</b> ${stat(t)}<div class="sub">${rec(t.w,t.l,t.t)}<span class="ph-h"> · ${f1(t.ppg)} PPG</span></div>${k?`<div class="sub fd-path">${path(t)}</div>`:''}</span></span></td>${locked?'':`<td class="r num ph-h">${pc(poP(t))}</td><td class="r num ph-h">${byeP(t)>=1?'✓':byeP(t)?pc(byeP(t)):'–'}</td>`}<td class="r num">${byeP(t)>=1&&locked?'✓':pc(P(t,'semi'))}</td><td class="r num">${pc(P(t,'final'))}</td><td class="r num pt-t"><span class="pt-bar" style="width:${maxT?P(t,'title')/maxT*100:0}%"></span><b>${pc(P(t,'title'))}</b></td></tr>`;}).join('')}</tbody></table></div>
+    <p class="note">${locked?'':`Seeds shown are each team's most likely spot. They lock when Week ${S.reg} ends. `}${N.toLocaleString()}+ simulations of the rest of the ${locked?'bracket':'season and bracket'}.</p></div>`;
 
   // ---- 2. seeding odds
   let seedGrid='';
@@ -3094,6 +3102,18 @@ function vPlayoffs(){
       ${rows.map(t=>{const r=NM.res[t.id]; return `<tr><td class="pin"><span class="tl-row">${tlogo(t,22)}<span><b>${nm(t)}</b><div class="sub">${rec(t.w,t.l,t.t)}</div></span></span></td>${[0,1,2,3,4,5].map(i=>cell(r.sd[i]/N)).join('')}${cell(1-r.po/N)}</tr>`;}).join('')}</tbody></table></div>
       <p class="note">${N.toLocaleString()} simulations of the rest of the regular season, ties broken by points for. Live scores count while games are on.</p></div>`;}
 
+  // ---- head-to-head (shown inside the bracket)
+  const rn=g=>{const ws=[...new Set(SEASONS[g.y].games.filter(x=>x.po).map(x=>x.wk))].sort((a,b)=>a-b); return roundName(ws.indexOf(g.wk),ws.length);};
+  const h2hCard=(a,b)=>{const h=C[a.m].h2h[b.m]||{w:0,l:0,t:0,list:[]}; const po=h.list.filter(x=>x.po), thisY=h.list.filter(x=>x.y===CUR&&!x.po);
+    const lead=h.w>h.l?`${nm(a)} leads ${h.w}-${h.l}${h.t?'-'+h.t:''}`:h.l>h.w?`${nm(b)} leads ${h.l}-${h.w}${h.t?'-'+h.t:''}`:h.w?`Tied ${h.w}-${h.l}`:'Never played';
+    const p=wp(a,b,wks[0]);
+    return `<details class="bx-h2h"><summary>Head-to-head</summary><div class="qh">
+      <div class="qh-row"><span class="sub">All-time</span><b>${lead}</b></div>
+      <div class="qh-row"><span class="sub">${CUR}</span><span>${thisY.length?thisY.map(x=>`Wk ${x.wk}: ${esc(M[x.r==='W'?a.m:b.m].short)} ${f2(Math.max(x.ms,x.os))}–${f2(Math.min(x.ms,x.os))}`).join(' · '):'Didn\'t meet'}</span></div>
+      ${(()=>{const hs=seedOf(a), ls=seedOf(b), r=seedFirstRound(hs,ls), n=r.w+r.l; if(!n) return '';
+        const hiT=hs<ls?a:b, loT=hiT===a?b:a, pm=hiT===a?p:1-p, hp=r.w/n;
+        return `<div class="qh-row qh-hist"><span class="sub">History says</span><span><b>${hs} seeds are ${r.w}-${r.l}</b> vs ${ls} seeds in the first round.</span></div>`;})()}
+      <div class="qh-row"><span class="sub">Playoffs</span><span>${po.length?po.map(x=>`<a href="#game-${x.y}-${x.wk}-${x.g.ht.id}">${x.y} ${rn(x.g).toLowerCase()}</a>: ${esc(M[x.r==='W'?a.m:b.m].short)} won`).join('<br>'):'First playoff meeting'}</span></div></div></details>`;};
   // ---- 3. bracket
   const slot=(t,val,o={})=>t?`<div class="bx-s ${o.w?'w':''} ${o.l?'l':''}"><span class="bx-sd">${seedOf(t)}</span>${tlogo(t,22)}<span class="bx-n"><b>${nm(t)}</b><small>${rec(t.w,t.l,t.t)}</small></span><span class="bx-v num">${val||''}</span></div>`:'';
   const cand=(list,lbl)=>`<div class="bx-s cand"><span class="bx-sd"></span><span class="bx-cl"><small>${lbl}</small>${list.map(([t,p])=>`<span><b>${nm(t)}</b> ${pc(p)}</span>`).join('')}</span></div>`;
@@ -3102,8 +3122,9 @@ function vPlayoffs(){
     if(g){const sa=g.ht===a?g.hs:g.as, sb=g.ht===b?g.hs:g.as; va=f2(sa); vb=f2(sb); o1={w:sa>sb,l:sa<sb}; o2={w:sb>sa,l:sb<sa};}
     else if(lv){va=`<span class="live-n">${f2(lv[a.id].pts)}</span>`; vb=`<span class="live-n">${f2(lv[b.id].pts)}</span>`;}
     else {const p=wp(a,b,wk); va=pc(p); vb=pc(1-p);}
+    const ext=wk===wks[0]&&!g?h2hCard(a,b):'';
     const foot=g?`<a class="bx-f" href="#game-${g.y}-${g.wk}-${g.ht.id}">Recap ›</a>`:locked?`<a class="bx-f" href="#matchup-${a.id}-${b.id}">${lv?`<span class="pill p-live">Live</span> ${pc(wp(a,b,wk))} · `:''}Matchup ›</a>`:'';
-    return `<div class="bx-m">${slot(a,va,o1)}${slot(b,vb,o2)}${foot}</div>`;};
+    return `<div class="bx-m">${slot(a,va,o1)}${slot(b,vb,o2)}${ext}${foot}</div>`;};
   const qf=(x,y,g)=>game(sd(x),sd(y),g,wks[0]);
   const sf=(top,qx,qy,gq,gs)=>{const t=sd(top), w=gq?win(gq):null;
     if(w) return game(t,w,gs,wks[1]);
@@ -3118,15 +3139,7 @@ function vPlayoffs(){
     <div class="bx"><div class="bx-col c1"><div class="bx-h">Quarterfinals <span>Wk ${wks[0]}</span></div><div class="bx-ms">${qf(4,5,g4)}${qf(3,6,g3)}</div></div>
       <div class="bx-col c2"><div class="bx-h">Semifinals <span>Wk ${wks[1]}</span></div><div class="bx-ms">${sf(1,4,5,g4,gS1)}${sf(2,3,6,g3,gS2)}</div></div>
       <div class="bx-col c3"><div class="bx-h">Championship <span>Wk ${wks[2]}</span></div><div class="bx-ms">${fin}<div class="bx-champ">${champ?`🏆 <b>${esc(champ.n)}</b> · ${nm(champ)}`:`Title favorite: <b>${nm(fav)}</b> ${pc(P(fav,'title'))}`}</div></div></div></div>
-    <p class="note">Percentages are each team's chance to win that game, or to get to that spot when the opponent isn't set yet.</p></div>`;
-
-  // ---- 4. path to the title
-  const pt=S.list.filter(t=>locked?t.seed<=6:NM.res[t.id].po>0).sort((a,b)=>P(b,'title')-P(a,'title')||poP(b)-poP(a));
-  const maxT=Math.max(...pt.map(t=>P(t,'title')));
-  const byeP=t=>locked?(t.seed<=2?1:0):NM.res[t.id].bye/N;
-  const path2=`<div class="card" id="po-path"><div class="head" style="margin-bottom:10px"><h3>Path to the Title</h3><span class="sub">chance to reach each round</span></div>
-    <div class="tblwrap"><table class="pot ptt"><thead><tr><th>Team</th>${locked?'':'<th class="r ph-h">Playoffs</th>'}<th class="r ph-h">Bye</th><th class="r">Semis</th><th class="r">Final</th><th class="r">Title</th></tr></thead><tbody>
-    ${pt.map(t=>`<tr><td class="pin"><span class="tl-row">${tlogo(t,22)}<span><b>${nm(t)}</b><div class="sub ph-h">${esc(t.n)}</div></span></span></td>${locked?'':`<td class="r num ph-h">${pc(poP(t))}</td>`}<td class="r num ph-h">${byeP(t)>=1?'✓':byeP(t)?pc(byeP(t)):'–'}</td><td class="r num">${locked&&t.seed<=2?'✓':pc(P(t,'semi'))}</td><td class="r num">${pc(P(t,'final'))}</td><td class="r num pt-t"><span class="pt-bar" style="width:${maxT?P(t,'title')/maxT*100:0}%"></span><b>${pc(P(t,'title'))}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+    <p class="note"><span class="ph-only">Swipe for the semifinals and final. </span>Percentages are each team's chance to win that game, or to get to that spot when the opponent isn't set yet.</p></div>`;
 
   // ---- 5. title race
   let race=''; oddsHistory(); const H=(ODDS_HIST||[]).filter(h=>h.t);
@@ -3138,26 +3151,12 @@ function vPlayoffs(){
     const riser=seeds.map(t=>({t,d:P(t,'title')-H[H.length-1].t[t.id]})).sort((a,b)=>b.d-a.d)[0];
     race=`<div class="card" id="po-race"><div class="head" style="margin-bottom:6px"><h3>Title Odds Race</h3><span class="sub">the six ${locked?'':'likeliest '}playoff teams, week by week</span></div>
       <p class="note" style="margin:0 0 6px">${nm(lead)} peaked at ${pc(lp.p)} in Week ${lp.wk}${riser&&riser.d>.005?`. Biggest mover since Week ${H[H.length-1].wk}: ${nm(riser.t)}, up ${f0(riser.d*100)} points`:''}.</p>
-      ${lineChart({xs,series:ser,yMin:0,yFmt:v=>v.toFixed(0)+'%',h:300,endLabels:1})}</div>`;}
+      <div class="ch-d">${lineChart({xs,series:ser,yMin:0,yFmt:v=>v.toFixed(0)+'%',h:300,endLabels:1})}</div><div class="ch-m">${lineChart({xs,series:ser,yMin:0,yFmt:v=>v.toFixed(0)+'%',h:380,endLabels:1,w:380})}</div></div>`;}
 
-  // ---- 6. quarterfinal head-to-head
-  const rn=g=>{const ws=[...new Set(SEASONS[g.y].games.filter(x=>x.po).map(x=>x.wk))].sort((a,b)=>a-b); return roundName(ws.indexOf(g.wk),ws.length);};
-  const h2hCard=(a,b)=>{const h=C[a.m].h2h[b.m]||{w:0,l:0,t:0,list:[]}; const po=h.list.filter(x=>x.po), thisY=h.list.filter(x=>x.y===CUR&&!x.po);
-    const lead=h.w>h.l?`${nm(a)} leads ${h.w}-${h.l}${h.t?'-'+h.t:''}`:h.l>h.w?`${nm(b)} leads ${h.l}-${h.w}${h.t?'-'+h.t:''}`:h.w?`Tied ${h.w}-${h.l}`:'Never played';
-    const p=wp(a,b,wks[0]);
-    return `<div class="qh"><div class="qh-t">${tlogo(a,30)}<span><b>${seedOf(a)} ${nm(a)}</b><small>${pc(p)}</small></span><span class="qh-vs">vs</span><span style="text-align:right"><b>${nm(b)} ${seedOf(b)}</b><small>${pc(1-p)}</small></span>${tlogo(b,30)}</div>
-      <div class="qh-row"><span class="sub">All-time</span><b>${lead}</b></div>
-      <div class="qh-row"><span class="sub">${CUR}</span><span>${thisY.length?thisY.map(x=>`Wk ${x.wk}: ${esc(M[x.r==='W'?a.m:b.m].short)} ${f2(Math.max(x.ms,x.os))}–${f2(Math.min(x.ms,x.os))}`).join(' · '):'Didn\'t meet'}</span></div>
-      ${(()=>{const hs=seedOf(a), ls=seedOf(b), r=seedFirstRound(hs,ls), n=r.w+r.l; if(!n) return '';
-        const hiT=hs<ls?a:b, loT=hiT===a?b:a, pm=hiT===a?p:1-p, hp=r.w/n;
-        return `<div class="qh-row qh-hist"><span class="sub">History says</span><span><b>${hs} seeds are ${r.w}-${r.l}</b> vs ${ls} seeds in the first round.</span></div>`;})()}
-      <div class="qh-row"><span class="sub">Playoffs</span><span>${po.length?po.map(x=>`<a href="#game-${x.y}-${x.wk}-${x.g.ht.id}">${x.y} ${rn(x.g).toLowerCase()}</a>: ${esc(M[x.r==='W'?a.m:b.m].short)} won`).join('<br>'):'First playoff meeting'}</span></div></div>`;};
-  const qh=`<div class="card" id="po-h2h"><div class="head" style="margin-bottom:12px"><h3>Quarterfinal Head-to-Head</h3><span class="sub">${locked?'':'projected matchups · '}Week ${wks[0]}</span></div><div class="qh-grid">${h2hCard(sd(4),sd(5))}${h2hCard(sd(3),sd(6))}</div></div>`;
-
-  const nav=`<nav class="secnav" aria-label="Jump to section">${[live?['po-live','Live']:null,['po-field','The Field'],seedGrid?['po-seeds','Seeding']:null,['po-bracket','Bracket'],['po-path','Path'],race?['po-race','Title Race']:null,['po-h2h','Head-to-Head'],['po-seedh','By Seed'],['po-hist','History']].filter(Boolean).map(x=>`<button type="button" data-sec="${x[0]}" ${go(x[0])}>${x[1]}</button>`).join('')}</nav>`;
+  const nav=`<nav class="secnav" aria-label="Jump to section">${[live?['po-live','Live']:null,['po-field','The Field'],seedGrid?['po-seeds','Seeding']:null,['po-bracket','Bracket'],race?['po-race','Title Race']:null,['po-hist','History']].filter(Boolean).map(x=>`<button type="button" data-sec="${x[0]}" ${go(x[0])}>${x[1]}</button>`).join('')}</nav>`;
   const lede=locked?`The ${CUR} bracket is set. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`:`Seeds lock after Week ${S.reg}. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`;
   return `<div class="head"><div><h2>${CUR} Playoffs</h2><p class="lede">${lede}</p></div></div>${nav}
-    ${live}<section id="po-field">${field}</section>${seedGrid}${bracket}${path2}${race}${qh}${seedHistory(seeds,t=>pc(P(t,'title')))}${fieldHistory(seeds,!locked)}`;
+    ${live}${field}${seedGrid}${bracket}${race}<section id="po-hist"><div class="po-tabs" role="tablist"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${seedHistory(seeds,t=>pc(P(t,'title')))}${fieldHistory(seeds,!locked)}</section>`;
 }
 
 // record of the higher seed in first-round games between two seeds, six-team seasons
@@ -3204,6 +3203,8 @@ function seedHistory(cur,P){
     <div class="sh-grid">${mrec('4v5','1st Round · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','1st Round · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semi · 1 vs 4/5','1 seed','4/5 seeds')}${mrec('2vQF','Semi · 2 vs 3/6','2 seed','3/6 seeds')}${mrec('final','Final · higher vs lower','higher seed','lower seeds')}</div>
     <p class="note">Records are from the higher seed's side.</p></div>`;
 }
+function poTab(b,id){const w=b.closest('section'); w.querySelectorAll('.po-tabs button').forEach(x=>x.classList.toggle('on',x===b)); ['po-seedh','po-fh'].forEach(k=>{const e=document.getElementById(k); if(e) e.style.display=k===id?'block':'none';});}
+window.poTab=poTab;
 // ---- 7. history, only for this year's field
 function fieldHistory(teams,proj){
   const nm=t=>esc(M[t.m].short), prior=c=>c.teams.filter(t=>t.y<CUR&&SEASONS[t.y].complete);
@@ -3212,7 +3213,7 @@ function fieldHistory(teams,proj){
       <td class="r num">${c.titles.length?`<b>${c.titles.length}</b>`:'0'}</td><td class="r num ph-h">${c.finals.length}</td><td class="r num ph-h">${trips.length}<span class="sub">/${pr.filter(x=>SEASONS[x.y].po>0).length}</span></td><td class="r num">${c.pow}-${c.pol}</td>
       <td class="r">${lastT?`<b>${lastT}</b>`:'<span class="sub">Never</span>'}<div class="sub">${trips.length?'last trip '+trips[trips.length-1]:'first trip'}</div></td></tr>`;}).join('');
   const last5=DONE.slice(-5).reverse().map(y=>{const ch=SEASONS[y].champ; return `<a class="chip" href="#season-${y}">${y} · ${esc(M[ch.m].short)}</a>`;}).join('');
-  return `<div class="card" id="po-hist"><div class="head" style="margin-bottom:10px"><h3>The Field's Playoff History</h3><a class="chip" href="#records-playoffs">All-time playoff records ›</a></div>
+  return `<div class="card" id="po-fh"><div class="head" style="margin-bottom:10px"><h3>The Field's Playoff History</h3><a class="chip" href="#records-playoffs">All-time playoff records ›</a></div>
     <div class="tblwrap"><table class="pot fht"><thead><tr><th>Manager</th><th class="r">Titles</th><th class="r ph-h">Finals</th><th class="r ph-h">Trips</th><th class="r" title="Playoff record">W-L</th><th class="r">Last title</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="po-l5"><span class="sub">Recent champions</span>${last5}<a class="chip" href="#champions">All ›</a></div></div>`;
 }
@@ -3288,7 +3289,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState!==
 window.needHist=()=>{ if(window.HIST||window.HIST_LOADING) return; window.HIST_LOADING=true;
   fetch("data/history.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.HIST=j||{P:{},D:{},T:[],W:[],R:[]}; window.HIST_LOADING=false; if(window.ROUTE){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{window.HIST={P:{},D:{},T:[],W:[],R:[]};}); };
 fetch("data/weeks.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.WEEKS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#game')||location.hash==='#now')){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
-fetch("data/lineups.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.LINEUPS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#matchup')||location.hash==='#now')){window.RESETNOW&&window.RESETNOW(); const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
+fetch("data/lineups.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.LINEUPS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#matchup')||location.hash==='#now'||location.hash.startsWith('#playoffs')||location.hash===''||location.hash==='#home')){window.RESETNOW&&window.RESETNOW(); const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
 fetch("data/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);window.__LM=r.headers.get("last-modified");return r.json();}).then(d=>{try{window.BOOT(d); window.BOOTED=true;}catch(err){console.error(err);document.getElementById("app").innerHTML=`<div class="card"><h3>Something went wrong showing this page</h3><p class="note">${err.message}. Try another tab, or reload.</p></div>`;}}).catch(e=>{document.getElementById("app").innerHTML=`<div class="card"><h3>Could not load league data</h3><p class="note">data/league.json failed to load (${e.message}). If you opened this file directly from your computer, serve the folder instead, for example: python3 -m http.server</p></div>`;});
 </script>
 </body>
