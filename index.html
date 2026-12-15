@@ -115,6 +115,7 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .qh-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
 .qh{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .qh-t{display:grid;grid-template-columns:30px 1fr auto 1fr 30px;gap:8px;align-items:center}.qh-t span{display:flex;flex-direction:column}.qh-t small{color:var(--muted);font-size:12px}.qh-vs{color:var(--muted);font-size:12px;font-weight:700}
+.qh-hist{background:color-mix(in srgb,var(--gold) 12%,transparent);border-radius:8px;padding:7px 8px!important;border-top:0!important}
 .qh-row{display:grid;grid-template-columns:70px 1fr;gap:8px;font-size:13px;border-top:1px solid var(--line);padding-top:7px}
 .sh-sd{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:900}
 .sh-t{white-space:nowrap}.sh-t b{display:inline-block;min-width:18px}.sh-bar{display:inline-block;vertical-align:middle;width:60px;height:8px;border-radius:4px;background:color-mix(in srgb,var(--muted) 15%,transparent);margin-left:6px;overflow:hidden}.sh-bar i{display:block;height:100%;background:var(--gold)}
@@ -3147,6 +3148,9 @@ function vPlayoffs(){
     return `<div class="qh"><div class="qh-t">${tlogo(a,30)}<span><b>${seedOf(a)} ${nm(a)}</b><small>${pc(p)}</small></span><span class="qh-vs">vs</span><span style="text-align:right"><b>${nm(b)} ${seedOf(b)}</b><small>${pc(1-p)}</small></span>${tlogo(b,30)}</div>
       <div class="qh-row"><span class="sub">All-time</span><b>${lead}</b></div>
       <div class="qh-row"><span class="sub">${CUR}</span><span>${thisY.length?thisY.map(x=>`Wk ${x.wk}: ${esc(M[x.r==='W'?a.m:b.m].short)} ${f2(Math.max(x.ms,x.os))}–${f2(Math.min(x.ms,x.os))}`).join(' · '):'Didn\'t meet'}</span></div>
+      ${(()=>{const hs=seedOf(a), ls=seedOf(b), r=seedFirstRound(hs,ls), n=r.w+r.l; if(!n) return '';
+        const hiT=hs<ls?a:b, loT=hiT===a?b:a, pm=hiT===a?p:1-p, hp=r.w/n;
+        return `<div class="qh-row qh-hist"><span class="sub">History says</span><span><b>${hs} seeds are ${r.w}-${r.l}</b> vs ${ls} seeds. Model says ${esc(M[hiT.m].short)} ${pc(pm)}.</span></div>`;})()}
       <div class="qh-row"><span class="sub">Playoffs</span><span>${po.length?po.map(x=>`<a href="#game-${x.y}-${x.wk}-${x.g.ht.id}">${x.y} ${rn(x.g).toLowerCase()}</a>: ${esc(M[x.r==='W'?a.m:b.m].short)} won`).join('<br>'):'First playoff meeting'}</span></div></div>`;};
   const qh=`<div class="card" id="po-h2h"><div class="head" style="margin-bottom:12px"><h3>Quarterfinal Head-to-Head</h3><span class="sub">${locked?'':'projected matchups · '}Week ${wks[0]}</span></div><div class="qh-grid">${h2hCard(sd(4),sd(5))}${h2hCard(sd(3),sd(6))}</div></div>`;
 
@@ -3156,6 +3160,11 @@ function vPlayoffs(){
     ${live}<section id="po-field">${field}</section>${seedGrid}${bracket}${path2}${race}${qh}${seedHistory(seeds,t=>pc(P(t,'title')))}${fieldHistory(seeds,!locked)}`;
 }
 
+// record of the higher seed in first-round games between two seeds, six-team seasons
+function seedFirstRound(hi,lo){let w=0,l=0;
+  DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete).forEach(y=>{const S=SEASONS[y], po=S.games.filter(g=>g.po&&!g.tie), wk=Math.min(...po.map(g=>g.wk));
+    po.filter(g=>g.wk===wk).forEach(g=>{const a=g.ht.seed,b=g.at.seed; if(Math.min(a,b)!==hi||Math.max(a,b)!==lo) return; const H=a===hi?g.ht:g.at; if(g.ws===(H===g.ht?g.hs:g.as)) w++; else l++;});});
+  return {w,l};}
 // ---- history by seed (six-team format seasons)
 function seedHistory(cur,P){
   const ys=DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete);
