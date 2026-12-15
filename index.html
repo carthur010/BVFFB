@@ -146,6 +146,10 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .tp-sp{display:flex;flex-direction:column;gap:2px}.spark{width:100%;height:36px}.tp-stats{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;border-top:1px solid var(--line);padding-top:8px}.tp-stats>div{display:flex;flex-direction:column;align-items:flex-start}.tp-stats .sub{font-size:10px;line-height:1.2}.tp-stats b{font-size:15px}.tp-stats small{font-size:10px;color:var(--muted)}
 .ps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}.ps-h{display:flex;gap:6px;align-items:center;margin-bottom:6px}.ps-r{display:grid;grid-template-columns:1fr 64px 64px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}.ps-r .num{text-align:right;display:flex;flex-direction:column}.ps-r small{font-size:10px;color:var(--muted)}
 .tgt td.tg-c{text-align:center}.tgt td.tg-c small{display:block;font-size:11px;color:var(--muted)}.tgt th.r{text-align:center}
+.clt tr.cl-out td{opacity:.55}.clt .pf-chip{font-size:10px;padding:1px 6px}
+.lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.lk{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lk-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}.lk-s{margin-left:auto;font-size:18px;font-weight:900;color:var(--accent)}.lk-c{display:flex;flex-direction:column;font-size:12px}.lk-c .ok{color:var(--good)}.lk-c .no{color:var(--muted)}
+.hr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.hr{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px}.hr-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.hr-odds{margin-left:auto}
+.hr-i{font-size:13px}.hr-i.up{color:var(--good)}.hr-i.dn{color:var(--bad)}.hr-f{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:6px;margin-top:auto}.hr-f b{font-size:18px;color:var(--accent)}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
 .po-sh{margin:28px 0 12px;font-size:22px}
@@ -631,7 +635,7 @@ td.oh-d{font-size:13px;font-weight:700}
 .bk2-g{border:1px solid var(--line);border-radius:8px;overflow:hidden}.bk2-t{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13.5px}.bk2-t+.bk2-t{border-top:1px solid var(--line)}
 .bk2-s{width:16px;font-weight:800;color:var(--muted);text-align:center}.bk2-n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk2-p{font-size:12px;color:var(--good);font-weight:700}.bk2-t.bye .bk2-n{font-weight:400}
 @media (max-width:640px){.bk2{grid-template-columns:1fr}
- .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .tp-stats{grid-template-columns:repeat(3,1fr)} .tp-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px} .tp{scroll-snap-align:start} .hot-r{grid-template-columns:18px 80px 1fr 84px} .pw-cols{grid-template-columns:1fr} .tgt th,.tgt td{font-size:12px} .oh-grid td,.oh-grid th,.sg td,.sg th{min-width:42px} .oh-grid .pin,.sg .pin{min-width:96px} .po-ban-g{flex-direction:column;gap:4px} .stt th:nth-child(5),.stt td:nth-child(5){display:none} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:repeat(3,86%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch} .bx-col{scroll-snap-align:start} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px;justify-content:flex-start} .ch-d{display:none} .ch-m{display:block} .ph-only{display:inline} .ptt .fd-path{display:none} .ptt .pt-t{min-width:58px} .ptt td,.ptt th{padding-left:4px;padding-right:4px} .ptt .tlogo{display:none} .ptt .sh-sd{width:22px;height:22px;font-size:12px} .ptt .pf-chip{font-size:10px;padding:2px 6px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
+ .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .tp-stats{grid-template-columns:repeat(3,1fr)} .tp-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px} .tp{scroll-snap-align:start} .hr-grid{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:86%;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px} .hr{scroll-snap-align:start} .hot-r{grid-template-columns:18px 80px 1fr 84px} .pw-cols{grid-template-columns:1fr} .tgt th,.tgt td{font-size:12px} .oh-grid td,.oh-grid th,.sg td,.sg th{min-width:42px} .oh-grid .pin,.sg .pin{min-width:96px} .po-ban-g{flex-direction:column;gap:4px} .stt th:nth-child(5),.stt td:nth-child(5){display:none} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:repeat(3,86%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch} .bx-col{scroll-snap-align:start} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px;justify-content:flex-start} .ch-d{display:none} .ch-m{display:block} .ph-only{display:inline} .ptt .fd-path{display:none} .ptt .pt-t{min-width:58px} .ptt td,.ptt th{padding-left:4px;padding-right:4px} .ptt .tlogo{display:none} .ptt .sh-sd{width:22px;height:22px;font-size:12px} .ptt .pf-chip{font-size:10px;padding:2px 6px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
  .ps:not(.fs) th:nth-child(2),.ps:not(.fs) td:nth-child(2),.ps:not(.fs) th:nth-child(6),.ps:not(.fs) td:nth-child(6){display:none}
  .ps:not(.fs) th:nth-child(4),.ps:not(.fs) td:nth-child(4),.ps:not(.fs) th:nth-child(5),.ps:not(.fs) td:nth-child(5){display:none}
  .fs th:nth-child(4),.fs td:nth-child(4){display:none} .fs .pin{position:static;white-space:normal}
@@ -3187,7 +3191,7 @@ function vPlayoffs(){
 
 
   // ================= this week + the teams (needs a locked bracket) =================
-  let thisWeek='', teamsSec='';
+  let thisWeek='', teamsSec='', histSec='';
   if(locked&&BS){
     const sc=NM.sc, ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
     const curWk=(S.poUp||[]).length?Math.min(...S.poUp.map(g=>g.wk)):null;
@@ -3270,6 +3274,7 @@ function vPlayoffs(){
       ${topH.map(a=>`<tr><td class="pin"><b>${seedOf(a)} ${nm(a)}</b></td>${botH.map(b=>{const x=pairP(a,b), aw=x.p?x.aw:wp(a,b,wks[2]), f=aw>=.5?a:b;
         return `<td class="r tg-c" style="background:color-mix(in srgb,var(--gold) ${Math.round(x.p/(top?top.p:1)*45)}%,transparent)"><b class="num">${pc(x.p)}</b><small>${nm(f)} ${pc(Math.max(aw,1-aw))}</small></td>`;}).join('')}</tr>`).join('')}</tbody></table></div>
       <p class="note">Rows are the top half of the bracket (1, 4, 5), columns the bottom half (2, 3, 6). The small line is who would be favored in that title game.</p></div>`;
+    histSec=historySays(seeds,P,wks,curWk,t=>nextOpp(t));
     teamsSec=`<h2 class="po-sh" id="po-teams">The Teams</h2><div class="grid2">${hotCard}${semis||tg}</div>${profiles}${semis?tg:''}`;
   }
 
@@ -3285,10 +3290,10 @@ function vPlayoffs(){
       <p class="note" style="margin:0 0 6px">${nm(lead)} peaked at ${pc(lp.p)} in Week ${lp.wk}${riser&&riser.d>.005?`. Biggest mover since Week ${H[H.length-1].wk}: ${nm(riser.t)}, up ${f0(riser.d*100)} points`:''}.</p>
       <div class="ch-d">${lineChart({xs,series:ser,yMin:0,yFmt:v=>v.toFixed(0)+'%',h:300,endLabels:1})}</div><div class="ch-m">${lineChart({xs,series:ser,yMin:0,yFmt:v=>v.toFixed(0)+'%',h:380,endLabels:1,w:380})}</div></div>`;}
 
-  const nav=`<nav class="secnav" aria-label="Jump to section">${[live?['po-live','Live']:null,['po-field','The Field'],seedGrid?['po-seeds','Seeding']:null,['po-bracket','Bracket'],thisWeek?['po-week','This Week']:null,teamsSec?['po-teams','Teams']:null,race?['po-race','Title Race']:null,['po-hist','History']].filter(Boolean).map(x=>`<button type="button" data-sec="${x[0]}" ${go(x[0])}>${x[1]}</button>`).join('')}</nav>`;
+  const nav=`<nav class="secnav" aria-label="Jump to section">${[live?['po-live','Live']:null,['po-field','The Field'],seedGrid?['po-seeds','Seeding']:null,['po-bracket','Bracket'],thisWeek?['po-week','This Week']:null,teamsSec?['po-teams','Teams']:null,histSec?['po-history','History Says']:null,race?['po-race','Title Race']:null,['po-hist','History']].filter(Boolean).map(x=>`<button type="button" data-sec="${x[0]}" ${go(x[0])}>${x[1]}</button>`).join('')}</nav>`;
   const lede=locked?`The ${CUR} bracket is set. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`:`Seeds lock after Week ${S.reg}. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`;
   return `<div class="head"><div><h2>${CUR} Playoffs</h2><p class="lede">${lede}</p></div></div>${nav}
-    ${live}${field}${seedGrid}${bracket}${thisWeek}${teamsSec}${race}<section id="po-hist"><div class="po-tabs" role="tablist"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-bye')">With A Bye</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${seedHistory(seeds,t=>pc(P(t,'title')))}${withBye(seeds)}${fieldHistory(seeds,!locked)}</section>`;
+    ${live}${field}${seedGrid}${bracket}${thisWeek}${teamsSec}${histSec}${race}<section id="po-hist"><div class="po-tabs" role="tablist"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-bye')">With A Bye</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${seedHistory(seeds,t=>pc(P(t,'title')))}${withBye(seeds)}${fieldHistory(seeds,!locked)}</section>`;
 }
 
 // record of the higher seed in first-round games between two seeds, six-team seasons
@@ -3296,6 +3301,64 @@ function seedFirstRound(hi,lo){let w=0,l=0;
   DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete).forEach(y=>{const S=SEASONS[y], po=S.games.filter(g=>g.po&&!g.tie), wk=Math.min(...po.map(g=>g.wk));
     po.filter(g=>g.wk===wk).forEach(g=>{const a=g.ht.seed,b=g.at.seed; if(Math.min(a,b)!==hi||Math.max(a,b)!==lo) return; const H=a===hi?g.ht:g.at; if(g.ws===(H===g.ht?g.hs:g.as)) w++; else l++;});});
   return {w,l};}
+// ---- what history says about this year's field
+function historySays(seeds,P,wks,curWk,opps){
+  const pc=p=>p>=.9995?'>99.9%':p<=0?'0%':p<.005?'<1%':f0(p*100)+'%', sg=v=>(v>=0?'+':'−')+f1(Math.abs(v)), nm=t=>esc(M[t.m].short);
+  const PS=DONE.filter(y=>SEASONS[y].po>0&&SEASONS[y].complete&&SEASONS[y].games.some(g=>g.po));
+  // 1. clutch rating: playoff scoring vs regular season, single-week games only
+  const clutch=m=>{const mine=GAMES.filter(g=>!g.multi&&SEASONS[g.y].complete&&(g.h===m||g.a===m)), sc=g=>g.h===m?g.hs:g.as;
+    const po=mine.filter(g=>g.po), reg=mine.filter(g=>!g.po); if(!po.length) return null;
+    // compare each playoff game to that season's regular-season average, so scoring eras don't skew it
+    const dif=po.map(g=>{const r=reg.filter(x=>x.y===g.y); return r.length?sc(g)-avg(r.map(sc)):0;});
+    return {n:po.length,ppg:avg(po.map(sc)),d:avg(dif),w:po.filter(g=>g.ws===sc(g)&&!g.tie).length,l:po.filter(g=>g.ls===sc(g)&&!g.tie).length};};
+  const all=C.filter(c=>c.active).map(c=>({c,x:clutch(c.i)})).filter(r=>r.x&&r.x.n>=3).sort((a,b)=>b.x.d-a.x.d);
+  const inF=m=>seeds.some(t=>t.m===m);
+  const clutchCard=`<div class="card" id="po-clutch"><div class="head" style="margin-bottom:10px"><h3>Clutch Rating</h3><span class="sub">Playoff scoring vs that season's regular season</span></div>
+    <div class="tblwrap"><table class="pot clt"><thead><tr><th class="r">#</th><th>Manager</th><th class="r">Clutch</th><th class="r ph-h">Playoff PPG</th><th class="r">Games</th><th class="r">W-L</th></tr></thead><tbody>
+    ${all.map((r,k)=>`<tr class="${inF(r.c.i)?'cl-in':'cl-out'}"><td class="r num">${k+1}</td><td class="pin">${mlink(r.c.i,M[r.c.i].short)}${inF(r.c.i)?' <span class="pf-chip in">2026</span>':''}</td><td class="r num"><b class="${r.x.d>=0?'pos':'neg'}">${sg(r.x.d)}</b></td><td class="r num ph-h">${f1(r.x.ppg)}</td><td class="r num">${r.x.n}</td><td class="r num">${r.x.w}-${r.x.l}</td></tr>`).join('')}</tbody></table></div>
+    <p class="note">Clutch is how many more (or fewer) points a manager scores in playoff games than his regular-season average that same year. Managers with at least 3 playoff games. Two-week playoff games from 2011–2013 are left out.</p></div>`;
+  // 2. champion profiles
+  const prof=y=>{const S=SEASONS[y], ch=S.champ; if(!ch) return null; const L=S.list, regG=S.games.filter(g=>!g.po);
+    const last3=t=>{const v=regG.filter(g=>g.ht===t||g.at===t).sort((a,b)=>a.wk-b.wk).slice(-3).map(g=>g.ht===t?g.hs:g.as); return avg(v);};
+    const ppgR=L.slice().sort((a,b)=>b.ppg-a.ppg).indexOf(ch)+1, formD=last3(ch)-ch.ppg;
+    const formR=L.slice().sort((a,b)=>(last3(b)-b.ppg)-(last3(a)-a.ppg)).indexOf(ch)+1;
+    return {y,ch,seed:ch.seed,ppgR,formD,formR,rec:rec(ch.w,ch.l,ch.t)};};
+  const champs=PS.map(prof).filter(Boolean).filter(p=>p.seed);
+  const n=champs.length;
+  const crit=[
+    {k:'Top-3 scoring offense',hit:p=>p.ppgR<=3,cur:t=>t.ppgR<=3},
+    {k:'Top-2 seed',hit:p=>p.seed<=2,cur:t=>t.seed<=2},
+    {k:'Hot finish (last 3 weeks above his average)',hit:p=>p.formD>0,cur:t=>t.formD>0},
+    {k:'Record 3+ games over .500',hit:p=>p.ch.w-p.ch.l>=3,cur:t=>t.t.w-t.t.l>=3}];
+  crit.forEach(c=>c.n=champs.filter(c.hit).length);
+  const NM=nowModel(), cs=curS, l3=t=>avg(NM.sc[t.id].slice(-3).map(x=>x.s));
+  const curP=seeds.map(t=>({t,seed:t.seed,ppgR:cs.list.slice().sort((a,b)=>b.ppg-a.ppg).indexOf(t)+1,formD:l3(t)-t.ppg}));
+  const look=x=>{const hits=crit.filter(c=>c.cur(x)); return {hits,score:crit.reduce((m,c)=>m+(c.cur(x)?c.n/n:0),0)/crit.reduce((m,c)=>m+c.n/n,0)};};
+  const champCard=`<div class="card" id="po-champs"><div class="head" style="margin-bottom:10px"><h3>Champion Profiles</h3><span class="sub">Every Champion Since ${champs[0]?champs[0].y:''} · ${n} Titles</span></div>
+    <div class="tiles">${crit.map(c=>`<div class="tile"><div class="k">${c.k}</div><div class="v num">${c.n} of ${n}</div><div class="sub">champions</div></div>`).join('')}</div>
+    <div class="tblwrap" style="margin-top:12px"><table class="pot chp"><thead><tr><th>Year</th><th>Champion</th><th class="r">Seed</th><th class="r">Record</th><th class="r">Scoring rank</th><th class="r ph-h">Last 3 vs avg</th></tr></thead><tbody>
+    ${champs.slice().reverse().map(p=>`<tr><td class="num"><b>${p.y}</b></td><td class="pin">${mlink(p.ch.m,M[p.ch.m].short)}</td><td class="r num">${p.seed}</td><td class="r num">${p.rec}</td><td class="r num">${ord2(p.ppgR)}</td><td class="r num ph-h"><span class="${p.formD>=0?'pos':'neg'}">${sg(p.formD)}</span></td></tr>`).join('')}</tbody></table></div>
+    <div class="mx-lbl" style="margin-top:14px">2026 Champion Lookalike</div>
+    <div class="lk-grid">${curP.map(x=>({x,l:look(x)})).sort((a,b)=>b.l.score-a.l.score).map(({x,l})=>`<div class="lk"><div class="lk-h"><span class="sh-sd">${x.seed}</span><b>${nm(x.t)}</b><span class="lk-s num">${f0(l.score*100)}</span></div>
+      <div class="lk-c">${crit.map(c=>`<span class="${c.cur(x)?'ok':'no'}">${c.cur(x)?'✓':'✕'} ${c.k.replace(' (last 3 weeks above his average)','')}</span>`).join('')}</div></div>`).join('')}</div>
+    <p class="note">The lookalike score (0–100) weights each trait by how many past champions had it. It's a history check, not a prediction, and it isn't used in the odds.</p></div>`;
+  // 3. history report per team
+  const seedRec=(k)=>{let w=0,l=0,t=0; DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete).forEach(y=>{const S=SEASONS[y]; const tm=S.list.find(x=>x.made&&x.seed===k); if(!tm) return; S.games.filter(g=>g.po&&(g.ht===tm||g.at===tm)).forEach(g=>{if(g.tie) return; if(g.ws===(g.ht===tm?g.hs:g.as)) w++; else l++;}); if(S.champ===tm) t++;}); return {w,l,t};};
+  const report=x=>{const t=x.t, c=C[t.m], cl=clutch(t.m), sr=seedRec(t.seed), lt=c.titles.filter(y=>y<CUR).slice(-1)[0], o=opps(t), items=[];
+    if(cl) items.push([cl.d>=0,`Clutch ${sg(cl.d)} per playoff game (${cl.n} games, ${cl.w}-${cl.l})`]); else items.push([null,'No playoff games yet']);
+    items.push([sr.w>=sr.l,`${t.seed} seeds: ${sr.w}-${sr.l} in the playoffs, ${sr.t} title${sr.t===1?'':'s'} since 2015`]);
+    if(o){const h=c.h2h[o.m]||{list:[]}, po=h.list.filter(z=>z.po), pw=po.filter(z=>z.r==='W').length; items.push([po.length?pw>=po.length-pw:null,po.length?`${pw}-${po.length-pw} vs ${nm(o)} in the playoffs`:`Never met ${nm(o)} in the playoffs`]);}
+    items.push([lt?CUR-lt<=5:false,lt?`Last title ${lt} (${CUR-lt} year${CUR-lt===1?'':'s'} ago)`:'Still chasing a first title']);
+    items.push([x.formD>=0,`Last 3 weeks ${sg(x.formD)} vs his average`]);
+    const L=look(x).score;
+    return `<div class="hr"><div class="hr-h"><span class="sh-sd">${t.seed}</span>${tlogo(t,24)}<b>${nm(t)}</b><span class="hr-odds sub">${pc(P(t,'title'))} title</span></div>
+      ${items.map(([g,txt])=>`<div class="hr-i ${g===true?'up':g===false?'dn':''}">${g===true?'▲':g===false?'▼':'•'} ${txt}</div>`).join('')}
+      <div class="hr-f"><span class="sub">Champion lookalike</span><b class="num">${f0(L*100)}</b></div></div>`;};
+  const reportCard=`<div class="card" id="po-report"><div class="head" style="margin-bottom:12px"><h3>History Report</h3><span class="sub">What the Past Says About Each Team</span></div><div class="hr-grid">${curP.map(report).join('')}</div>
+    <p class="note"><span class="ph-only">Swipe for all six teams. </span>▲ is a good sign from history, ▼ a bad one. None of this changes the odds, which come only from this season's scoring and lineups.</p></div>`;
+  return `<h2 class="po-sh" id="po-history">What History Says</h2>${reportCard}${clutchCard}${champCard}`;
+}
+const ord2=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 // ---- how bye teams have done (six-team seasons)
 function withBye(cur){
   const ys=DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete); if(!ys.length) return '';
