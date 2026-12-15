@@ -3150,7 +3150,7 @@ function vPlayoffs(){
       <div class="qh-row"><span class="sub">${CUR}</span><span>${thisY.length?thisY.map(x=>`Wk ${x.wk}: ${esc(M[x.r==='W'?a.m:b.m].short)} ${f2(Math.max(x.ms,x.os))}–${f2(Math.min(x.ms,x.os))}`).join(' · '):'Didn\'t meet'}</span></div>
       ${(()=>{const hs=seedOf(a), ls=seedOf(b), r=seedFirstRound(hs,ls), n=r.w+r.l; if(!n) return '';
         const hiT=hs<ls?a:b, loT=hiT===a?b:a, pm=hiT===a?p:1-p, hp=r.w/n;
-        return `<div class="qh-row qh-hist"><span class="sub">History says</span><span><b>${hs} seeds are ${r.w}-${r.l}</b> vs ${ls} seeds. Model says ${esc(M[hiT.m].short)} ${pc(pm)}.</span></div>`;})()}
+        return `<div class="qh-row qh-hist"><span class="sub">History says</span><span><b>${hs} seeds are ${r.w}-${r.l}</b> vs ${ls} seeds in the first round.</span></div>`;})()}
       <div class="qh-row"><span class="sub">Playoffs</span><span>${po.length?po.map(x=>`<a href="#game-${x.y}-${x.wk}-${x.g.ht.id}">${x.y} ${rn(x.g).toLowerCase()}</a>: ${esc(M[x.r==='W'?a.m:b.m].short)} won`).join('<br>'):'First playoff meeting'}</span></div></div>`;};
   const qh=`<div class="card" id="po-h2h"><div class="head" style="margin-bottom:12px"><h3>Quarterfinal Head-to-Head</h3><span class="sub">${locked?'':'projected matchups · '}Week ${wks[0]}</span></div><div class="qh-grid">${h2hCard(sd(4),sd(5))}${h2hCard(sd(3),sd(6))}</div></div>`;
 
