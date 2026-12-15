@@ -129,6 +129,12 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .bx-h2h .qh{border:0;border-radius:0;padding:0 10px 10px;gap:6px}.bx-h2h .qh-row{grid-template-columns:62px 1fr;font-size:12px}
 .po-tabs{display:flex;gap:6px;margin:4px 0 10px}.po-tabs button{font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.po-tabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 #po-fh{display:none}
+.po-ban{display:block;text-decoration:none;color:inherit;border-color:var(--gold)}.po-ban:hover{border-color:var(--accent)}
+.po-ban-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.po-ban-go{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}
+.po-ban-g{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.st-tag{margin-top:3px}.st-tag .pill{font-size:10px}
+.rv-head h2{margin:26px 0 10px;font-size:22px}.rv-tabs{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px;scrollbar-width:none}.rv-tabs button{white-space:nowrap}
+#sec-rank .po-tabs{margin-top:0}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
 .po-sh{margin:28px 0 12px;font-size:22px}
@@ -614,7 +620,7 @@ td.oh-d{font-size:13px;font-weight:700}
 .bk2-g{border:1px solid var(--line);border-radius:8px;overflow:hidden}.bk2-t{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13.5px}.bk2-t+.bk2-t{border-top:1px solid var(--line)}
 .bk2-s{width:16px;font-weight:800;color:var(--muted);text-align:center}.bk2-n{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bk2-p{font-size:12px;color:var(--good);font-weight:700}.bk2-t.bye .bk2-n{font-weight:400}
 @media (max-width:640px){.bk2{grid-template-columns:1fr}
- .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:repeat(3,86%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch} .bx-col{scroll-snap-align:start} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px;justify-content:flex-start} .ch-d{display:none} .ch-m{display:block} .ph-only{display:inline} .ptt .fd-path{display:none} .ptt .pt-t{min-width:58px} .ptt td,.ptt th{padding-left:4px;padding-right:4px} .ptt .tlogo{display:none} .ptt .sh-sd{width:22px;height:22px;font-size:12px} .ptt .pf-chip{font-size:10px;padding:2px 6px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
+ .pot td,.pot th{padding-left:6px;padding-right:6px} .pot .pin{white-space:normal;position:static;min-width:0} .pot .tlogo{display:none} .ph-h{display:none!important} .oh-grid td,.oh-grid th,.sg td,.sg th{min-width:42px} .oh-grid .pin,.sg .pin{min-width:96px} .po-ban-g{flex-direction:column;gap:4px} .stt th:nth-child(5),.stt td:nth-child(5){display:none} .sh-grid{grid-template-columns:1fr 1fr} .sh-m:last-child{grid-column:1/-1} .bx{grid-template-columns:repeat(3,86%);gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch} .bx-col{scroll-snap-align:start} .bx-m::before,.bx-m::after{display:none!important} .bx-ms{gap:10px;justify-content:flex-start} .ch-d{display:none} .ch-m{display:block} .ph-only{display:inline} .ptt .fd-path{display:none} .ptt .pt-t{min-width:58px} .ptt td,.ptt th{padding-left:4px;padding-right:4px} .ptt .tlogo{display:none} .ptt .sh-sd{width:22px;height:22px;font-size:12px} .ptt .pf-chip{font-size:10px;padding:2px 6px} .sgt td.sg,.sgt th.r{min-width:30px;font-size:12px} .pf-big{font-size:26px}
  .ps:not(.fs) th:nth-child(2),.ps:not(.fs) td:nth-child(2),.ps:not(.fs) th:nth-child(6),.ps:not(.fs) td:nth-child(6){display:none}
  .ps:not(.fs) th:nth-child(4),.ps:not(.fs) td:nth-child(4),.ps:not(.fs) th:nth-child(5),.ps:not(.fs) td:nth-child(5){display:none}
  .fs th:nth-child(4),.fs td:nth-child(4){display:none} .fs .pin{position:static;white-space:normal}
@@ -2944,37 +2950,53 @@ function vNow(){
   const sRow=(c,cls)=>`<div class="rec-row" style="grid-template-columns:1fr auto"><span>${mlink(c.i)}<div class="sub">${esc(c.curTeam)}</div></span><span class="val ${cls}">${c.curStreak}</span></div>`;
   const luck=list.slice().sort((a,b)=>b.luck-a.luck);
   const lk=t=>`<div class="rec-row" style="grid-template-columns:1fr auto"><span>${mlink(t.m)}<div class="sub">${rec(t.w,t.l,t.t)} · all-play ${f0(t.ap.w)}-${f0(t.ap.l)}</div></span><span class="val ${t.luck>=0?'pos':'neg'}">${sgn(t.luck)}</span></div>`;
-  const standRows=stand.map((t,k)=>`<tr><td class="r num">${t.seed}</td><td class="pin">${tm(t)}</td><td class="r num">${rec(t.w,t.l,t.t)}</td><td class="r num">${f2(t.pf)}</td><td class="r num">${f2(t.pa)}</td><td class="r num"><span class="${(C[t.m].curStreak||'')[0]==='W'?'pos':'neg'}">${C[t.m].curStreak||''}</span></td></tr>${k===po-1?`<tr><td colspan="6" style="padding:0;border-bottom:2px dashed var(--accent)"></td></tr>`:''}`).join('');
+  const regDone=!up.length;
+  const stTag=k=>!regDone?'':k<2?'<span class="pill p-champ">Bye</span>':k<po?'<span class="pill p-po">Playoffs</span>':'<span class="sub">Out</span>';
+  const standRows=stand.map((t,k)=>`<tr><td class="r num"><b>${t.seed}</b></td><td class="pin">${tm(t)}${regDone?`<div class="st-tag">${stTag(k)}</div>`:''}</td><td class="r num">${rec(t.w,t.l,t.t)}</td><td class="r num">${f2(t.pf)}</td><td class="r num">${f2(t.pa)}</td><td class="r num"><span class="${(C[t.m].curStreak||'')[0]==='W'?'pos':'neg'}">${C[t.m].curStreak||''}</span></td></tr>${regDone&&k===1?'<tr class="ps-cut bye"><td colspan="6"><span>Bye line</span></td></tr>':''}${k===po-1?(regDone?'<tr class="ps-cut po"><td colspan="6"><span>Playoff line</span></td></tr>':`<tr><td colspan="6" style="padding:0;border-bottom:2px dashed var(--accent)"></td></tr>`):''}`).join('');
+  const oddsOpen=odds.some(o=>o.po>0&&o.po<N);
+  // playoffs banner (the full bracket lives on the Playoffs tab)
+  let poBanner=''; const BB=bracketState();
+  if(BB){const BS=bracketSim(); const wk=Math.min(...(S.poUp||[]).map(g=>g.wk)); const games=(S.poUp||[]).filter(g=>g.wk===wk);
+    const rnd=wk-S.reg-1, rName=roundName(rnd,3);
+    const fav=BB.seeds.slice().sort((a,b)=>BS.res[b.id].title-BS.res[a.id].title)[0];
+    poBanner=`<a class="card po-ban" href="#playoffs"><div class="po-ban-h"><span class="pill p-champ">Playoffs</span><b>${rName} · Week ${wk}</b><span class="po-ban-go">Playoffs tab ›</span></div>
+      <div class="po-ban-g">${games.map(g=>{const p=winP(g.ht,g.at,g.wk); return `<span><b>${esc(M[g.ht.m].short)}</b> ${f0(p*100)}% <span class="sub">vs</span> <b>${esc(M[g.at.m].short)}</b> ${f0((1-p)*100)}%</span>`;}).join('')}
+      <span class="sub">Title favorite: <b>${esc(M[fav.m].short)}</b> ${f0(BS.res[fav.id].title/BS.N*100)}%</span></div></a>`;}
+  // rankings: power, all-play, schedule in one card
+  const rankCard=`<div class="card tabcard" id="sec-rank"><div class="head" style="margin-bottom:8px"><h3>Rankings</h3></div>
+    <div class="po-tabs"><button type="button" class="on" onclick="tabSw(this)">Power</button><button type="button" onclick="tabSw(this)">All-Play</button><button type="button" onclick="tabSw(this)">Schedule</button></div>
+    <div class="tabpane"><div class="tblwrap"><table><thead><tr><th class="r">#</th><th class="r">Move</th><th class="pin">Team</th><th class="r">W-L</th><th class="r">All-Play</th><th class="r">Last 3</th></tr></thead><tbody>${prRows}</tbody></table></div><p class="note">Blends record, All-Play and the last three weeks of scoring. Movement is since Week ${Math.max(1,lastWk-1)}.</p></div>
+    <div class="tabpane" style="display:none">${table('t-pts',ptsCols,list,'ap','asc')}<p class="note">All-Play ranks teams as if everyone played everyone every week. Red means the schedule has cost a team spots; green means it has helped.</p></div>
+    <div class="tabpane" style="display:none">${table('t-sch',schCols,list,'papg','desc')}<p class="note">How tough each team's opponents have been: points per game allowed and those opponents' current win %.</p></div></div>`;
   return `
   ${NM.LV&&NM.LV.on?`<div class="live-bar"><span class="pill p-live">Live</span> Week ${NM.LV.wk} is in progress. Scores, win chances and playoff odds update about every 15 minutes, and this page refreshes on its own · last update ${new Date(NM.LV.U).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</div>`:''}
   <div class="head"><div><h2>${CUR} Season</h2><p class="lede">Through Week ${lastWk} of ${G}. ${esc(M[stand[0].m].short)} leads at ${rec(stand[0].w,stand[0].l,stand[0].t)}. ${G-lastWk>0?`${G-lastWk} week${G-lastWk>1?'s':''} left before the ${po}-team playoff.`:'Regular season is done.'}</p></div><a class="chip" href="#season-${CUR}">Every week's results</a></div>
-  <nav class="secnav" aria-label="Jump to section">${[['sec-mu','Matchups'],['sec-wnth','What Needs to Happen'],['sec-proj','Projected Standings'],['sec-odds','Playoff Odds'],['recap','Last Week'],['sec-stand','Standings'],['sec-hist','Odds History']].map(x=>`<button type="button" data-sec="${x[0]}" onclick="const e=document.getElementById('${x[0]}'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})">${x[1]}</button>`).join('')}</nav>
-  ${liveBracket()}
-  ${recapCard()}
+  <nav class="secnav" aria-label="Jump to section">${[['sec-mu','Matchups'],['recap','Last Week'],...(regDone?[]:[['sec-wnth','What Needs to Happen'],['sec-proj','Projected Standings']]),...(oddsOpen?[['sec-odds','Playoff Odds']]:[]),['sec-stand','Standings'],['sec-rank','Rankings'],['sec-review','Season Review']].map(x=>`<button type="button" data-sec="${x[0]}" onclick="const e=document.getElementById('${x[0]}'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})">${x[1]}</button>`).join('')}</nav>
+  ${poBanner}
   ${nextWk?`<div class="card" id="sec-mu"><div class="head" style="margin-bottom:12px"><h3>Week ${nextWk} ${isPO?'Playoff ':''}Matchups</h3><span class="sub">${NM.LW===nextWk?'Win chances from this week\'s lineups and '+CUR+' scoring':'Win chances from each team\'s '+CUR+' scoring'}</span></div><div class="mu-grid">${nextGames.map(muCard).join('')}</div></div>`:''}
-  ${playoffPicture()}
-  ${projStandings()}
-  ${scorecard()}
-  <div class="card" id="sec-odds"><div class="head" style="margin-bottom:8px"><div><h3>Playoff Odds</h3><p class="note" style="margin:4px 0 0">${N.toLocaleString()} simulations of the remaining schedule. Each team's strength comes from this season's scoring (recent weeks count more), pulled slightly toward last season early on, with room for uncertainty. Tested against every season since 2015.${NM.LW!=null?` Week ${NM.LW} uses this week's starting lineups.`:''} Top ${po} make it, top 2 get a bye. Status checks every possible outcome; ties are broken by points.</p></div></div>${table('t-odds',oddsCols,odds,'po','desc')}</div>
+  ${recapCard()}
+  ${regDone?'':playoffPicture()}
+  ${regDone?'':projStandings()}
+  ${oddsOpen?`<div class="card" id="sec-odds"><div class="head" style="margin-bottom:8px"><div><h3>Playoff Odds</h3><p class="note" style="margin:4px 0 0">${N.toLocaleString()} simulations of the remaining schedule. Each team's strength comes from this season's scoring (recent weeks count more), pulled slightly toward last season early on, with room for uncertainty. Tested against every season since 2015.${NM.LW!=null?` Week ${NM.LW} uses this week's starting lineups.`:''} Top ${po} make it, top 2 get a bye. Status checks every possible outcome; ties are broken by points.</p></div></div>${table('t-odds',oddsCols,odds,'po','desc')}</div>`:''}
   <div class="grid2" id="sec-stand">
-    <div class="card"><h3>Standings</h3><div class="tblwrap"><table><thead><tr><th class="r">#</th><th class="pin">Team</th><th class="r">W-L</th><th class="r">PF</th><th class="r">PA</th><th class="r">Strk</th></tr></thead><tbody>${standRows}</tbody></table></div><p class="note">Dashed line marks the playoff cut (top ${po}).</p></div>
-    <div class="card"><h3>Power Rankings</h3><div class="tblwrap"><table><thead><tr><th class="r">#</th><th class="r">Move</th><th class="pin">Team</th><th class="r">W-L</th><th class="r">All-Play</th><th class="r">Last 3</th></tr></thead><tbody>${prRows}</tbody></table></div><p class="note">Blends record, All-Play and the last three weeks of scoring. Movement is since Week ${Math.max(1,lastWk-1)}.</p></div>
+    <div class="card"><div class="head" style="margin-bottom:8px"><h3>Standings</h3>${regDone?'<span class="sub">Final regular season</span>':''}</div><div class="tblwrap"><table class="stt"><thead><tr><th class="r">#</th><th class="pin">Team</th><th class="r">W-L</th><th class="r">PF</th><th class="r">PA</th><th class="r">Strk</th></tr></thead><tbody>${standRows}</tbody></table></div>${regDone?'':`<p class="note">Dashed line marks the playoff cut (top ${po}).</p>`}</div>
+    ${rankCard}
   </div>
-  ${oddsHistory()}
-  ${schedGrid(S)}
-  <div class="card"><h3>Standings by Week</h3><div class="legend">${ordered.map((t,i)=>`<span style="--c:${PAL[i%PAL.length]}">${esc(M[t.m].short)}</span>`).join('')}</div>${bump}</div>
-  <div class="card"><h3>Weekly Awards</h3><div class="tblwrap"><table><thead><tr><th>Wk</th><th>Top score</th><th>Low score</th><th>Blowout</th><th>Nail-biter</th></tr></thead><tbody>${awards.join('')}</tbody></table></div></div>
-  <div class="card"><h3>Season Highs and Lows</h3><div class="tiles">${tiles.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v num">${t[1]}</div><div class="sub">${esc(String(t[2]))}</div></div>`).join('')}</div></div>
-  <div class="card"><h3>Pace Watch</h3><div class="tiles">${pace.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v num">${t[1]}</div><div class="sub">${esc(String(t[2]))}</div></div>`).join('')}</div><p class="note">Where this season's paces would land among all ${TS.length} completed team seasons.</p></div>
-  <div class="grid2">
-    <div class="card"><h3>Standings by Points</h3>${table('t-pts',ptsCols,list,'ap','asc')}<p class="note">All-Play ranks teams as if everyone played everyone every week. Red means the schedule has cost a team spots; green means it has helped.</p></div>
-    <div class="card"><h3>Schedule So Far</h3>${table('t-sch',schCols,list,'papg','desc')}<p class="note">How tough each team's opponents have been: points per game allowed and those opponents' current win %.</p></div>
-  </div>
-  <div class="grid3">
-    <div class="card"><h3>Heating Up</h3><div class="rec-list">${hot.map(c=>sRow(c,'pos')).join('')||'<p class="note">Nobody on a win streak.</p>'}</div></div>
-    <div class="card"><h3>Ice Cold</h3><div class="rec-list">${cold.map(c=>sRow(c,'neg')).join('')||'<p class="note">Nobody on a skid.</p>'}</div></div>
-    <div class="card"><h3>Luck Meter</h3><div class="rec-list">${luck.slice(0,2).map(lk).join('')}${luck.slice(-2).map(lk).join('')}</div><p class="note">Wins above or below what All-Play scoring predicts. Two luckiest, two unluckiest.</p></div>
-  </div>`;
+  <section id="sec-review" class="tabcard"><div class="rv-head"><h2>Season Review</h2></div>
+    <div class="po-tabs rv-tabs">${['Odds History','Schedule Luck','Standings by Week','Weekly Awards','Highs & Lows','Streaks & Luck','Projections'].map((l,k)=>`<button type="button" class="${k?'':'on'}" onclick="tabSw(this)">${l}</button>`).join('')}</div>
+    <div class="tabpane">${oddsHistory()}</div>
+    <div class="tabpane" style="display:none">${schedGrid(S)}</div>
+    <div class="tabpane" style="display:none"><div class="card"><h3>Standings by Week</h3><div class="legend">${ordered.map((t,i)=>`<span style="--c:${PAL[i%PAL.length]}">${esc(M[t.m].short)}</span>`).join('')}</div>${bump}</div></div>
+    <div class="tabpane" style="display:none"><div class="card"><h3>Weekly Awards</h3><div class="tblwrap"><table><thead><tr><th>Wk</th><th>Top score</th><th>Low score</th><th>Blowout</th><th>Nail-biter</th></tr></thead><tbody>${awards.join('')}</tbody></table></div></div></div>
+    <div class="tabpane" style="display:none"><div class="card"><h3>Season Highs and Lows</h3><div class="tiles">${tiles.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v num">${t[1]}</div><div class="sub">${esc(String(t[2]))}</div></div>`).join('')}</div></div>
+      <div class="card"><h3>Pace Watch</h3><div class="tiles">${pace.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v num">${t[1]}</div><div class="sub">${esc(String(t[2]))}</div></div>`).join('')}</div><p class="note">Where this season's paces would land among all ${TS.length} completed team seasons.</p></div></div>
+    <div class="tabpane" style="display:none"><div class="grid3">
+      <div class="card"><h3>Heating Up</h3><div class="rec-list">${hot.map(c=>sRow(c,'pos')).join('')||'<p class="note">Nobody on a win streak.</p>'}</div></div>
+      <div class="card"><h3>Ice Cold</h3><div class="rec-list">${cold.map(c=>sRow(c,'neg')).join('')||'<p class="note">Nobody on a skid.</p>'}</div></div>
+      <div class="card"><h3>Luck Meter</h3><div class="rec-list">${luck.slice(0,2).map(lk).join('')}${luck.slice(-2).map(lk).join('')}</div><p class="note">Wins above or below what All-Play scoring predicts. Two luckiest, two unluckiest.</p></div>
+    </div></div>
+    <div class="tabpane" style="display:none">${scorecard()}</div>
+  </section>`;
 }
 
 // ----- footer -----
@@ -3243,6 +3265,7 @@ function route(){
   else if(h==='achievements'){g='achievements'; html=vAch();}
   else html=vStandings();
   app.innerHTML=staleBanner()+html;
+  if(innerWidth<640) app.querySelectorAll('.tblwrap').forEach(e=>{if(e.querySelector('.oh-grid')) e.scrollLeft=e.scrollWidth;});
   app.querySelectorAll('.secnav button').forEach(b=>{b.hidden=!document.getElementById(b.dataset.sec);});
   document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.g===g));
   wire();
@@ -3270,6 +3293,7 @@ function wire(){
 }
 document.getElementById('tab-now').textContent=CUR+' Season';
 renderFooter();
+window.tabSw=b=>{const c=b.closest('.tabcard'), bs=[...b.parentNode.querySelectorAll('button')], i=bs.indexOf(b); bs.forEach((x,k)=>x.classList.toggle('on',k===i)); [...c.children].filter(e=>e.classList.contains('tabpane')).forEach((p,k)=>p.style.display=k===i?'block':'none'); c.querySelectorAll('.tblwrap').forEach(e=>{if(e.querySelector('.oh-grid')) e.scrollLeft=e.scrollWidth;});};
 window.ROUTE=route; window.RESETNOW=()=>{NOWM=null; PREM=null; BSIM=null;};
 window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0);});
 route();
