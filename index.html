@@ -3084,8 +3084,13 @@ function liveBracket(){
     ${odds&&!fin?`<div class="mx-lbl">Title odds</div><div class="tiles">${odds}</div><p class="note">${BS.N.toLocaleString()} simulations of the rest of the bracket${NM.LW!=null&&[[q1,0],[q2,0],[s1,1],[s2,1],[fin,2]].some(x=>!x[0]&&wks[x[1]]===NM.LW)?`, using this week's lineups for Week ${NM.LW}`:''}.</p>`:''}</div>`;
 }
 
+// Title Case for card subtitles ("Seeds Locked · Chance to Reach Each Round")
+function titleCaseSubs(html){const small=new Set(['a','an','and','as','at','but','by','for','in','of','on','or','the','to','vs','via','per','with','from']);
+  const tc=txt=>txt.replace(/[A-Za-z][\w'’-]*/g,(w,i)=>{const lw=w.toLowerCase(); if(i>0&&small.has(lw)&&!/[·:]\s*$/.test(txt.slice(0,i))) return lw; return w.split('-').map(x=>/^[a-z]/.test(x)?x[0].toUpperCase()+x.slice(1):x).join('-');});
+  return html.replace(/(<\/h3>\s*<span class="sub">)([\s\S]*?)(<\/span>)/g,(m,a,b,c)=>a+b.split(/(<[^>]+>)/).map(x=>x.startsWith('<')?x:tc(x)).join('')+c);}
 // ---------- playoffs tab ----------
-function vPlayoffs(){
+function vPlayoffs(){ return titleCaseSubs(vPlayoffsRaw()); }
+function vPlayoffsRaw(){
   const S=curS, NM=nowModel(), BS=bracketSim(), B=bracketState(), N=NM.N, wks=[S.reg+1,S.reg+2,S.reg+3];
   const pc=p=>p>=.9995?'>99.9%':p<=0?'0%':p<.005?'<1%':f0(p*100)+'%';
   const nm=t=>esc(M[t.m].short);
