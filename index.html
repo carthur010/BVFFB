@@ -128,7 +128,7 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .bx-h2h{border-top:1px solid var(--line)}.bx-h2h summary{cursor:pointer;font-size:12px;font-weight:700;padding:6px 10px;color:var(--muted);list-style:none}.bx-h2h summary::-webkit-details-marker{display:none}.bx-h2h summary::after{content:' ▾'}.bx-h2h[open] summary::after{content:' ▴'}
 .bx-h2h .qh{border:0;border-radius:0;padding:0 10px 10px;gap:6px}.bx-h2h .qh-row{grid-template-columns:62px 1fr;font-size:12px}
 .po-tabs{display:flex;gap:6px;margin:4px 0 10px}.po-tabs button{font:inherit;font-size:13px;font-weight:700;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}.po-tabs button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
-#po-fh{display:none}
+#po-fh,#po-bye{display:none}.byt td{font-size:13px;white-space:nowrap}.po-tabs{flex-wrap:wrap}
 .po-ban{display:block;text-decoration:none;color:inherit;border-color:var(--gold)}.po-ban:hover{border-color:var(--accent)}
 .po-ban-h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.po-ban-go{margin-left:auto;font-size:13px;font-weight:700;color:var(--accent)}
 .po-ban-g{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
@@ -3100,7 +3100,7 @@ function vPlayoffs(){
   const nm=t=>esc(M[t.m].short);
   const go=id=>`onclick="const e=document.getElementById('${id}'); if(e) e.scrollIntoView({behavior:'smooth',block:'start'})"`;
   if(S.complete){
-    return `<div class="head"><div><h2>Playoffs</h2><p class="lede">${CUR} is in the books. ${esc(M[S.champ.m].short)} won the title.</p></div></div>${roadBracket(S)}<section id="po-hist"><div class="po-tabs"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${seedHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}${fieldHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}</section>`;
+    return `<div class="head"><div><h2>Playoffs</h2><p class="lede">${CUR} is in the books. ${esc(M[S.champ.m].short)} won the title.</p></div></div>${roadBracket(S)}<section id="po-hist"><div class="po-tabs"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-bye')">With A Bye</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${withBye()}${seedHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}${fieldHistory(S.list.filter(t=>t.made).sort((a,b)=>a.seed-b.seed))}</section>`;
   }
   const locked=!!B;
   const P=(t,k)=>locked?BS.res[t.id][k]/BS.N:NM.res[t.id][k]/N;
@@ -3288,7 +3288,7 @@ function vPlayoffs(){
   const nav=`<nav class="secnav" aria-label="Jump to section">${[live?['po-live','Live']:null,['po-field','The Field'],seedGrid?['po-seeds','Seeding']:null,['po-bracket','Bracket'],thisWeek?['po-week','This Week']:null,teamsSec?['po-teams','Teams']:null,race?['po-race','Title Race']:null,['po-hist','History']].filter(Boolean).map(x=>`<button type="button" data-sec="${x[0]}" ${go(x[0])}>${x[1]}</button>`).join('')}</nav>`;
   const lede=locked?`The ${CUR} bracket is set. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`:`Seeds lock after Week ${S.reg}. ${nm(fav)} is the title favorite at ${pc(P(fav,'title'))}.`;
   return `<div class="head"><div><h2>${CUR} Playoffs</h2><p class="lede">${lede}</p></div></div>${nav}
-    ${live}${field}${seedGrid}${bracket}${thisWeek}${teamsSec}${race}<section id="po-hist"><div class="po-tabs" role="tablist"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${seedHistory(seeds,t=>pc(P(t,'title')))}${fieldHistory(seeds,!locked)}</section>`;
+    ${live}${field}${seedGrid}${bracket}${thisWeek}${teamsSec}${race}<section id="po-hist"><div class="po-tabs" role="tablist"><button type="button" class="on" onclick="poTab(this,'po-seedh')">History by Seed</button><button type="button" onclick="poTab(this,'po-bye')">With A Bye</button><button type="button" onclick="poTab(this,'po-fh')">The Field's History</button></div>${seedHistory(seeds,t=>pc(P(t,'title')))}${withBye(seeds)}${fieldHistory(seeds,!locked)}</section>`;
 }
 
 // record of the higher seed in first-round games between two seeds, six-team seasons
@@ -3296,6 +3296,34 @@ function seedFirstRound(hi,lo){let w=0,l=0;
   DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete).forEach(y=>{const S=SEASONS[y], po=S.games.filter(g=>g.po&&!g.tie), wk=Math.min(...po.map(g=>g.wk));
     po.filter(g=>g.wk===wk).forEach(g=>{const a=g.ht.seed,b=g.at.seed; if(Math.min(a,b)!==hi||Math.max(a,b)!==lo) return; const H=a===hi?g.ht:g.at; if(g.ws===(H===g.ht?g.hs:g.as)) w++; else l++;});});
   return {w,l};}
+// ---- how bye teams have done (six-team seasons)
+function withBye(cur){
+  const ys=DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete); if(!ys.length) return '';
+  const rows=[];
+  ys.forEach(y=>{const S=SEASONS[y], po=S.games.filter(g=>g.po), wks=[...new Set(po.map(g=>g.wk))].sort((a,b)=>a-b); if(wks.length<3) return;
+    const sc=(g,t)=>g.ht===t?g.hs:g.as;
+    po.filter(g=>g.wk===wks[1]).forEach(g=>{const b=g.ht.seed<g.at.seed?g.ht:g.at, o=b===g.ht?g.at:g.ht; if(b.seed>2) return;
+      const q=po.find(x=>x.wk===wks[0]&&(x.ht===o||x.at===o)), fin=po.find(x=>x.wk===wks[2]&&(x.ht===b||x.at===b));
+      rows.push({y,b,o,bs:sc(g,b),os:sc(g,o),win:sc(g,b)>sc(g,o),oq:q?sc(q,o):null,title:S.champ===b});});});
+  if(!rows.length) return '';
+  const n=rows.length, W=rows.filter(r=>r.win).length, titles=rows.filter(r=>r.title).length;
+  const by=k=>rows.filter(r=>r.b.seed===k), rec=a=>`${a.filter(r=>r.win).length}-${a.filter(r=>!r.win).length}`;
+  const dOwn=a=>avg(a.map(r=>r.bs-r.b.ppg)), cold=rows.filter(r=>r.bs<r.b.ppg).length, favs=rows.filter(r=>r.b.ppg>r.o.ppg), favW=favs.filter(r=>r.win).length;
+  const oq=rows.filter(r=>r.oq!=null), oqAvg=avg(oq.map(r=>r.oq)), oqHot=avg(oq.map(r=>r.oq-r.o.ppg));
+  const sg=v=>(v>=0?'+':'−')+f1(Math.abs(v));
+  const tile=(k,v,sub)=>`<div class="tile"><div class="k">${k}</div><div class="v num">${v}</div><div class="sub">${sub}</div></div>`;
+  const yrs=[...new Set(rows.map(r=>r.y))].sort((a,b)=>b-a);
+  const cell=r=>r?`<span class="${r.win?'pos':'neg'}"><b>${r.win?'W':'L'}</b></span> <span class="num">${f1(r.bs)}–${f1(r.os)}</span> <span class="sub">vs ${r.o.seed} ${esc(M[r.o.m].short)}${r.title?' · 🏆':''}</span>`:'';
+  let now='';
+  if(cur&&cur.length>=2){const NM=nowModel(), l3=t=>avg(NM.sc[t.id].slice(-3).map(x=>x.s));
+    now=`<p class="note" style="margin:12px 0 0"><b>This year:</b> ${cur.slice(0,2).map(t=>{const a=by(t.seed); return `${esc(M[t.m].short)} (${t.seed} seed, ${a.length?rec(a)+' history in this spot':'no history'}) has averaged ${f1(l3(t))} over the last 3 weeks, ${sg(l3(t)-t.ppg)} vs his season average`;}).join('. ')}.</p>`;}
+  return `<div class="card" id="po-bye"><div class="head" style="margin-bottom:10px"><h3>With A Bye</h3><span class="sub">Six-Team Playoffs · ${ys[0]}–${ys[ys.length-1]} · ${n} Bye Teams</span></div>
+    <p class="note" style="margin:0 0 10px">The bye helps win titles but not the semifinal. Bye teams are ${W}-${n-W} in the semis, even though they had the better scoring average in ${favs.length} of those ${n} games (and won ${favW}). Still, they've produced ${titles} of ${ys.length} champions.</p>
+    <div class="tiles">${tile('1 seeds in the semis',rec(by(1)),`${sg(dOwn(by(1)))} vs their own average`)}${tile('2 seeds in the semis',rec(by(2)),`${sg(dOwn(by(2)))} vs their own average`)}${tile('Below their average',`${cold} of ${n}`,'bye teams in the semifinal')}${tile('Opponents came in hot',f1(oqAvg),`first-round score, ${sg(oqHot)} vs their average`)}</div>
+    <div class="tblwrap" style="margin-top:12px"><table class="pot byt"><thead><tr><th>Year</th><th>1 seed in the semifinal</th><th>2 seed in the semifinal</th></tr></thead><tbody>
+    ${yrs.map(y=>`<tr><td class="num"><b>${y}</b></td><td>${cell(rows.find(r=>r.y===y&&r.b.seed===1))}</td><td>${cell(rows.find(r=>r.y===y&&r.b.seed===2))}</td></tr>`).join('')}</tbody></table></div>
+    ${now}<p class="note">"Own average" is the bye team's regular-season points per game. 🏆 marks the bye teams that went on to win the title.</p></div>`;
+}
 // ---- history by seed (six-team format seasons)
 function seedHistory(cur,P){
   const ys=DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete);
@@ -3335,7 +3363,7 @@ function seedHistory(cur,P){
     <div class="sh-grid">${mrec('4v5','1st Round · 4 vs 5','4 seed','5 seeds')}${mrec('3v6','1st Round · 3 vs 6','3 seed','6 seeds')}${mrec('1vQF','Semi · 1 vs 4/5','1 seed','4/5 seeds')}${mrec('2vQF','Semi · 2 vs 3/6','2 seed','3/6 seeds')}${mrec('final','Final · higher vs lower','higher seed','lower seeds')}</div>
     <p class="note">Records are from the higher seed's side.</p></div>`;
 }
-function poTab(b,id){const w=b.closest('section'); w.querySelectorAll('.po-tabs button').forEach(x=>x.classList.toggle('on',x===b)); ['po-seedh','po-fh'].forEach(k=>{const e=document.getElementById(k); if(e) e.style.display=k===id?'block':'none';});}
+function poTab(b,id){const w=b.closest('section'); w.querySelectorAll('.po-tabs button').forEach(x=>x.classList.toggle('on',x===b)); ['po-seedh','po-bye','po-fh'].forEach(k=>{const e=document.getElementById(k); if(e) e.style.display=k===id?'block':'none';});}
 window.poTab=poTab;
 // ---- 7. history, only for this year's field
 function fieldHistory(teams,proj){
