@@ -150,6 +150,7 @@ main{max-width:1600px;margin:0 auto;padding:22px clamp(16px,2.5vw,40px) 60px;dis
 .lk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}.lk{border:1px solid var(--line);border-radius:10px;padding:8px 10px}.lk-h{display:flex;align-items:center;gap:6px;margin-bottom:4px}.lk-s{margin-left:auto;font-size:18px;font-weight:900;color:var(--accent)}.lk-c{display:flex;flex-direction:column;font-size:12px}.lk-c .ok{color:var(--good)}.lk-c .no{color:var(--muted)}
 .hr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}.hr{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:5px}.hr-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}.hr-odds{margin-left:auto}
 .hr-i{font-size:13px}.hr-i.up{color:var(--good)}.hr-i.dn{color:var(--bad)}.hr-f{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:6px;margin-top:auto}.hr-f b{font-size:18px}
+.sb-row{display:flex;flex-wrap:wrap;gap:6px}.sb-chip{border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}.sb-chip b{color:var(--accent);margin-right:2px}
 .po-l5{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.po-l5 .sub{margin-right:4px}
 .po-live{border-color:var(--bad)}
 .po-sh{margin:28px 0 12px;font-size:22px}
@@ -3301,6 +3302,58 @@ function seedFirstRound(hi,lo){let w=0,l=0;
   DONE.filter(y=>SEASONS[y].po===6&&SEASONS[y].complete).forEach(y=>{const S=SEASONS[y], po=S.games.filter(g=>g.po&&!g.tie), wk=Math.min(...po.map(g=>g.wk));
     po.filter(g=>g.wk===wk).forEach(g=>{const a=g.ht.seed,b=g.at.seed; if(Math.min(a,b)!==hi||Math.max(a,b)!==lo) return; const H=a===hi?g.ht:g.at; if(g.ws===(H===g.ht?g.hs:g.as)) w++; else l++;});});
   return {w,l};}
+// ---- steady vs boom: does consistency win, and do you need studs to go off in the playoffs?
+function steadyBoom(seeds){
+  const sg=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(2), pcx=(a,b)=>b?f0(a/b*100)+'%':'–', nm=t=>esc(M[t.m].short);
+  const stdev=a=>{const m=avg(a); return Math.sqrt(avg(a.map(x=>(x-m)*(x-m))));};
+  const prof={}; // team -> {ppg, cv, v}
+  const ys=DONE.filter(y=>SEASONS[y].po>0&&SEASONS[y].complete);
+  ys.concat(CUR).forEach(y=>{const S=SEASONS[y]; S.list.forEach(t=>{const v=S.games.filter(g=>!g.po&&(g.ht===t||g.at===t)).map(g=>g.ht===t?g.hs:g.as); if(v.length<4) return; const m=avg(v); prof[t.y+'-'+t.id]={t,v,m,sd:stdev(v),cv:stdev(v)/m};});});
+  const P=t=>prof[t.y+'-'+t.id];
+  // regular season
+  const regG=GAMES.filter(g=>!g.po&&!g.tie&&ys.includes(g.y)&&P(g.ht)&&P(g.at));
+  const won=(g,t)=>g.ws===(g.ht===t?g.hs:g.as);
+  const volW=regG.filter(g=>{const a=P(g.ht),b=P(g.at), v=a.cv>b.cv?g.ht:g.at; return won(g,v);}).length;
+  const evenG=regG.filter(g=>Math.abs(P(g.ht).m/P(g.at).m-1)<.03), evenSteady=evenG.filter(g=>won(g,P(g.ht).cv<P(g.at).cv?g.ht:g.at)).length;
+  // playoffs (single-week games)
+  const poG=GAMES.filter(g=>g.po&&!g.multi&&!g.tie&&ys.includes(g.y)&&P(g.ht)&&P(g.at));
+  const poVol=poG.filter(g=>won(g,P(g.ht).cv>P(g.at).cv?g.ht:g.at)).length;
+  const z=(t,s)=>(s-P(t).m)/P(t).sd;
+  const wz=poG.map(g=>{const w=g.hs>g.as?g.ht:g.at; return z(w,w===g.ht?g.hs:g.as);}), lz=poG.map(g=>{const l=g.hs>g.as?g.at:g.ht; return z(l,l===g.ht?g.hs:g.as);});
+  const aboveAvg=wz.filter(x=>x>0).length;
+  // champions' steadiness rank within their playoff field
+  const ch=ys.filter(y=>SEASONS[y].champ&&SEASONS[y].po===6).map(y=>{const S=SEASONS[y], f=S.list.filter(t=>t.made&&P(t)).sort((a,b)=>P(a).cv-P(b).cv); return {y,t:S.champ,rank:f.indexOf(S.champ)+1,n:f.length};}).filter(c=>c.rank>0);
+  const chAvg=avg(ch.map(c=>c.rank)), chTop=ch.filter(c=>c.rank===1), chBot=ch.filter(c=>c.rank===c.n);
+  // players: top scorer in each playoff game (needs the playoff box scores)
+  let players='';
+  const PB=window.HIST&&window.HIST.PB;
+  if(!window.HIST) window.needHist();
+  if(PB&&PB.length){const BENCH=new Set([20,21,24]);
+    const pts=(y,wk,tid)=>PB.filter(r=>r[0]===y&&r[1]===wk&&r[2]===tid&&!BENCH.has(r[5])).map(r=>r[4]).sort((a,b)=>b-a);
+    const rows=poG.filter(g=>g.y>=2018).map(g=>{const a=pts(g.y,g.wk,g.ht.id), b=pts(g.y,g.wk,g.at.id); if(!a.length||!b.length) return null; const aw=g.hs>g.as;
+      return {g, wTop:aw?a[0]:b[0], lTop:aw?b[0]:a[0], wShare:(aw?a[0]/g.hs:b[0]/g.as), lShare:(aw?b[0]/g.as:a[0]/g.hs), w30:(aw?a:b).filter(x=>x>=30).length, l30:(aw?b:a).filter(x=>x>=30).length};}).filter(Boolean);
+    if(rows.length){const topWon=rows.filter(r=>r.wTop>r.lTop).length, w30=rows.filter(r=>r.w30>0).length, l30=rows.filter(r=>r.l30>0).length, onlyW=rows.filter(r=>r.w30>0&&r.l30===0).length, onlyL=rows.filter(r=>r.l30>0&&r.w30===0).length;
+      const shareW=avg(rows.map(r=>r.wShare)), shareL=avg(rows.map(r=>r.lShare));
+      players=`<div class="mx-lbl" style="margin-top:14px">Do you need a stud to go off?</div><div class="tiles">
+        <div class="tile"><div class="k">Best player wins it</div><div class="v num">${topWon}-${rows.length-topWon}</div><div class="sub">team with the game's top scorer, ${pcx(topWon,rows.length)}</div></div>
+        <div class="tile"><div class="k">A 30-point game</div><div class="v num">${onlyW}-${onlyL}</div><div class="sub">when only one side had a 30+ point player</div></div>
+        <div class="tile"><div class="k">Top player's share</div><div class="v num">${f0(shareW*100)}%</div><div class="sub">of winners' points, vs ${f0(shareL*100)}% for losers</div></div></div>
+        <p class="note">Playoff box scores from ${Math.min(...rows.map(r=>r.g.y))} on (${rows.length} games). Starters only.</p>`;}}
+  else players=`<p class="note" style="margin-top:12px">Player-level numbers (top scorer in every playoff game) are loading from ESPN and will show here after the next data refresh.</p>`;
+  // this year's field
+  const cur=seeds.filter(t=>P(t)).map(t=>({t,cv:P(t).cv,sd:P(t).sd})).sort((a,b)=>a.cv-b.cv);
+  return `<div class="card" id="po-steady"><div class="head" style="margin-bottom:10px"><h3>Steady vs Boom</h3><span class="sub">${ys[0]}–${ys[ys.length-1]} · ${regG.length} Regular-Season and ${poG.length} Playoff Games</span></div>
+    <p class="note" style="margin:0 0 10px">Steady teams win in the regular season, and it doesn't flip in the playoffs: boom-or-bust teams win at the same low rate either way. But winning in the playoffs usually takes a big week. Winners scored ${sg(avg(wz))} standard deviations above their own average; losers ${sg(avg(lz))}.</p>
+    <div class="tiles">
+      <div class="tile"><div class="k">Steadier team, even matchup</div><div class="v num">${pcx(evenSteady,evenG.length)}</div><div class="sub">regular-season wins when the two averages were within 3%</div></div>
+      <div class="tile"><div class="k">Boom-or-bust team wins</div><div class="v num">${pcx(volW,regG.length)}</div><div class="sub">regular season · ${pcx(poVol,poG.length)} in the playoffs (${poVol}-${poG.length-poVol})</div></div>
+      <div class="tile"><div class="k">Champions' steadiness</div><div class="v num">${chAvg.toFixed(1)}</div><div class="sub">average rank in the 6-team field (1 = steadiest) · ${chTop.length} steadiest, ${chBot.length} least steady</div></div>
+      <div class="tile"><div class="k">Winners above their average</div><div class="v num">${aboveAvg} of ${wz.length}</div><div class="sub">playoff winners who beat their season average</div></div></div>
+    ${players}
+    <div class="mx-lbl" style="margin-top:14px">${CUR} field, steadiest first</div>
+    <div class="sb-row">${cur.map((x,k)=>`<span class="sb-chip"><b>${k+1}</b> ${nm(x.t)} <span class="sub">±${f0(x.sd)}</span></span>`).join('')}</div>
+    <p class="note">"Steady" means a smaller week-to-week swing relative to a team's own average. Two-week playoff games (2011–2014) are left out of the playoff numbers.</p></div>`;
+}
 // ---- what history says about this year's field
 function historySays(seeds,P,wks,curWk,opps){
   const pc=p=>p>=.9995?'>99.9%':p<=0?'0%':p<.005?'<1%':f0(p*100)+'%', sg=v=>(v>=0?'+':'−')+f1(Math.abs(v)), nm=t=>esc(M[t.m].short);
@@ -3359,7 +3412,7 @@ function historySays(seeds,P,wks,curWk,opps){
       <div class="hr-f"><span class="sub">History score</span><b class="num ${score>=60?'pos':score<40?'neg':''}">${score}</b></div></div>`;};
   const reportCard=`<div class="card" id="po-report"><div class="head" style="margin-bottom:12px"><h3>History Report</h3><span class="sub">What the Past Says About Each Team</span></div><div class="hr-grid">${curP.map(report).join('')}</div>
     <p class="note"><span class="ph-only">Swipe for all six teams. </span>▲ is a good sign from history, ▼ a bad one. The history score is the share of good signs, with the champion profile counting most and head-to-head and title recency counting half. Seed stats start in 2015, when the six-team playoff began; everything about the manager himself (clutch, titles, head-to-head) goes back to 2011. None of this changes the odds, which come only from this season's scoring and lineups.</p></div>`;
-  return `<h2 class="po-sh" id="po-history">What History Says</h2>${reportCard}${clutchCard}${champCard}`;
+  return `<h2 class="po-sh" id="po-history">What History Says</h2>${reportCard}${steadyBoom(seeds)}${clutchCard}${champCard}`;
 }
 const ord2=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 // ---- how bye teams have done (six-team seasons)
