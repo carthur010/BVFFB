@@ -76,8 +76,11 @@ def main():
     A = [a for a in old.get("A", []) if a[0] < cur]
     AC = [a for a in old.get("AC", []) if a[0] < cur]
     G = [g for g in old.get("G", []) if g[0] < cur]
+    # every starter in the late-season and playoff weeks (13 on), for the playoff studies
+    PB = [r for r in old.get("PB", []) if r[0] < cur]
     # seasons pulled before waivers were tracked get pulled again
     done_box = {int(y) for y in old.get("boxYears", []) if int(y) < cur} if "A" in old else set()
+    done_box &= {int(y) for y in old.get("pbYears", [])}  # seasons pulled before PB existed get pulled again
 
     def remember(pl):
         P[str(pl["id"])] = [pl.get("fullName", "?"), POS.get(pl.get("defaultPositionId"), "?")]
@@ -106,7 +109,7 @@ def main():
     for y in years:
         if y < FIRST_BOX_YEAR or y in done_box:
             continue
-        for lst in (T, Wk, R, A, AC, G):
+        for lst in (T, Wk, R, A, AC, G, PB):
             lst[:] = [r for r in lst if r[0] != y]
         last = (cur_week - 1) if y == cur else 18
         weeks = {}
@@ -133,6 +136,8 @@ def main():
                 a[0] += 1
                 a[1] += pts
                 Wk.append([y, w, tid, pid, pts, slot])
+                if w >= 13:
+                    PB.append([y, w, tid, pid, pts, slot])
         R.extend([[y, tid, pid, a[0], round(a[1], 2)] for (tid, pid), a in agg.items()])
 
         # trades, adds and drops
@@ -218,10 +223,10 @@ def main():
         if len(keep) < 100 or per[r[0]] <= 10:
             keep.append(r)
     used = {str(r[3]) for r in keep} | {str(r[2]) for r in R} | {str(p[3]) for v in D.values() for p in v} | \
-           {str(i[0]) for t in T for i in t[3]} | {str(a[3]) for a in A} | {str(g[3]) for g in G}
+           {str(i[0]) for t in T for i in t[3]} | {str(a[3]) for a in A} | {str(g[3]) for g in G} | {str(r[3]) for r in PB}
     P = {k: v for k, v in P.items() if k in used}
     T.sort(key=lambda t: (t[0], t[2]))
-    OUT.write_text(json.dumps({"P": P, "D": D, "T": T, "W": keep, "R": R, "A": A, "AC": AC, "G": G, "boxYears": sorted(done_box)},
+    OUT.write_text(json.dumps({"P": P, "D": D, "T": T, "W": keep, "R": R, "A": A, "AC": AC, "G": G, "PB": PB, "boxYears": sorted(done_box), "pbYears": sorted(done_box)},
                               separators=(",", ":"), ensure_ascii=False))
     print(f"history: {len(D)} drafts, {len(T)} trades, {len(keep)} top weeks, {len(R)} start rows, {len(A)} adds, {len(G)} got away")
 
