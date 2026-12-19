@@ -33,8 +33,8 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
   const years = Object.keys(data.S);
   const routes = ['home', 'now', 'playoffs', 'standings', 'champions', 'ratings', 'trends', 'timeline', 'h2h', 'achievements',
     'records-games', 'records-seasons', 'records-playoffs', 'records-streaks', 'records-career', 'records-players',
-    'draft', 'draft-all', 'trades', 'waivers', 'franchise', 'versus-0-1',
-    ...years.map(y => 'season-' + y), ...years.map(y => 'draft-' + y),
+    'draft', 'draft-all', 'auction', 'trades', 'waivers', 'franchise', 'versus-0-1',
+    ...years.map(y => 'season-' + y), ...years.map(y => 'draft-' + y), ...years.filter(y => +y >= 2024).map(y => 'auction-' + y),
     ...data.M.map((_, i) => 'franchise-' + i)];
   // this week's matchup previews and last week's game recaps
   w.location.hash = 'now'; await wait(150);

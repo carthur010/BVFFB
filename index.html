@@ -370,6 +370,7 @@ a.tile.bw:hover{background:var(--line)}
 .how{margin-top:8px;font-size:14px;color:var(--muted);max-width:75ch}
 .how summary{cursor:pointer;color:var(--accent);font-weight:600}
 .how p{margin:6px 0 0}
+.au-ch{width:100%;height:auto;display:block;margin:4px 0}.au-g{stroke:var(--line);stroke-width:1}.au-eq{stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}.au-t{fill:var(--muted);font-size:11px}.au-l{fill:var(--ink);font-size:11px;font-weight:700;paint-order:stroke;stroke:var(--surface);stroke-width:3px}.au-wrap{overflow-x:auto}.au-wrap .au-ch{min-width:520px}.au-d{stroke:var(--surface);stroke-width:2;opacity:.8}.au-d:hover{opacity:1;r:7}.au-up{fill:var(--good)}.au-dn{fill:var(--bad)}
 .seedrow{display:grid;grid-template-columns:70px 1fr 70px;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
 .seedrow:last-child{border-bottom:0}
 .seedbar{height:14px;border-radius:4px;background:var(--soft);overflow:hidden}
@@ -1992,7 +1993,7 @@ function vGame(wk,hid,aid){
 const histWait=title=>{window.needHist(); return `<div class="card"><h3>${title}</h3><p class="note" style="margin:0">Loading…</p></div>`;};
 const pName=id=>{const p=window.HIST.P[id]; return p?p[0]:'Unknown';}, pPos=id=>{const p=window.HIST.P[id]; return p?p[1]:'';};
 const tMgr=(y,tid)=>{const t=SEASONS[y]&&SEASONS[y].teams[tid]; return t?t.m:null;};
-const txNav=on=>`<div class="subtabs"><a class="chip ${on==='draft'?'on':''}" href="#draft">Draft</a><a class="chip ${on==='trades'?'on':''}" href="#trades">Trades</a><a class="chip ${on==='waivers'?'on':''}" href="#waivers">Waivers</a></div>`;
+const txNav=on=>`<div class="subtabs"><a class="chip ${on==='draft'?'on':''}" href="#draft">Draft</a><a class="chip ${on==='auction'?'on':''}" href="#auction">Auction</a><a class="chip ${on==='trades'?'on':''}" href="#trades">Trades</a><a class="chip ${on==='waivers'?'on':''}" href="#waivers">Waivers</a></div>`;
 let TRADE_F='all';
 let DRAFTS=null, STARTS=null;
 const STARTS_BY=()=>{ if(STARTS) return STARTS; STARTS={}; (window.HIST.R||[]).forEach(r=>{(STARTS[r[0]]=STARTS[r[0]]||{})[r[1]+'-'+r[2]]=r[4];}); return STARTS; };
@@ -2108,6 +2109,82 @@ function draftTrends(DM){
     <div class="tblwrap" style="margin-top:10px"><table><thead><tr><th>Season</th><th class="r">First QB</th><th class="r">First TE</th><th class="r">First K</th><th class="r">First D/ST</th><th class="r">RBs in round 1</th>${auc.length?'<th class="r">Top RB price</th><th class="r">Top WR price</th><th class="r">Top QB price</th>':''}</tr></thead><tbody>
     ${rows.slice().reverse().map(r=>`<tr><td><a class="mgr" href="#draft-${r.y}">${r.y}</a>${r.mode==='auction'?' <span class="sub">auction</span>':''}</td><td class="r num">${r.qb??'–'}</td><td class="r num">${r.te??'–'}</td><td class="r num">${r.k??'–'}</td><td class="r num">${r.dst??'–'}</td><td class="r num">${r.rb1} of ${r.n}</td>${auc.length?(r.mode==='auction'?`<td class="r num">$${r.topRB}</td><td class="r num">$${r.topWR}</td><td class="r num">$${r.topQB}</td>`:'<td></td><td></td><td></td>'):''}</tr>`).join('')}</tbody></table></div>
     <p class="note">In auction years, round 1 means the 12 most expensive players.</p></div>`;
+}
+
+// ----- Auction report: what each auction buy cost versus what he gave back, 2024 on -----
+// A buy's "worth" splits the league's spending on QBs, RBs, WRs and TEs in proportion to the points each player
+// scored above a replacement-level starter, so a year's worth adds up to what the league spent that year.
+let AUCTIONS=null;
+function auctionModel(){
+  if(AUCTIONS) return AUCTIONS; AUCTIONS={};
+  Object.values(draftModel()).filter(D=>D.mode==='auction').forEach(D=>{
+    const sk=D.rows.filter(r=>r.skill), spend=sum(sk.map(r=>r.bid)), pool=sum(sk.map(r=>Math.max(r.par,0)))||1;
+    const rows=D.rows.filter(r=>r.m!=null&&M[r.m]).map(r=>{const worth=r.skill?Math.max(r.par,0)/pool*spend:null; return {...r,worth,net:r.skill?worth-r.bid:null};});
+    AUCTIONS[D.y]={y:D.y,live:D.live,rows};});
+  return AUCTIONS;
+}
+function vAuction(ys){
+  const nav=txNav('auction');
+  if(!window.HIST) return nav+histWait('Auction Report');
+  const AM=auctionModel(), yrs=Object.keys(AM).map(Number).sort((a,b)=>b-a);
+  if(!yrs.length) return nav+`<div class="card"><h3>Auction Report</h3><p class="note" style="margin:0">No auction drafts yet.</p></div>`;
+  const y=yrs.includes(+ys)?+ys:'all', use=y==='all'?yrs:[y], live=use.filter(v=>AM[v].live);
+  const span=yrs.length>1?`${yrs[yrs.length-1]}–${yrs[0]}`:`${yrs[0]}`;
+  const sk=use.flatMap(v=>AM[v].rows).filter(r=>r.skill);
+  if(!sk.length) return nav+`<div class="card"><h3>Auction Report</h3><p class="note" style="margin:0">No auction buys to show.</p></div>`;
+  const mg=m=>mlink(m,M[m].short), usd=v=>'$'+f0(v), net=v=>{const n=Math.round(v); return n>=0?`+$${n}`:`−$${-n}`;}, cls=v=>Math.round(v)>0?'pos':Math.round(v)<0?'neg':'';
+  const who=r=>`${esc(pName(r.pid))} <span class="sub">${r.pos}</span>`, yr=r=>`<a href="#draft-${r.y}">${r.y}</a>`;
+  const tile=(k,v,sub)=>`<div class="tile"><div class="k">${k}</div><div class="v num">${v}</div><div class="sub">${sub}</div></div>`;
+  const sel=`<div class="ctrl"><label for="au-y">Season</label><select id="au-y" onchange="location.hash='auction-'+this.value"><option value="all" ${y==='all'?'selected':''}>All auctions, ${span}</option>${yrs.map(v=>`<option value="${v}" ${v===y?'selected':''}>${v}${AM[v].live?' (so far)':''}</option>`).join('')}</select></div>`;
+  const head=`${nav}<div class="head"><div><h2>Auction Report</h2><div class="sub">Price paid versus what each buy gave back${live.length?`. ${live.join(', ')} counts points so far.`:''}</div></div>${sel}</div>`;
+
+  // managers
+  const byM={}; sk.forEach(r=>{const b=byM[r.m]=byM[r.m]||{m:r.m,paid:0,worth:0,buys:[],yrs:new Set()}; b.paid+=r.bid; b.worth+=r.worth; b.buys.push(r); b.yrs.add(r.y);});
+  const ml=Object.values(byM).map(b=>{const big=b.buys.filter(r=>r.bid>=10), s=b.buys.slice().sort((a,c)=>c.net-a.net); return {...b,net:b.worth-b.paid,big:big.length,hits:big.filter(r=>r.net>=0).length,best:s[0],worst:s[s.length-1]};}).sort((a,b)=>b.net-a.net);
+  const byNet=sk.slice().sort((a,b)=>b.net-a.net), best=byNet[0], worst=byNet[byNet.length-1], top=ml[0];
+  const posL=['QB','RB','WR','TE'].map(p=>{const a=sk.filter(r=>r.pos===p), paid=sum(a.map(r=>r.bid)), worth=sum(a.map(r=>r.worth)); return {k:p,n:a.length,paid,worth,per:paid?worth/paid:0,hit:a.length?a.filter(r=>r.net>=0).length/a.length:0};}).filter(x=>x.n);
+  const bandL=[[1,2,'$1–2'],[3,9,'$3–9'],[10,24,'$10–24'],[25,44,'$25–44'],[45,999,'$45 and up']].map(([lo,hi,k])=>{const a=sk.filter(r=>r.bid>=lo&&r.bid<=hi), paid=sum(a.map(r=>r.bid)), worth=sum(a.map(r=>r.worth)); return {k,n:a.length,paid,worth,per:paid?worth/paid:0,hit:a.length?a.filter(r=>r.net>=0).length/a.length:0};}).filter(x=>x.n);
+  const bestPos=posL.slice().sort((a,b)=>b.per-a.per)[0];
+  const tiles=`<div class="tiles">
+    ${tile('Best buy',net(best.net),`${esc(pName(best.pid))} (${best.pos}), $${best.bid} · ${esc(M[best.m].short)}, ${best.y} · ${f0(best.pts)} pts`)}
+    ${tile('Worst buy',net(worst.net),`${esc(pName(worst.pid))} (${worst.pos}), $${worst.bid} · ${esc(M[worst.m].short)}, ${worst.y} · ${f0(worst.pts)} pts`)}
+    ${tile('Sharpest buyer',net(top.net),`${esc(M[top.m].short)} · paid ${usd(top.paid)}, got ${usd(top.worth)} back`)}
+    ${tile('Best value',bestPos.k,`$${bestPos.per.toFixed(2)} back for every $1 spent`)}</div>`;
+
+  // price vs worth chart
+  const W=640, Hh=300, pl=44, pr=12, pt=12, pb=34, maxX=Math.max(10,Math.ceil(Math.max(...sk.map(r=>r.bid))/10)*10), maxY=Math.max(10,Math.ceil(Math.max(...sk.map(r=>r.worth),maxX)/10)*10);
+  const X=v=>pl+v/maxX*(W-pl-pr), Y=v=>Hh-pb-v/maxY*(Hh-pt-pb), step=maxX>60?20:10;
+  const gx=[], gy=[]; for(let v=0;v<=maxX;v+=step) gx.push(v); for(let v=0;v<=maxY;v+=step) gy.push(v);
+  const lab=new Set([...byNet.slice(0,3),...byNet.slice(-3)]);
+  const chart=`<svg class="au-ch" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="Each auction buy: price paid across, value returned up. Dots above the line returned more than they cost.">
+    ${gy.map(v=>`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" class="au-g"/><text x="${pl-6}" y="${Y(v)+4}" text-anchor="end" class="au-t">$${v}</text>`).join('')}
+    ${gx.map(v=>`<text x="${X(v)}" y="${Hh-pb+16}" text-anchor="middle" class="au-t">$${v}</text>`).join('')}
+    <text x="${(pl+W-pr)/2}" y="${Hh-4}" text-anchor="middle" class="au-t">Price paid</text>
+    <line x1="${X(0)}" y1="${Y(0)}" x2="${X(Math.min(maxX,maxY))}" y2="${Y(Math.min(maxX,maxY))}" class="au-eq"/>
+    <text x="${X(Math.min(maxX,maxY))-4}" y="${Y(Math.min(maxX,maxY))+14}" text-anchor="end" class="au-t">paid = got back</text>
+    ${sk.map(r=>`<circle cx="${X(r.bid).toFixed(1)}" cy="${Y(r.worth).toFixed(1)}" r="4.5" class="au-d ${r.net>=0?'au-up':'au-dn'}"><title>${esc(pName(r.pid))} (${r.pos}), ${r.y} · ${esc(M[r.m].short)} · paid $${r.bid} · ${f0(r.pts)} pts · played like $${f0(r.worth)}</title></circle>`).join('')}
+    ${[...lab].map(r=>{const x=X(r.bid), right=x>W*.7; return `<text x="${(right?x-8:x+8).toFixed(1)}" y="${(Y(r.worth)+4).toFixed(1)}" text-anchor="${right?'end':'start'}" class="au-l">${esc(pName(r.pid).split(' ').slice(-1)[0])} ${r.y%100}</text>`;}).join('')}
+  </svg>`;
+
+  const lst=arr=>`<div class="rec-list">${arr.map((r,i)=>`<div class="rec-row"><span class="rk">${i+1}</span><span>${who(r)}<div class="sub">${mg(r.m)} · ${yr(r)} · paid $${r.bid} · ${f0(r.pts)} pts · played like ${usd(r.worth)}</div></span><span class="val ${cls(r.net)}">${net(r.net)}</span></div>`).join('')}</div>`;
+  const mtable=`<div class="tblwrap"><table><thead><tr><th class="r">#</th><th class="pin">Manager</th><th class="r">Spent</th><th class="r">Got back</th><th class="r">Net</th><th class="r" title="Buys of $10 or more that returned at least their price">$10+ hits</th><th>Best buy</th><th>Worst buy</th></tr></thead><tbody>
+    ${ml.map((b,i)=>`<tr><td class="r num">${i+1}</td><td class="pin">${mg(b.m)}</td><td class="r num">${usd(b.paid)}</td><td class="r num">${usd(b.worth)}</td><td class="r num ${cls(b.net)}"><b>${net(b.net)}</b></td><td class="r num">${b.big?`${b.hits} of ${b.big}`:'–'}</td><td>${esc(pName(b.best.pid))} <span class="sub">${b.best.y} · $${b.best.bid} · ${net(b.best.net)}</span></td><td>${esc(pName(b.worst.pid))} <span class="sub">${b.worst.y} · $${b.worst.bid} · ${net(b.worst.net)}</span></td></tr>`).join('')}</tbody></table></div>`;
+  const msel=`<div class="ctrl" style="margin-bottom:8px"><label for="au-m">Manager</label><select id="au-m" onchange="document.querySelectorAll('.au-ml').forEach(e=>e.hidden=e.dataset.m!==this.value)">${ml.map(b=>`<option value="${b.m}">${esc(M[b.m].name)}</option>`).join('')}</select></div>`;
+  const mlists=ml.map((b,i)=>`<div class="rec-list au-ml" data-m="${b.m}" ${i?'hidden':''}>${b.buys.slice().sort((a,c)=>c.net-a.net).map(r=>`<div class="rec-row" style="grid-template-columns:44px 1fr auto"><span class="sub num">$${r.bid}</span><span>${who(r)}<div class="sub">${yr(r)} · ${f0(r.pts)} pts · played like ${usd(r.worth)}</div></span><span class="num ${cls(r.net)}"><b>${net(r.net)}</b></span></div>`).join('')}</div>`).join('');
+  const split=(title,first,arr)=>`<div class="card"><div class="head" style="margin-bottom:10px"><h3>${title}</h3></div><div class="tblwrap"><table><thead><tr><th>${first}</th><th class="r">Buys</th><th class="r">Spent</th><th class="r">Got back</th><th class="r">Per $1</th><th class="r" title="Share of buys that returned at least their price">Paid off</th></tr></thead><tbody>
+    ${arr.map(x=>`<tr><td><b>${x.k}</b></td><td class="r num">${x.n}</td><td class="r num">${usd(x.paid)}</td><td class="r num">${usd(x.worth)}</td><td class="r num ${x.per>=1.05?'pos':x.per<=.95?'neg':''}"><b>$${x.per.toFixed(2)}</b></td><td class="r num">${f0(x.hit*100)}%</td></tr>`).join('')}</tbody></table></div></div>`;
+
+  return `${head}
+    <div class="card">${tiles}</div>
+    <div class="card"><div class="head" style="margin-bottom:6px"><h3>Price vs. Value</h3><span class="sub">${sk.length} buys</span></div><div class="au-wrap">${chart}</div>
+      <p class="note">Each dot is one auction buy. Across is what the manager paid, up is what the player was worth by season's end. Above the line, he returned more than he cost. Hover a dot for the details.</p></div>
+    <div class="grid2"><div class="card"><div class="head" style="margin-bottom:10px"><h3>Best Buys</h3><span class="sub">most value over price</span></div>${lst(byNet.slice(0,10))}</div>
+    <div class="card"><div class="head" style="margin-bottom:10px"><h3>Worst Buys</h3><span class="sub">most money lost</span></div>${lst(byNet.slice(-10).reverse())}</div></div>
+    <div class="card"><div class="head" style="margin-bottom:10px"><h3>Auction Report Card</h3><span class="sub">${y==='all'?span:y}</span></div>${mtable}
+      <p class="note">Spent and Got back cover QBs, RBs, WRs and TEs. Net is what the buys were worth minus what they cost. $10+ hits counts the bigger buys that returned at least their price.</p></div>
+    <div class="card"><div class="head" style="margin-bottom:4px"><h3>Every Buy by Manager</h3><span class="sub">best value first</span></div>${msel}${mlists}</div>
+    <div class="grid2">${split('Value by Position','Position',posL)}${split('Value by Price','Price',bandL)}</div>
+    <details class="how card"><summary>How buys are valued</summary><p class="note">Each player's season points are compared with a replacement-level starter at his position (about the 12th QB and TE and the 30th RB and WR bought that year). The league's spending on QBs, RBs, WRs and TEs that year is then split in proportion to the points each player scored above that line, which gives his "played like" price. A player at or below replacement is worth $0. Net is that price minus what was paid. Points are the player's full-season total wherever he played, so a buy is judged on the player, not on whether the manager kept him. Kickers and defenses are left out, since nearly all of them go for $1. A season still in progress counts points so far.</p></details>`;
 }
 
 function vWaivers(){
@@ -3518,6 +3595,7 @@ function route(){
   else if(h==='timeline') html=vTimeline();
   else if(h.startsWith('season')) html=vSeason(h.split('-')[1]||CUR);
   else if(h.startsWith('records')){g='records'; html=vRecords(h.split('-')[1]);}
+  else if(h.startsWith('auction')){g='tx'; html=vAuction(h.split('-')[1]);}
   else if(h.startsWith('draft')){g='tx'; html=vDraft(h.split('-')[1]);}
   else if(h==='trades'){g='tx'; html=vTrades();}
   else if(h==='waivers'){g='tx'; html=vWaivers();}
