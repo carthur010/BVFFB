@@ -3421,6 +3421,98 @@ function fieldHistory(teams,proj){
 }
 function roundNameOf(g){const S=SEASONS[g.y], wks=[...new Set(S.games.filter(x=>x.po).map(x=>x.wk))].sort((a,b)=>a-b); return roundName(wks.indexOf(g.wk),wks.length).replace('Championship','final').replace('Semifinals','semifinal').replace('Quarterfinals','quarterfinal');}
 // ---------- router ----------
+function pageHeader(h,g){
+  if(g==='playoffs')return;
+  const find=s=>app.querySelector(s);
+  const top=find(':scope > .head, .ds > .head, .s-copy > .head');
+  const title=g==='lab'?find('.labbody > h2'):top?.querySelector('h2');
+  const match=g==='now'&&!find('.ds');
+  const home=g==='home';
+  const group={history:'League History',records:'Record Book',tx:'Transactions',lab:'Tools',now:CUR+' Season',franchise:'Franchises',h2h:'Head-to-Head',achievements:'Achievements',home:'League Home'}[g];
+  const root=document.createElement('div');
+  root.className='postseason pageBanner';
+  root.innerHTML='<header class="runHead runHero"><div class="pageCopy"><h2></h2><div class="runInfo"></div></div></header><nav class="runNav" aria-label="Page Sections"></nav>';
+  const hero=root.firstElementChild,nav=root.lastElementChild,info=hero.querySelector('.runInfo');
+  if(title)hero.querySelector('h2').replaceWith(title);
+  else hero.querySelector('h2').textContent=match?(h.startsWith('game')?'Game Recap':'Matchup Preview'):group;
+  let subtitle={
+    home:`Bella Vista Fantasy Football · Est. ${YEARS[0]}`,
+    history:`League History · ${YEARS[0]}–${CUR}`,
+    tx:`Transactions · ${YEARS[0]}–${CUR}`,
+    records:`League Records · ${YEARS[0]}–${CUR}`,
+    achievements:'Manager Trophies · Accomplishments · Follies',
+    h2h:'Manager Comparisons · All-Time Matchups',
+    lab:'League Tools · '+YEARS[0]+'–'+CUR
+  }[g]||group;
+  const lede=top?.querySelector('.lede');
+  if(lede&&lede.textContent.length<126){subtitle=lede.textContent;lede.remove()}
+  if(match)subtitle=CUR+' Season · '+(find('.mx-top .pill')?.textContent||'Matchups');
+  info.textContent=subtitle;
+  const feed=top?.querySelector('.dsFeed');
+  if(feed){
+    info.append(' · '+feed.querySelector('.sub').textContent);
+    const msg=feed.querySelector('#feedmsg');
+    if(msg)info.append(msg);
+    feed.querySelector('.sub').remove();
+    if(feed.children.length)hero.append(feed);
+  }
+  const controls=find('#fsel, #dr-y, #tr-f')?.closest('.ctrl')||top?.querySelector('.ynav, a.chip')||find('.mx-top a');
+  if(controls)hero.append(controls);
+  if(match)find('.mx-top')?.remove();
+  if(top){
+    if(top.querySelector('.lede,details'))top.classList.add('pageDetail');
+    else top.remove();
+  }
+  const old=home?null:find(':scope > .subtabs, .ds > .dsNav, :scope > .lablinks');
+  if(old){
+    nav.setAttribute('aria-label',old.getAttribute('aria-label')||group+' Sections');
+    for(const a of old.querySelectorAll('a')){
+      if(a.matches('.on,.current'))a.setAttribute('aria-current','page');
+      a.removeAttribute('class');
+      nav.append(a);
+    }
+    old.remove();
+  }else{
+    const jump=(label,target)=>{
+      if(!target)return;
+      const b=document.createElement('button');
+      b.type='button';b.textContent=label;
+      if(!nav.children.length)b.setAttribute('aria-current','location');
+      b.onclick=()=>{
+        for(const item of nav.children)item.removeAttribute('aria-current');
+        b.setAttribute('aria-current','location');
+        const liveTarget=target.isConnected?target:find('#vs-a');
+        if(!liveTarget)return;
+        const box=liveTarget.closest('.card')||liveTarget;
+        box.closest('details')?.setAttribute('open','');
+        box.querySelector('.fold[aria-expanded="false"]')?.click();
+        box.scrollIntoView({block:'start'});
+      };
+      nav.append(b);
+    };
+    const heading=re=>[...app.querySelectorAll('h3')].find(el=>re.test(el.textContent.trim()));
+    const go=(name,url)=>{const a=document.createElement('a');a.href=url;a.textContent=name;nav.append(a)};
+    if(home){
+      jump('The Rafters',find('.honors'));jump('Leaders',find('.leaders'));jump('Rivalries',heading(/rivalry/i));jump(CUR+' Season',find('.seasonbox'));jump('Title Games',heading(/closest title/i));jump('Tools',find('.lablinks'));
+    }else if(g==='franchise'){
+      jump('Overview',find(':scope > .tiles'));jump('Trophies',heading(/^Trophies/));jump('Career Arc',heading(/^Career Arc/));jump('Drafts',heading(/draft/i));jump('Seasons',heading(/^Season by Season/i));jump('Rivalries',heading(/^Rivalries/));
+    }else if(g==='achievements'){
+      jump('Trophy Case',heading(/^Trophy Case/));jump('Former Members',heading(/^Former Members/));jump('Accomplishments',heading(/^Accomplishments/));jump('Follies',heading(/^Follies/));
+    }else if(g==='h2h'){
+      jump('Versus',find('#vs-a'));jump('Head-to-Head Grid',heading(/^Head-to-Head Grid/));
+      if(h!=='h2h')go('All Matchups','#h2h');
+    }else if(match){
+      jump('Matchup',find('.mx-hero'));jump('Game Story',heading(/^Game Story/));jump('Lineups',heading(/lineups|box score/i));jump('Tale of the Tape',heading(/tale of the tape/i));jump('Other Games',heading(/other week/i));go('Season','#now');
+    }
+  }
+  nav.style.setProperty('--items',Math.max(1,nav.children.length));
+  nav.classList.toggle('many',nav.children.length>6);
+  if(!nav.children.length)nav.remove();
+  const host=find(':scope > .ds')||app;
+  host.prepend(root);
+  const details=find(':scope > .bnote');
+  if(details)app.querySelector('.totop')?.before(details);
+}
 function route(){
   const h=(location.hash||'#home').slice(1);
   if(cupTimer)clearInterval(cupTimer);
@@ -3448,6 +3540,7 @@ function route(){
   else if(Object.hasOwn(labLinks,h.split("/")[0])){g="lab";html=labPage(h)}
   else html=vStandings();
   app.innerHTML=(h==='now'||h.startsWith('now/')?'':(g==='home'||g==='playoffs'?'':notes())+(g==='now'?ticker():''))+titleCaseSubs(html).replace(/\b(20\d\d)–\1\b/g,'$1')+'<button class="xbtn totop" onclick="window.scrollTo(0,0)">Back To Top ↑</button>';
+  pageHeader(h,g);
   betaNav(g);enhance(h);
   if(innerWidth<640) app.querySelectorAll('.tblwrap').forEach(e=>{if(e.querySelector('.oh-grid')) e.scrollLeft=e.scrollWidth;});
   app.querySelectorAll('.secnav button').forEach(b=>{b.hidden=!document.getElementById(b.dataset.sec);});
