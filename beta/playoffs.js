@@ -2235,7 +2235,6 @@ function betaNav(g){
 
 function vHome(){
   
-  const nChamps=new Set(DONE.map(y=>SEASONS[y].champ.m)).size;
 
   // dynasty leaderboard
   const dyn=RANKED.slice(0,6);
@@ -2261,18 +2260,16 @@ function vHome(){
   // classic title games & drought
   const finals=DONE.map(y=>SEASONS[y].final).filter(g=>g&&!g.multi).sort((a,b)=>a.margin-b.margin).slice(0,5);
   const drought=ACTIVE.slice().sort((a,b)=>b.curDrought-a.curDrought||a.titles.length-b.titles.length).slice(0,5);
-  const champion=SEASONS[DONE.at(-1)].champ;
   const links=[allHi.g,allLo.g,blow].map(g=>'#game-'+g.y+'-'+g.wk+'-'+g.ht.id).concat('#season-'+bestSzn.y,'#franchise-'+ws.i);
   return `<div class="hm heritage">
     <section class="honors">
-      <div class="halltitle">
+      <div class="halltitle" style="margin-bottom:16px">
         <div><span class="halllabel">Bella Vista Fantasy Football &nbsp; / &nbsp; Since ${YEARS[0]}</span>
           <h2>The Rafters</h2></div>
         <a href="#champions">All Champions ↗</a>
       </div>
-      <div class="hallstats"><span><b>${YEARS.length}</b> Seasons</span><span><b>${DONE.length}</b> Titles</span><span><b>${nChamps}</b> Champions</span><span><b>${GAMES.length.toLocaleString('en-US')}</b> Games</span></div>
       ${rafters(true)}
-      <div class="hallfoot"><span><b>Defending Champion</b> · ${mlink(champion.m)}</span>
+      <div class="hallfoot" style="justify-content:flex-end">
         <button id="showTitles" aria-expanded="false">Show All ${DONE.length} Banners ↓</button></div>
     </section>
     <div class="pair leaders">
