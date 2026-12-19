@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Built from carthur010/BVFFB-beta 1d56bd05ab0c263beed9b9c833de774bc19890d7 -->
+<!-- Built from carthur010/BVFFB-beta 59c6075582d217bbece08d8b20dd5d896adee0ce -->
 <meta name="robots" content="noindex">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -808,6 +808,12 @@ summary{font-weight:650;cursor:pointer;padding:8px 0}
  .seasonbox .bgrid{grid-template-columns:1fr}
 }
 @media(max-width:530px){.heritage .leaders :is(th,td):is(:nth-child(4),:nth-child(6)){display:none}.hallstats span:last-child{display:none}}
+
+@media(min-width:781px) and (max-width:1220px){
+ #tabs.tabs{flex-wrap:wrap;overflow:visible;mask-image:none;gap:2px}
+ #tabs.tabs a{font-size:clamp(13px,1.36vw,16px);padding:12px clamp(5px,.8vw,10px);letter-spacing:.02em}
+}
+header.top .btag{color:#ffd77e}
 </style>
 </head>
 <body id="top">
