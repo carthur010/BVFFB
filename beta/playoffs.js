@@ -793,8 +793,8 @@ function bestWorst(c){
   </div></div>`;
 }
 function vFranchise(i){
-  const sel=`<div class="ctrl"><label for="fsel">Franchise</label><select id="fsel">${RANKED.map(c=>`<option value="${c.i}" ${c.i===+i?'selected':''}>${esc(c.name)}${c.active?'':' (former)'}</option>`).join('')}</select></div>`;
   if(i==null||!C[i]) i=myTeam()?.m??(ACTIVE.find(c=>c.name==='Charles Arthur')||RANKED[0]).i;
+  const sel=`<div class="ctrl"><label for="fsel">Franchise</label><select id="fsel">${RANKED.map(c=>`<option value="${c.i}" ${c.i===+i?'selected':''}>${esc(c.name)}${c.active?'':' (former)'}</option>`).join('')}</select></div>`;
   const c=C[+i];
   const tiles=[
     ['All-Time Record',rec(c.w,c.l,c.t),`${pct(c.wp)} · #${C.slice().sort((a,b)=>b.wp-a.wp).indexOf(c)+1} in league`],
