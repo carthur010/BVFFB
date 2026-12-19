@@ -2972,8 +2972,15 @@ function cpBrackets(b,mode){
     const tag=edit&&ready&&!g?'button':'div';
     return `<${tag} class="runSide ${won?'cpWin':ids[i]?'cpLost':''} ${active===t?'runMine':''}" ${tag==='button'?`data-cup="pick:${i}:${t.id}" aria-pressed="${won}"`:''}><span class="runSeed">${t.seed}</span><span ${official?`data-track="${t.id}" title="Highlight path"`:''}>${tlogo(t,36)}</span><span class="runName"><b>${cupName(t)} ${cupStars(t)}</b><small title="${esc(t.n)}">${rec(t.w,t.l,t.t)} · ${esc(t.n)}</small></span><span class="runStat ${stat==='BYE'?'cpBye':''}"><b>${stat}</b><small>${cap}</small></span></${tag}>`;
   }).join('');
+  const scores=ready&&wk===n.LIVEW?pair.map(t=>n.live[t.id]):[];
+  const liveOdds=scores.length===2&&scores.every(Boolean)&&!scores.every(t=>t.final);
+  const done=!!g||scores.length===2&&scores.every(t=>t?.final);
+  const pWin=official&&ready&&!done?n.winP(pair[0],pair[1],wk):null;
+  const pLeft=Number.isFinite(pWin)?Math.max(0.1,Math.min(99.9,Math.round(pWin*1000)/10)):null;
+  const pctText=p=>p.toFixed(1).replace(/\.0$/,'')+'%';
+  const odds=pLeft===null?'':`<div class="cpLiveOdds" aria-label="${liveOdds?'Live':'Pregame'} win probability: ${cupName(pair[0])} ${pctText(pLeft)}, ${cupName(pair[1])} ${pctText(100-pLeft)}"><div class="cpLiveOddsLabels"><b title="${cupName(pair[0])}">${cupName(pair[0])} ${pctText(pLeft)}</b><span>${liveOdds?'Live Win Probability':'Pregame Win Probability'}</span><b title="${cupName(pair[1])}">${cupName(pair[1])} ${pctText(100-pLeft)}</b></div><div class="cpLiveOddsBar" aria-hidden="true"><i style="width:${pLeft}%"></i></div></div>`;
   const tag=official&&link?'a':'div';
-  return `<${tag} class="runGame ${road.includes(i)?'cpRoad':''}" ${tag==='a'?'href="'+link+'"':''}>${body}</${tag}>`;
+  return `<${tag} class="runGame ${road.includes(i)?'cpRoad':''}" ${tag==='a'?'href="'+link+'"':''}>${body}${odds}</${tag}>`;
  }
  const col=(i,html)=>`<section class="runCol ${i===(b.s1&&b.s2?2:b.q1&&b.q2?1:0)?'runActive':''}"><div class="runTitle"><h3>${['Quarterfinals','Semifinals','Championship'][i]}</h3><span>Wk ${b.wks[i]}</span></div><div class="runGames">${html}</div></section>`;
  const champ=curS.teams[ids[4]];
