@@ -2647,7 +2647,7 @@ function nowModel(){
   NOWM={powerWeeks: Array.from({length:lastWk},(_,i)=>i===lastWk-1?pNow:powerAt(i+1)),S,list,reg,po,G,lastWk,sc,model,up,remaining,winP,tm,LW,live,LIVEW,LV:liveOK?LV:null,res,N,status,sos,pNow,rankByWeek,lgM,cond,nxW};
   return NOWM;
 }
-function muCardG(g,seasonOnly=false){const NM=nowModel(), winP=NM.winP, sc=NM.sc; const form=t=>sc[t.id].slice(-3).map(x=>x.s>x.o?'W':x.s<x.o?'L':'T').join('');
+function muCardG(g,seasonOnly=false,playoffCompact=false){const NM=nowModel(), winP=NM.winP, sc=NM.sc; const form=t=>sc[t.id].slice(-3).map(x=>x.s>x.o?'W':x.s<x.o?'L':'T').join('');
 const a=g.ht,b=g.at, pa=winP(a,b,g.wk), h=C[a.m].h2h[b.m]; const fav=pa>=.5?a:b, fp=Math.max(pa,1-pa);
     let hist='First meeting'; if(h&&h.n){const lead=h.w>h.l?`${M[a.m].short} leads ${h.w}-${h.l}${h.t?'-'+h.t:''}`:h.l>h.w?`${M[b.m].short} leads ${h.l}-${h.w}${h.t?'-'+h.t:''}`:`Tied ${h.w}-${h.l}`; const L=h.list[h.list.length-1]; const lw=L.r==='W'?a.m:b.m;
       hist=`${lead} all-time · last met ${L.y} Wk ${L.wk}, ${esc(M[lw].short)} won ${f2(Math.max(L.ms,L.os))}-${f2(Math.min(L.ms,L.os))}`;}
@@ -2662,10 +2662,10 @@ const a=g.ht,b=g.at, pa=winP(a,b,g.wk), h=C[a.m].h2h[b.m]; const fav=pa>=.5?a:b,
     const row=(t,L,O)=>{const lead=isLive?L.pts>=O.pts:false, T=NM.tm(t,g.wk);
       const right=isLive?`<div class="mr-score num ${lead?'lead':''}">${f2(L.pts)}</div><div class="mr-proj">${done?'Final':`proj ${f1(L.proj)}`}${done?'':(seasonOnly?' · '+L.left+' left':' '+dots(L,t))}</div>`
         :`<div class="mr-pre num">${f1(T.mu)}</div><div class="mr-proj">projected</div>`;
-      return `<div class="mr-row"><div class="mr-team">${tlogo(t,28)}<div class="mr-tx"><b class="mr-name" title="${esc(t.n)}">${seasonOnly?"#"+t.seed+" ":""}${esc(t.n)}</b><div class="sub mr-own">${mlink(t.m)}${isLive?(seasonOnly?' · '+rec(t.w,t.l,t.t):''):` · ${rec(t.w,t.l,t.t)} · ${f1(t.ppg)} PPG · ${form(t)||'–'}`}</div></div></div><div class="mr-right">${right}</div></div>`;};
+      return `<div class="mr-row"><div class="mr-team">${tlogo(t,28)}<div class="mr-tx"><b class="mr-name" title="${esc(t.n)}">${seasonOnly||playoffCompact?"#"+t.seed+" ":""}${esc(t.n)}</b><div class="sub mr-own">${mlink(t.m)}${isLive?(seasonOnly?' · '+rec(t.w,t.l,t.t):''):` · ${rec(t.w,t.l,t.t)} · ${f1(t.ppg)} PPG · ${form(t)||'–'}`}</div></div></div><div class="mr-right">${right}</div></div>`;};
     const wpc=p=>p>=.995?'>99%':p<=.005?'<1%':f0(p*100)+'%';
     const liveTag=isLive?`<div class="mr-top"><span class="pill ${done?'p-po':'p-live'}">${done?'Final':'Live'}</span></div>`:'';
-    const bar=`<div class="mr-bar"><div class="mr-bl"><span class="${pa>=.5?'lead':''}">${esc(M[a.m].short)} ${wpc(pa)}</span><span class="${pa<.5?'lead':''}">${wpc(1-pa)} ${esc(M[b.m].short)}</span></div><div class="mr-track"><i class="${pa>=.5?'lead':''}" style="width:${pa*100}%"></i><i class="${pa<.5?'lead':''}" style="width:${(1-pa)*100}%"></i></div></div>`;
+    const bar=`<div class="mr-bar">${playoffCompact?`<div class="pm-odds-label">${done?"Final Result":isLive?"Live Win Probability":"Pregame Win Probability"}</div>`:""}<div class="mr-bl"><span class="${pa>=.5?'lead':''}">${esc(M[a.m].short)} ${wpc(pa)}</span><span class="${pa<.5?'lead':''}">${wpc(1-pa)} ${esc(M[b.m].short)}</span></div><div class="mr-track"><i class="${pa>=.5?'lead':''}" style="width:${pa*100}%"></i><i class="${pa<.5?'lead':''}" style="width:${(1-pa)*100}%"></i></div></div>`;
     const go=`matchup-${a.id}-${b.id}`;
     return `<div class="mu mu2 mu-click" role="link" tabindex="0" aria-label="Matchup preview: ${esc(a.n)} vs ${esc(b.n)}" onclick="if(!event.target.closest('a'))location.hash='${go}'" onkeydown="if(event.key==='Enter')location.hash='${go}'">${liveTag}${row(a,La,Lb)}${row(b,Lb,La)}${bar}<div class="mr-foot"><span class="sub">${hist}</span><span class="mr-go">›</span></div></div>`;}
 function vNow(){
@@ -3387,7 +3387,7 @@ function vPlayoffs(){
         <div class="pw-cols"><div>${stars(ra)}</div><div>${stars(rb)}</div></div>
         ${e&&Math.abs(e.d)>=1?`<div class="pw-edge">Biggest edge: <b>${nm(e.d>0?A:Bt)}'s ${lbl[e.k]||e.k}</b> project ${f1(Math.abs(e.d))} more</div>`:''}</div>`;};
     const watch=LU?`<div class="card" id="po-watch"><div class="head" style="margin-bottom:10px"><h3>Players to Watch</h3><span class="sub">Top projected starters · ESPN projections</span></div><div class="pw-grid">${wkGames.map(breakdown).join('')}</div></div>`:'';
-    thisWeek=`<div class="matchPairs">${wkGames.map(g=>`<section>${muCardG(g)}${h2hCard(g.ht,g.at)}</section>`).join("")}</div><div class="grid2">${worth}${upset}</div>${watch}`;
+    thisWeek=`<div class="pm-page"><style>.pm-page{display:grid;gap:12px}.pm-page .matchPairs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}.pm-page .matchPairs>section{min-width:0}.pm-page .mu{margin:0;padding:12px}.pm-page .mr-row{padding:7px 0;gap:8px}.pm-page .mr-name{font-size:15px}.pm-page .mr-score,.pm-page .mr-pre{font-size:24px;line-height:1.1}.pm-page .mr-foot{display:none}.pm-page .pm-odds-label{font-size:11px;font-weight:700;color:var(--muted);margin:5px 0}.pm-page .mr-bar{margin:8px 0 0}.pm-page .pm-fold{border:1px solid var(--line);background:var(--surface);border-radius:8px;margin-top:6px;min-width:0}.pm-page .pm-fold>summary{cursor:pointer;padding:10px 12px;font-weight:600;font-size:13px}.pm-page .pm-fold>div{padding:0 10px 10px;min-width:0;overflow-x:auto}.pm-page .cpCard{margin:0;padding:10px}.pm-page .cpSplit{gap:8px}.pm-page .grid2{gap:10px}.pm-page .card{padding:12px;margin:0}.pm-page .pm-round{display:flex;align-items:center;justify-content:space-between;gap:8px;color:var(--muted);font-size:13px}.pm-page .pm-round h3{margin:0;color:var(--ink);font-size:20px}@media(max-width:700px){.pm-page .matchPairs,.pm-page .grid2{grid-template-columns:minmax(0,1fr)}.pm-page .cpSplit{grid-template-columns:1fr}.pm-page .mr-name{font-size:14px}.pm-page .mr-score,.pm-page .mr-pre{font-size:22px}}</style><div class="pm-round"><h3>${names[round]} · Week ${curWk||wks[round]}</h3><a href="#playoffs">Full Bracket ›</a></div><div class="matchPairs">${wkGames.map(g=>`<section>${muCardG(g,false,true)}<details class="pm-fold"><summary>Matchup Analysis &amp; History</summary><div>${cpTape(g)}${h2hCard(g.ht,g.at)}</div></details></section>`).join("")||"<p class=\"note\">No active playoff matchups. See the full bracket for results.</p>"}</div><details class="pm-fold"><summary>Round Outlook &amp; Title Odds</summary><div class="grid2">${worth}${upset}</div></details>${watch?`<details class="pm-fold"><summary>Players to Watch</summary><div>${watch}</div></details>`:""}</div>`;
 
     // 6. who's hot + 5. team profiles
     const stdev=a=>{const m=avg(a); return Math.sqrt(avg(a.map(x=>(x-m)*(x-m))));}; const allSd=S.list.map(t=>({t,sd:stdev(sc[t.id].map(x=>x.s))})).sort((a,b)=>a.sd-b.sd);
@@ -3451,7 +3451,7 @@ function vPlayoffs(){
   let body='';
   if(detail)body=cpGameDetail(detail);
   else if(historic)body=cpArchiveGrid(past);
-  else if(tab==='-matchups')body=(locked?S.poUp.map(cpTape).join(''):'')+thisWeek;
+  else if(tab==='-matchups')body=thisWeek||'<p class="note">Matchups will appear when the playoff field is locked.</p>';
   else if(tab==='-odds'){
     const focus=seeds.find(t=>String(t.id)===cpTeam);
     const chart=focus?lineChart({xs:[...H.map(h=>'Wk '+h.wk),'Now'],series:[{name:M[focus.m].short,color:PAL[0],w:3,pts:[...H.map(h=>['Wk '+h.wk,h.t[focus.id]*100]),['Now',prob(focus)*100]]}],yMin:0,yFmt:v=>v.toFixed(0)+'%',w:Math.min(innerWidth-70,940),h:285}):race;
