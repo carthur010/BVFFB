@@ -1,0 +1,38 @@
+name: Branch test (temporary, removed before merge)
+# Pulls player history from ESPN on this branch and runs the safety check. Commits nothing.
+on:
+  push:
+    branches: [claude/site-fixes]
+    paths: ["scripts/update_history.py", ".github/workflows/branch-test.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull player history (older seasons are new, so they get pulled)
+        env:
+          ESPN_S2: ${{ secrets.ESPN_S2 }}
+          SWID: ${{ secrets.SWID }}
+        run: python3 scripts/update_history.py
+      - name: Summary
+        run: |
+          python3 - <<'PY'
+          import json, collections
+          h = json.load(open("data/history.json"))
+          print("boxYears", h["boxYears"])
+          for k in ("R", "W", "PB"):
+              c = collections.Counter(r[0] for r in h[k]); print(k, dict(sorted(c.items())))
+          pb = collections.Counter((r[0], r[1], r[2]) for r in h["PB"])
+          print("PB team-weeks by year", dict(sorted(collections.Counter(k[0] for k in pb).items())))
+          print("top 5 weeks", [(r[0], r[1], h["P"].get(str(r[3]), ["?"])[0], r[4]) for r in sorted(h["W"], key=lambda r: -r[4])[:5]])
+          print("size KB", len(open("data/history.json").read()) // 1024)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm install --no-save --silent jsdom@24 && node scripts/smoke.js

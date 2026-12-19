@@ -87,6 +87,13 @@ def main():
 
     data = {"y": year, "wk": wk, "U": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "on": bool(started_any and left_any), "games": games}
+    # between games nothing moves: keep the old time stamp so a timer run with no news makes no commit
+    try:
+        prev = json.loads(OUT.read_text())
+        if not data["on"] and prev.get("U") and {k: v for k, v in prev.items() if k != "U"} == {k: v for k, v in data.items() if k != "U"}:
+            data["U"] = prev["U"]
+    except Exception:
+        pass
     OUT.write_text(json.dumps(data, separators=(",", ":")))
     print(f"Live week {wk}: {len(games)} games, in progress: {data['on']}")
 

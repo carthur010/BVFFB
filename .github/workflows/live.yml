@@ -2,6 +2,11 @@ name: Live scores
 
 # Every 15 minutes while NFL games are on (times are UTC; ET is UTC-5 in season):
 # Sunday 1pm-midnight, Monday and Thursday nights, and Saturday games late in the season.
+#
+# GitHub often runs these schedules late or skips them, so the main trigger is an outside timer
+# (cron-job.org) that starts this workflow through GitHub's API every 15 minutes in game windows.
+# Setup steps: docs/live-timer.md. The schedules below stay as a backup; a run with no games on
+# makes no commit, so extra runs are harmless.
 on:
   schedule:
     - cron: "4,19,34,49 18-23 * * 0"
