@@ -10,6 +10,7 @@ The history site for Bella Vista Fantasy Football: every season since 2011, pull
 - **Record Book:** single game, season, playoff, streak and career records
 - **Franchises:** a career page for every manager, with season log, rivalries and signature games
 - **Head-to-Head:** the full rivalry grid, plus a Versus page for any two managers
+- **Auction Report:** every auction buy since 2024, price paid versus what the player gave back, with the best and worst buys and a report card for each manager
 - **Achievements:** trophies and follies, earned straight from the results
 
 ## How it works
