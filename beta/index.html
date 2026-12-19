@@ -746,6 +746,68 @@ summary{font-weight:650;cursor:pointer;padding:8px 0}
 
 .feed,.ticker{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.feed{justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:12px}.feed button{padding:9px 12px;font-size:14px}.ticker a{font-weight:600;color:var(--ink);background:var(--soft);padding:8px;border-radius:6px}.feed small:empty{display:none}.banner .tlogo.crest{display:grid;place-items:center}.braf:has(details[open]) .banner{flex-direction:column}.bnote{margin:0}.labbody .playergrid a{display:inline-block;padding:6px 0}.labbody h2{overflow-wrap:anywhere}.hm>.legacy>summary{font:700 24px var(--display);text-transform:uppercase}.bteam select{font-size:16px}.labbody .xchoice button{flex:1}.labbody .xchoice span{padding:8px}
 @media(max-width:780px){.feed{font-size:12px;gap:4px}.feed button{font-size:13px;min-height:40px}.bnote{font-size:12px}.labtable{max-width:100%}.bround .scores{padding-bottom:4px}.lablinks a{padding:12px 3px}}
+
+/* League archive homepage */
+.honors,.seasonbox{border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:22px 26px}
+.halltitle,.hallfoot,.ledger a{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.halllabel{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.halltitle h2{font:800 46px/1 var(--display);text-transform:uppercase;margin:4px 0 0;letter-spacing:-.015em}
+.halltitle>a,.hallfoot button{font:700 14px var(--body);color:var(--ink);text-decoration:none;cursor:pointer;background:none;border:none;white-space:nowrap;padding:10px 0}
+.halltitle>a:hover,.hallfoot button:hover{text-decoration:underline}
+.hallstats{display:flex;align-items:center;gap:24px;color:var(--muted);font-size:14px;padding:12px 0 16px}
+.hallstats b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.honors .rafters{padding:0 1.5%;gap:15px;border-top:4px solid #916e36}
+.honors .banner{background:linear-gradient(112deg,#192b4a,#0f1b33);color:white;border-top:5px solid #c52338;padding:18px 8px 35px;gap:6px;text-decoration:none;align-items:center;transition:transform .16s}
+.honors .banner:hover{transform:translateY(3px)}
+.honors .banner:first-child{background:linear-gradient(115deg,#dfb658,#ffe5a0 53%,#dbac4f);color:#15223b;border-color:#14223b}
+.honors .banner:first-child :is(.yr,.tm){color:#16213e}
+.honors .banner .yr{color:#f3cf7e;font-size:38px}
+.honors .banner .who{font-size:19px}
+.honors .banner .tm{color:#dbe3f4;font-size:13px}
+.honors .banner .tlogo{width:38px!important;height:38px!important;display:grid;place-items:center;margin-bottom:0}
+.honors:not(.expanded) .banner:nth-child(n+6){display:none}
+.hallfoot{font-size:14px;margin:8px 0 -8px}
+.hallfoot b{font-weight:500;color:var(--muted)}
+.heritage .leaders{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.heritage .leaders .head h3{font-size:24px}
+.heritage .leaders tr:first-child td{background:color-mix(in srgb,#d2a036 12%,var(--surface))}
+.heritage .leaders summary{font-size:13px;color:var(--muted);margin-top:6px}
+.ledger{display:grid;flex:1;grid-template-rows:repeat(5,1fr)}
+.ledger a{padding:11px 0;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+.ledger a:last-child{border:none}
+.ledger a:hover b{text-decoration:underline}
+.ledger small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.ledger strong{font:700 32px var(--display);color:var(--accent);white-space:nowrap}
+.seasonbox .halltitle h2{font-size:28px}
+.seasonbox .bgrid{margin:14px 0;grid-template-columns:minmax(0,2fr) minmax(240px,1fr)}
+.seasonbox .bround{padding:14px}
+.seasonbox .scores{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.seasonbox .bgame{padding:12px}
+.seasonbox .pair{margin:14px 0}
+.seasonbox .bteam p{margin:6px 0;font-size:14px}
+@media(max-width:1100px){.seasonbox .scores{grid-template-columns:1fr}.heritage .leaders{grid-template-columns:1fr}.honors .rafters{gap:8px;padding:0}}
+@media(max-width:780px){
+ .honors,.seasonbox,.heritage .leaders .card{padding:15px}
+ .halllabel{font-size:10px;letter-spacing:.07em;display:block}
+ .halltitle h2{font-size:36px}
+ .honors .halltitle{align-items:flex-end}
+ .halltitle>a,.hallfoot button{font-size:13px}
+ .hallstats{gap:0;justify-content:space-between;font-size:12px;padding:10px 0 12px}
+ .hallstats b{font-size:13px}
+ .honors .rafters{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ .honors:not(.expanded) .banner:nth-child(n+4){display:none}
+ .honors .banner{padding:12px 4px 28px;gap:5px}
+ .honors .banner .who{font-size:16px}
+ .honors .banner .yr{font-size:30px}
+ .honors .banner .tm{font-size:11px;overflow-wrap:anywhere}
+ .honors .banner .tlogo{width:30px!important;height:30px!important}
+ .hallfoot{font-size:13px;gap:5px}
+ .hallfoot b{display:none}.hallfoot span{font-size:0}.hallfoot span a{font-size:13px}
+ .heritage .leaders .head h3{font-size:20px}
+ .heritage .leaders :is(th,td){padding:8px 5px}
+ .seasonbox .bgrid{grid-template-columns:1fr}
+}
+@media(max-width:530px){.heritage .leaders :is(th,td):is(:nth-child(4),:nth-child(6)){display:none}.hallstats span:last-child{display:none}}
 </style>
 </head>
 <body id="top">
@@ -2934,6 +2996,12 @@ function notes(){
  return '<details class="bnote"><summary>Beta 2 · Week '+LINEUPS.wk+' · Saved projections</summary>Results through Week '+Math.max(...curS.games.filter(g=>!g.po).map(g=>g.wk))+' · '+stamp(DATA.U)+'<br>Lineups · '+stamp(LINEUPS.U)+'<br>Archived score feed · '+stamp(ARCH.U)+' · Excluded from projections<br>Last refresh check · '+stamp(STATUS.ok)+' · <a href="https://carthur010.github.io/BVFFB/#now" target="_blank" rel="noopener">Check Current Site</a></details>';
 }
 function enhance(h){
+ app.querySelectorAll('#showTitles').forEach(btn=>btn.onclick=()=>{
+   const expanded=btn.closest('.honors').classList.toggle('expanded');
+   btn.setAttribute('aria-expanded',String(expanded));
+   btn.textContent=expanded?'Show Recent Banners ↑':'Show All '+DONE.length+' Banners ↓';
+   if(!expanded)btn.closest('.honors').scrollIntoView({block:'start'});
+ });
  const key=h.split('/')[0],by=id=>document.getElementById(id);
  if(key==='explore'){results();app.querySelectorAll('.labform select,.labform input').forEach(e=>e.oninput=results)}
  if(key==='players')by('findp').oninput=e=>by('pout').innerHTML=playerFind(e.target.value);
@@ -2947,7 +3015,7 @@ function enhance(h){
  if(myTeam())app.querySelectorAll('a[href="#franchise-'+myTeam().m+'"]').forEach(a=>{a.classList.add('chosen');a.closest('tr,.rec-row')?.classList.add('selectedrow')});
  app.querySelectorAll('.card').forEach(card=>{
  const title=card.querySelector(':scope > .head > h3, :scope > h3');
- if(!title||card.classList.contains('bteam'))return;
+ if(!title||card.classList.contains('bteam')||card.closest('.heritage'))return;
  const b=document.createElement('button');b.className='fold';b.textContent='−';b.setAttribute('aria-label','Toggle '+title.textContent);b.setAttribute('aria-expanded','true');title.prepend(b);b.onclick=()=>{const closed=card.classList.toggle('folded');b.textContent=closed?'+':'−';b.setAttribute('aria-expanded',String(!closed))};
  });
  app.querySelectorAll('.secnav button').forEach(b=>b.addEventListener('click',()=>{const el=by(b.dataset.sec);el?.querySelectorAll('.folded .fold').forEach(f=>f.click())}));
@@ -2990,7 +3058,7 @@ function betaHome(){
 function betaNav(g){
  const mine=myTeam(), url=mine?'#franchise-'+mine.m:'#home';
  const fav=document.getElementById('betaFav');
- if(fav)fav.onchange=()=>{favorite=fav.value;try{localStorage.setItem('bvffb-beta-team',favorite)}catch{}route();document.getElementById('betaFav').focus({preventScroll:true})};
+ if(fav)fav.onchange=()=>{favorite=fav.value;try{localStorage.setItem('bvffb-beta-team',favorite)}catch{}route();document.getElementById('betaFav').focus()};
  let nav=document.getElementById('bnav');
  if(!nav){nav=document.createElement('nav');nav.id='bnav';nav.setAttribute('aria-label','Quick Links');document.body.append(nav)}
  nav.innerHTML=[['home','#home','Home'],['now','#now','Season'],['franchise',url,'My Team'],['history','#standings','History']].map(([k,u,n])=>`<a class="${k===g?'sel':''}" href="${u}">${n}</a>`).join('')+'<button aria-expanded="false">More</button>';
@@ -3005,9 +3073,9 @@ function betaNav(g){
 }
 
 function vHome(){
-  const totPts=sum(GAMES.flatMap(g=>[g.hs,g.as]));
+  
   const nChamps=new Set(DONE.map(y=>SEASONS[y].champ.m)).size;
-  const strip=[[YEARS.length,'Seasons'],[nChamps,'Different champions']];
+
   // dynasty leaderboard
   const dyn=RANKED.slice(0,6);
   // record watch
@@ -3032,24 +3100,36 @@ function vHome(){
   // classic title games & drought
   const finals=DONE.map(y=>SEASONS[y].final).filter(g=>g&&!g.multi).sort((a,b)=>a.margin-b.margin).slice(0,5);
   const drought=ACTIVE.slice().sort((a,b)=>b.curDrought-a.curDrought||a.titles.length-b.titles.length).slice(0,5);
-  const explore=[['#standings','All-Time Standings','Every manager since 2011'],['#records','Record Book','Highs, lows, streaks and droughts'],['#franchise','Franchises','Career pages for every manager'],['#h2h','Head-to-Head','Who owns who'],['#achievements','Achievements','Trophies and follies'],['#now',`${CUR} Season`,'Standings and results']];
-  return `<div class="hm">
-  ${betaHome()}
-  <div class="pair">${leagueWire()}${summaryBoard()}</div>
-  ${feature()}
-  <div class="card braf"><div class="head" style="margin-bottom:10px"><h3>The Rafters</h3><a class="chip" href="#champions">All champions</a></div>${rafters(true)}<details><summary>Show All Championship Banners</summary></details></div>
-  ${around()}
-  ${labnav()}
-  <div class="pair">${milestoneWatch()}    <div class="card"><div class="head" style="margin-bottom:6px"><h3>Week ${wkNow} in History</h3><a class="chip" href="#timeline">Timeline</a></div><div class="rec-list fill">${histHtml}</div></div></div>
-<details open class="legacy"><summary>League Legacy</summary><div class="hm">    <div class="card"><div class="head" style="margin-bottom:6px"><h3>Dynasty Leaderboard</h3><a class="chip" href="#ratings">League Ratings</a></div><details><summary>How Legacy Points Work</summary><p>Champion +10, runner-up +5, third +3. Each playoff trip and No. 1 seed earns 2. Each points crown earns 1. Add 0.25 per regular-season win and subtract 0.25 per loss. Awards count completed seasons.</p></details>
-      <div class="tblwrap fill"><table><thead><tr><th class="r">#</th><th class="pin">Manager</th><th class="r">Titles</th><th class="r">Finals</th><th class="r">Playoffs</th><th class="r">Win %</th></tr></thead><tbody>${dyn.map(c=>`<tr><td class="r num">${c.rank}</td><td class="pin">${mlink(c.i)}<div class="sub">${c.titles.length?c.titles.join(', '):'no titles yet'}</div></td><td class="r num"><b>${c.titles.length}</b></td><td class="r num">${c.finals.length}</td><td class="r num">${c.poApps.length}</td><td class="r num">${pct(c.wp)}</td></tr>`).join('')}</tbody></table></div></div>  <div class="card"><div class="head" style="margin-bottom:10px"><h3>The Record Book</h3><a class="chip" href="#records">All records</a></div><div class="tiles">${watch.map(t=>`<div class="tile"><div class="k">${t[0]}</div><div class="v num">${t[1]}</div><div class="sub">${esc(String(t[2]))}</div></div>`).join('')}</div></div>
-
-  <div class="pair">
+  const champion=SEASONS[DONE.at(-1)].champ;
+  const links=[allHi.g,allLo.g,blow].map(g=>'#game-'+g.y+'-'+g.wk+'-'+g.ht.id).concat('#season-'+bestSzn.y,'#franchise-'+ws.i);
+  return `<div class="hm heritage">
+    <section class="honors">
+      <div class="halltitle">
+        <div><span class="halllabel">Bella Vista Fantasy Football &nbsp; / &nbsp; Since ${YEARS[0]}</span>
+          <h2>The Rafters</h2></div>
+        <a href="#champions">All Champions ↗</a>
+      </div>
+      <div class="hallstats"><span><b>${YEARS.length}</b> Seasons</span><span><b>${DONE.length}</b> Titles</span><span><b>${nChamps}</b> Champions</span><span><b>${GAMES.length.toLocaleString('en-US')}</b> Games</span></div>
+      ${rafters(true)}
+      <div class="hallfoot"><span><b>Defending Champion</b> · ${mlink(champion.m)}</span>
+        <button id="showTitles" aria-expanded="false">Show All ${DONE.length} Banners ↓</button></div>
+    </section>
+    <div class="pair leaders">
+    <div class="card"><div class="head" style="margin-bottom:6px"><h3>Dynasty Leaderboard</h3><a class="chip" href="#ratings">League Ratings</a></div>      <div class="tblwrap fill"><table><thead><tr><th class="r">#</th><th class="pin">Manager</th><th class="r">Titles</th><th class="r">Finals</th><th class="r">Legacy</th><th class="r">Win %</th></tr></thead><tbody>${dyn.map(c=>`<tr><td class="r num">${c.rank}</td><td class="pin">${mlink(c.i)}<div class="sub">${c.titles.length?c.titles.join(', '):'no titles yet'}</div></td><td class="r num"><b>${c.titles.length}</b></td><td class="r num">${c.finals.length}</td><td class="r num">${c.legacy.toFixed(2).replace(/0$/,"")}</td><td class="r num">${pct(c.wp)}</td></tr>`).join('')}</tbody></table></div><details><summary>How Legacy Points Work</summary><p>Champion +10, runner-up +5, third +3. Each playoff trip and No. 1 seed earns 2. Each points crown earns 1. Add 0.25 per regular-season win and subtract 0.25 per loss. Awards count completed seasons.</p></details></div>
+    <section class="card"><div class="head"><h3>The Record Book</h3><a class="chip" href="#records">All Records</a></div>
+      <div class="ledger">${watch.map(([label,value,note],i)=>`<a href="${links[i]}"><span><b>${esc(label)}</b><small>${esc(String(note))}</small></span><strong>${value}</strong></a>`).join('')}</div>
+    </section></div>
+    ${rivalrySpotlight()}
+    <section class="seasonbox"><div class="halltitle"><h2>${CUR} Season</h2><a href="#now">Season Dashboard ↗</a></div>
+    ${betaHome()}
+    <details><summary>Scores, Standings &amp; League Wire</summary>${notes()}${ticker()}<div class="pair">${leagueWire()}${summaryBoard()}</div>${feature()}${around()}</details></section>
+      <div class="pair">
     <div class="card"><div class="head"><h3>Closest Title Games</h3><a class="chip" href="#champions">All champions</a></div><div class="rec-list fill">${finals.map(g=>`<div class="rec-row" style="grid-template-columns:44px 1fr auto"><span class="rk" style="color:var(--ink)">${g.y}</span><span>${mlink(g.win,M[g.win].short)} over ${mlink(g.lose,M[g.lose].short)}<div class="sub num">${f2(g.ws)}–${f2(g.ls)}</div></span><span class="val">${f2(g.margin)}</span></div>`).join('')}</div></div>
     <div class="card"><div class="head"><h3>Title Drought Clock</h3><a class="chip" href="#franchise">Franchises</a></div><div class="rec-list fill">${drought.map(c=>`<div class="rec-row" style="grid-template-columns:1fr auto"><span>${mlink(c.i)}<div class="sub">${c.titles.length?'last title '+c.titles[c.titles.length-1]:'never won · since '+c.years[0]}</div></span><span class="val">${c.curDrought} yrs</span></div>`).join('')}</div></div>
   </div>
-
-${rivalrySpotlight()}</div></details>  <div class="explore">${explore.map(e=>`<a href="${e[0]}"><b>${e[1]}</b><span>${e[2]}</span></a>`).join('')}</div></div>`;
+      <div class="pair">${milestoneWatch()}    <div class="card"><div class="head" style="margin-bottom:6px"><h3>Week ${wkNow} in History</h3><a class="chip" href="#timeline">Timeline</a></div><div class="rec-list fill">${histHtml}</div></div></div>
+    ${labnav()}
+  </div>`;
 }
 
 // ----- This season -----
@@ -3807,7 +3887,7 @@ function route(){
   else if(h==='achievements'){g='achievements'; html=vAch();}
   else if(Object.hasOwn(labLinks,h.split("/")[0])){g="lab";html=labPage(h)}
   else html=vStandings();
-  app.innerHTML=notes()+(g==='home'||g==='now'||g==='playoffs'?ticker():'')+titleCaseSubs(html).replace(/\b(20\d\d)–\1\b/g,'$1')+'<button class="xbtn totop" onclick="window.scrollTo(0,0)">Back To Top ↑</button>';
+  app.innerHTML=(g==='home'?'':notes())+(g==='now'||g==='playoffs'?ticker():'')+titleCaseSubs(html).replace(/\b(20\d\d)–\1\b/g,'$1')+'<button class="xbtn totop" onclick="window.scrollTo(0,0)">Back To Top ↑</button>';
   betaNav(g);enhance(h);
   if(innerWidth<640) app.querySelectorAll('.tblwrap').forEach(e=>{if(e.querySelector('.oh-grid')) e.scrollLeft=e.scrollWidth;});
   app.querySelectorAll('.secnav button').forEach(b=>{b.hidden=!document.getElementById(b.dataset.sec);});
