@@ -3287,12 +3287,6 @@ function vPlayoffs(){
   const L=(a,b,wk)=>a&&b&&NM.LIVEW===wk&&NM.live[a.id]&&NM.live[b.id]?NM.live:null;
   const wp=(a,b,wk)=>NM.winP(a,b,wk);
 
-  // ---- 8. live scoreboard
-  let live='';
-  if(NM.LV&&NM.LV.on&&NM.LIVEW){const wk=NM.LIVEW, isPO=wk>S.reg;
-    const gs=isPO?(S.poUp||[]).filter(g=>g.wk===wk):S.upcoming.filter(g=>g.wk===wk);
-    if(gs.length) live=`<div class="card po-live" id="po-live"><div class="head" style="margin-bottom:12px"><h3><span class="pill p-live">Live</span> ${isPO?roundName(wk-S.reg-1,3):`Week ${wk}`}</h3><span class="sub">${isPO?'win or go home':'seeding on the line'} · updated ${new Date(NM.LV.U).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})}</span></div><div class="mu-grid">${gs.map(muCardG).join('')}</div></div>`;}
-
   // ---- 1. the field
   const stat=t=>{ if(locked) return t.seed<=2?'<span class="pf-chip bye">Bye</span>':'<span class="pf-chip in">In</span>';
     const st=NM.status[t.id]; if(st.bye) return '<span class="pf-chip bye">Bye clinched</span>'; if(st.clinched) return '<span class="pf-chip in">Clinched</span>';
@@ -3380,21 +3374,6 @@ function vPlayoffs(){
       <div class="tiles uw">${ups.length?`<div class="tile"><div class="k">At least one upset</div><div class="v num">${pc(1-chalk)}</div><div class="sub">${ups.map(u=>`${nm(u.dog)} ${pc(1-u.pf)}`).join(' · ')}</div></div>
       <div class="tile"><div class="k">Both favorites win</div><div class="v num">${pc(chalk)}</div><div class="sub">${ups.map(u=>nm(u.fav)).join(' and ')}</div></div>`:''}
       ${top?`<div class="tile"><div class="k">Most likely title game</div><div class="v">${nm(top.a)} vs ${nm(top.b)}</div><div class="sub">${pc(top.p)} of simulations</div></div>`:''}</div></div>`;
-    // 2. lineup alerts
-    const expSlots=LU?Math.max(...Object.values(LU.teams).map(r=>r.length)):0;
-    const alertsFor=t=>{const r=LU&&LU.teams[t.id]; if(!r) return null; const out=[];
-      const INJ={O:'out',OUT:'out',D:'doubtful',DOUBTFUL:'doubtful',Q:'questionable',QUESTIONABLE:'questionable',IR:'on IR',INJURY_RESERVE:'on IR',SSPD:'suspended',SUSPENSION:'suspended',P:'probable',PROBABLE:'probable'};
-      r.forEach(pl=>{const code=String(pl.inj||'').toUpperCase(), word=INJ[code]||code.toLowerCase().replace(/_/g,' '), bad=['out','doubtful','on IR','suspended'].includes(word);
-        if(pl.bye&&+pl.bye===curWk) out.push(['bye',`${pl.n} (${pl.pos}) is on bye`]);
-        else if(pl.inj&&bad) out.push(['inj',`${pl.n} (${pl.pos}) is ${word}`]);
-        else if(pl.inj&&word!=='probable') out.push(['q',`${pl.n} (${pl.pos}) is ${word}`]);
-        else if(!(pl.espn>0)) out.push(['zero',`${pl.n} (${pl.pos}) is projected for 0`]);});
-      if(r.length<expSlots) out.push(['empty',`${expSlots-r.length} empty starting spot${expSlots-r.length>1?'s':''}`]);
-      return out;};
-    const playing=wkGames.flatMap(g=>[g.ht,g.at]);
-    const alerts=`<div class="card" id="po-alerts"><div class="head" style="margin-bottom:10px"><h3>Lineup Alerts</h3><span class="sub">${LU?`Week ${curWk} lineups as of ${new Date(LU.U).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'})}`:'Lineups not posted yet'}</span></div>
-      <div class="la-grid">${playing.map(t=>{const a=alertsFor(t); return `<div class="la"><div class="la-h">${tlogo(t,22)}<b>${nm(t)}</b></div>${a==null?'<div class="sub">No lineup yet</div>':a.length?a.map(([k,txt])=>`<div class="la-i ${k}">${k==='q'?'⚠︎':'✕'} ${esc(txt)}</div>`).join(''):'<div class="la-i ok">✓ Lineup looks set</div>'}</div>`;}).join('')}</div>
-      <p class="note">Checks starters for byes, injury designations, zero projections and empty spots. Teams with a bye aren't shown.</p></div>`;
     // 3. players to watch
     const grp=sl=>{const n=(LU&&LU.slots[sl])||''; return /FLEX|OP|\//.test(n)?'FLEX':n;};
     const breakdown=g=>{const A=g.ht,Bt=g.at, ra=(LU&&LU.teams[A.id])||[], rb=(LU&&LU.teams[Bt.id])||[]; if(!ra.length||!rb.length) return '';
@@ -3408,7 +3387,7 @@ function vPlayoffs(){
         <div class="pw-cols"><div>${stars(ra)}</div><div>${stars(rb)}</div></div>
         ${e&&Math.abs(e.d)>=1?`<div class="pw-edge">Biggest edge: <b>${nm(e.d>0?A:Bt)}'s ${lbl[e.k]||e.k}</b> project ${f1(Math.abs(e.d))} more</div>`:''}</div>`;};
     const watch=LU?`<div class="card" id="po-watch"><div class="head" style="margin-bottom:10px"><h3>Players to Watch</h3><span class="sub">Top projected starters · ESPN projections</span></div><div class="pw-grid">${wkGames.map(breakdown).join('')}</div></div>`:'';
-    thisWeek=`${live}<div class="matchPairs">${wkGames.map(g=>`<section>${muCardG(g)}${h2hCard(g.ht,g.at)}</section>`).join("")}</div>${alerts}<div class="grid2">${worth}${upset}</div>${watch}`;
+    thisWeek=`<div class="matchPairs">${wkGames.map(g=>`<section>${muCardG(g)}${h2hCard(g.ht,g.at)}</section>`).join("")}</div><div class="grid2">${worth}${upset}</div>${watch}`;
 
     // 6. who's hot + 5. team profiles
     const stdev=a=>{const m=avg(a); return Math.sqrt(avg(a.map(x=>(x-m)*(x-m))));}; const allSd=S.list.map(t=>({t,sd:stdev(sc[t.id].map(x=>x.s))})).sort((a,b)=>a.sd-b.sd);
