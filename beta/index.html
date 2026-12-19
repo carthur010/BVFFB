@@ -1048,6 +1048,109 @@ button.runSide:hover{background:var(--bg)}
 @media(max-width:365px){.mc-player summary>.mc-face{display:none}.mc-round{font-size:14px}.mc-insights{grid-template-columns:1fr}}
 .mc-nfl{width:14px;height:14px;object-fit:contain;vertical-align:middle}.mc-nfl[hidden]{display:none}
 
+
+/* Compact Matchup Center: keep density local to the matchup route. */
+main:has(>.mc-center){max-width:1280px;padding-top:12px;gap:10px}
+.mc-center{gap:8px;font-size:13px;line-height:1.35}
+.mc-center .card{padding:10px 12px;border-radius:7px;min-width:0}
+.mc-center .mc-scoreboard{padding:0;border-top-width:3px}
+.mc-center .mc-top,.mc-center .mc-meta{padding:7px 12px;gap:6px}
+.mc-center .mc-round{font-size:16px}
+.mc-center .mc-match{padding:12px 14px 6px;gap:6px;grid-template-columns:minmax(0,1fr) 26px minmax(0,1fr)}
+.mc-center .mc-team{gap:2px}
+.mc-center .mc-team .tlogo{width:42px!important;height:42px!important}
+.mc-center .mx-seed{font-size:10px}
+.mc-center .mc-name{font-size:clamp(16px,2vw,24px);line-height:1.08}
+.mc-center .mc-score{font-size:clamp(30px,4vw,46px)}
+.mc-center .mc-projection{font-size:12px}
+.mc-center .mc-count{font-size:11px;line-height:1.2}
+.mc-center .mc-prob{font-size:21px}
+.mc-center .mc-vs{font-size:17px}
+.mc-center .mc-margin,.mc-center .mc-bartext{margin:4px 12px;font-size:11px;gap:5px}
+.mc-center .mc-bartext span:first-child,.mc-center .mc-bartext span:last-child{font-size:13px}
+.mc-center .mc-bar{height:7px;margin:4px 12px}
+.mc-center .mc-meta{margin-top:8px}
+.mc-center .mc-nav{padding:3px;gap:2px;border-radius:6px}
+.mc-center .mc-nav button{font-size:13px;padding:7px 2px}
+.mc-center .mc-panel{gap:8px;align-items:start}
+.mc-center h3,.mc-center .mc-card .head h3{font-size:19px;line-height:1.1}
+.mc-center .head,.mc-center .card>.head{margin-bottom:7px!important;gap:6px}
+.mc-center .card>h3{margin-bottom:7px}
+.mc-center .fold{width:20px;height:20px;font-size:13px;margin-right:5px}
+.mc-center .tiles{gap:5px;grid-template-columns:repeat(auto-fit,minmax(min(100%,108px),1fr))}
+.mc-center .tile{padding:7px 9px;border-radius:5px;min-width:0;overflow-wrap:anywhere}
+.mc-center .tile .k{font-size:10px;letter-spacing:.025em}
+.mc-center .tile .v{font-size:21px;line-height:1.1}
+.mc-center .sub{font-size:11px;line-height:1.3}
+.mc-center .note{font-size:11px;line-height:1.4;margin:6px 0}
+.mc-center .mc-insights{gap:5px}
+.mc-center .mc-insight{padding:8px 10px;border-radius:5px;gap:3px;border-left-width:2px}
+.mc-center .mc-insight>b:first-of-type{font-size:19px}
+.mc-center .mc-insight-label{font-size:10px;letter-spacing:.02em}
+.mc-center .mc-pairnames{font-size:15px;padding-bottom:4px}
+.mc-center .mc-pairnames,.mc-center .mc-players{gap:7px}
+.mc-center .mc-battle{padding:4px 0}
+.mc-center .mc-battlebar{grid-template-columns:minmax(0,1fr) 52px minmax(0,1fr);gap:4px;margin-bottom:3px;font-size:10px}
+.mc-center .mc-battlebar>span{height:3px}
+.mc-center .mc-player summary{gap:5px}
+.mc-center .mc-player summary>.mc-face{width:27px;height:27px}
+.mc-center .mc-player summary>span>b{font-size:12px}
+.mc-center .mc-player summary>strong{font-size:14px}
+.mc-center .mc-player small{font-size:10px;line-height:1.2}
+.mc-center .mc-player-detail{font-size:11px;padding:5px;margin-top:4px}
+.mc-center .mc-sim-results,.mc-center .mc-sim-grid{gap:8px}
+.mc-center .mc-sim-results{padding:8px;margin-bottom:7px;border-radius:5px}
+.mc-center .mc-sim-results strong{font-size:25px}
+.mc-center .mc-sim-results>div{gap:2px}
+.mc-center .mc-sim-grid h4{font-size:13px;margin:0 0 4px}
+.mc-center .mc-range{margin:5px 0}
+.mc-center .mc-range>span{font-size:12px}
+.mc-center .mc-range input{margin:2px 0}
+.mc-center .mc-filters{gap:4px;margin-top:6px}
+.mc-center .mc-meetings{max-height:340px}
+.mc-center .rec-row{padding:4px 0;gap:5px}
+.mc-center .rec-row .val{font-size:15px}
+.mc-center .mx-th,.mc-center .mx-tr{padding:4px 0;gap:6px;font-size:12px}
+.mc-center .mx-tr .k{font-size:10px}
+.mc-center .mx-lbl{margin:8px 0 4px;font-size:10px}
+.mc-center .mx-pre{margin:0}
+.mc-center .mx-pre>summary{font-size:15px;padding:8px 10px;border-radius:6px}
+.mc-center .mx-pre[open]>summary{margin-bottom:6px}
+.mc-center .mx-others{gap:4px}
+.mc-center .mx-others a{font-size:12px;padding:5px 8px;border-radius:5px}
+.mc-center .chip,.mc-center .xbtn{font-size:12px;padding:4px 8px;border-radius:5px}
+.mc-center .pill{font-size:10px;padding:2px 6px}
+.mc-center .mc-story{font-size:13px;line-height:1.4}
+.mc-center .h2-grid,.mc-center .mx-two{gap:9px}
+.mc-center .chart{min-width:0}
+.mc-center .chart svg{max-height:220px;width:100%;height:auto}
+@media(min-width:900px){
+ .mc-center #mc-panel-Overview,.mc-center #mc-panel-Analytics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .mc-center #mc-panel-Overview>.card:first-child{grid-column:1/-1}
+ .mc-center #mc-panel-Overview>.card:first-child .mc-insights{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .mc-center #mc-panel-Analytics>.card:has(.mc-sim),.mc-center #mc-panel-Analytics>.card:has(.chart){grid-column:1/-1}
+ .mc-center #mc-panel-Lineups{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+ .mc-center #mc-panel-Lineups>.card:first-child{grid-row:span 2}
+ .mc-center #mc-panel-Lineups>.mx-pre{grid-column:1/-1}
+}
+@media(max-width:650px){
+ main:has(>.mc-center){padding:8px 10px 55px}
+ .mc-center .card{padding:8px 9px}
+ .mc-center .mc-top,.mc-center .mc-meta{padding:6px 8px}
+ .mc-center .mc-match{padding:9px 7px 5px;gap:4px;grid-template-columns:minmax(0,1fr) 19px minmax(0,1fr)}
+ .mc-center .mc-team .tlogo{width:32px!important;height:32px!important}
+ .mc-center .mc-name{font-size:17px}
+ .mc-center .mc-score{font-size:32px}
+ .mc-center .mc-round,.mc-center .mc-vs{font-size:14px}
+ .mc-center .mc-nav button{font-size:12px;min-height:36px;padding:5px 0}
+ .mc-center .mc-insight>b:first-of-type{font-size:17px}
+ .mc-center .mc-player summary>.mc-face{width:22px;height:22px}
+ .mc-center .mc-player summary>span>b{font-size:11px}
+ .mc-center .mc-player summary>strong{font-size:12px}
+ .mc-center .tile .v{font-size:18px}
+ .mc-center .mc-meta .chip,.mc-center .mc-meta .xbtn{min-height:32px}
+}
+
 </style>
 </head>
 <body id="top">
