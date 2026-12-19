@@ -26,16 +26,19 @@ jobs:
         with:
           python-version: "3.12"
       - name: Pull every season from ESPN
+        id: league
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           SWID: ${{ secrets.SWID }}
         run: python3 scripts/update_data.py
       - name: Pull this week's starting lineups
+        id: lineups
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           SWID: ${{ secrets.SWID }}
         run: python3 scripts/update_lineups.py
       - name: Pull draft, trade and player history
+        id: history
         env:
           ESPN_S2: ${{ secrets.ESPN_S2 }}
           SWID: ${{ secrets.SWID }}
@@ -44,6 +47,7 @@ jobs:
         with:
           node-version: "20"
       - name: Safety check (every page must render with the new data)
+        id: smoke
         run: |
           npm install --no-save --silent jsdom@24
           node scripts/smoke.js
@@ -54,6 +58,8 @@ jobs:
           name: failed-refresh-data
           path: data/
           retention-days: 7
+      - name: Record this good pull (the site's stale-data banner reads this)
+        run: python3 scripts/refresh_status.py ok
       - name: Commit if anything changed
         run: |
           git add data/
@@ -66,3 +72,26 @@ jobs:
             git pull --rebase
             git push
           fi
+      - name: Record the failed refresh, so the site shows the banner (the data itself is left as it was)
+        if: failure()
+        env:
+          LEAGUE: ${{ steps.league.outcome }}
+          LINEUPS: ${{ steps.lineups.outcome }}
+          HISTORY: ${{ steps.history.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          git checkout -- data/
+          git clean -fdq data/
+          if [ "$LEAGUE" = "failure" ] || [ "$LINEUPS" = "failure" ] || [ "$HISTORY" = "failure" ]; then
+            why="ESPN didn't send the data; the login cookies may have expired"
+          elif [ "$SMOKE" = "failure" ]; then
+            why="the new data broke a page, so it wasn't published"
+          else
+            why="the refresh couldn't save its results"
+          fi
+          python3 scripts/refresh_status.py fail "$why"
+          git config user.name "bvffb-bot"
+          git config user.email "bvffb-bot@users.noreply.github.com"
+          git add data/status.json
+          git commit -q -m "Data refresh failed $(date -u +%Y-%m-%d)"
+          for n in 1 2 3; do git pull --rebase --quiet && git push --quiet && break; sleep 10; done

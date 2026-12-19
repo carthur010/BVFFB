@@ -3020,15 +3020,20 @@ function vNow(){
 // ----- footer -----
 function renderFooter(){
   const f=document.getElementById('foot'); if(!f) return;
-  const iso=DATA.U||window.__LM; let when='';
+  const iso=(window.STATUS&&window.STATUS.ok)||DATA.U||window.__LM; let when='';
   if(iso){const d=new Date(iso); if(!isNaN(d)) when=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
   const lastWk=curS.games.filter(g=>!g.po).reduce((m,g)=>Math.max(m,g.wk),0);
   f.innerHTML=`<span><b>BVFFB</b> · Bella Vista Fantasy Football · Est. ${YEARS[0]}</span><span>${when?`Updated ${when} · `:''}${curS.complete?`${CUR} season complete`:`${CUR} through Week ${lastWk}`} · Data from ESPN, refreshed daily and every 15 minutes during games${window.LIVE&&window.LIVE.U?` · live scores ${new Date(window.LIVE.U).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''} · <a href="https://github.com/carthur010/BVFFB">GitHub</a></span>`;
 }
 function staleBanner(){
-  const iso=DATA.U; if(!iso||curS.complete) return ''; const t=new Date(iso); if(isNaN(t)) return '';
-  const days=(Date.now()-t)/864e5, mo=new Date().getMonth(); if(days<4||(mo>1&&mo<8)) return '';
-  return `<div class="stale"><b>Heads up:</b> the league data hasn't refreshed in ${Math.floor(days)} days (last update ${t.toLocaleDateString('en-US',{month:'short',day:'numeric'})}). The ESPN login cookies may have expired. Check the refresh runs on <a href="https://github.com/carthur010/BVFFB/actions" target="_blank" rel="noopener">GitHub</a>.</div>`;
+  // goes by data/status.json, which the refresh job writes after every run: ok = last good pull, fail = last failed run
+  const S=window.STATUS; if(!S||!S.ok) return ''; const ok=new Date(S.ok); if(isNaN(ok)) return '';
+  const fail=S.fail?new Date(S.fail):null, day=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const runs='Check the refresh runs on <a href="https://github.com/carthur010/BVFFB/actions" target="_blank" rel="noopener">GitHub</a>.';
+  if(fail&&!isNaN(fail)&&fail>ok) return `<div class="stale"><b>Heads up:</b> the data refresh on ${day(fail)} failed${S.why?` (${esc(S.why)})`:''}, so the site is showing the last good pull from ${day(ok)}. ${runs}</div>`;
+  // no failure on record, but no good pull for days in season: the refresh isn't running at all
+  const days=(Date.now()-ok)/864e5, mo=new Date().getMonth(); if(curS.complete||days<4||(mo>1&&mo<8)) return '';
+  return `<div class="stale"><b>Heads up:</b> no data refresh has run since ${day(ok)}. ${runs}</div>`;
 }
 function wireTheme(){
   const b=document.getElementById('theme-btn'); if(!b||b.dataset.w) return; b.dataset.w=1;
@@ -3551,7 +3556,7 @@ function wire(){
 document.getElementById('tab-now').textContent=CUR+' Season';
 renderFooter();
 window.tabSw=b=>{const c=b.closest('.tabcard'), bs=[...b.parentNode.querySelectorAll('button')], i=bs.indexOf(b); bs.forEach((x,k)=>x.classList.toggle('on',k===i)); [...c.children].filter(e=>e.classList.contains('tabpane')).forEach((p,k)=>p.style.display=k===i?'block':'none'); c.querySelectorAll('.tblwrap').forEach(e=>{if(e.querySelector('.oh-grid')) e.scrollLeft=e.scrollWidth;});};
-window.ROUTE=route; window.RESETNOW=()=>{NOWM=null; PREM=null; BSIM=null;};
+window.STALE=staleBanner; window.REFOOT=renderFooter; window.ROUTE=route; window.RESETNOW=()=>{NOWM=null; PREM=null; BSIM=null;};
 window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0);});
 route();
 };
@@ -3569,6 +3574,7 @@ setInterval(()=>{if(document.visibilityState!=='visible') return; checkSite(); i
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible') return; checkSite(); if(window.LIVE&&window.LIVE.on) loadLive();});
 window.needHist=()=>{ if(window.HIST||window.HIST_LOADING) return; window.HIST_LOADING=true;
   fetch("data/history.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.HIST=j||{P:{},D:{},T:[],W:[],R:[]}; window.HIST_LOADING=false; if(window.ROUTE){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{window.HIST={P:{},D:{},T:[],W:[],R:[]};}); };
+fetch("data/status.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.STATUS=j; if(j&&window.ROUTE){window.REFOOT(); if(window.STALE()){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}}).catch(()=>{});
 fetch("data/weeks.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.WEEKS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#game')||location.hash==='#now')){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
 fetch("data/lineups.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.LINEUPS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#matchup')||location.hash==='#now'||location.hash.startsWith('#playoffs')||location.hash===''||location.hash==='#home')){window.RESETNOW&&window.RESETNOW(); const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
 fetch("data/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);window.__LM=r.headers.get("last-modified");return r.json();}).then(d=>{try{window.BOOT(d); window.BOOTED=true;}catch(err){console.error(err);document.getElementById("app").innerHTML=`<div class="card"><h3>Something went wrong showing this page</h3><p class="note">${err.message}. Try another tab, or reload.</p></div>`;}}).catch(e=>{document.getElementById("app").innerHTML=`<div class="card"><h3>Could not load league data</h3><p class="note">data/league.json failed to load (${e.message}). If you opened this file directly from your computer, serve the folder instead, for example: python3 -m http.server</p></div>`;});
