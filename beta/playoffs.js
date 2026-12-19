@@ -1,3 +1,35 @@
+async function published(name){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),6000);
+  try{
+    const r=await fetch('../data/'+name+'.json?t='+Date.now(),{cache:'no-store',signal:controller.signal});
+    if(!r.ok)throw Error('Data unavailable: '+name);
+    return await r.json();
+  }finally{clearTimeout(timer)}
+}
+async function seasonPack(league,lineups,status){
+  const year=Math.max(...Object.keys(league.S).map(Number)),season=league.S[year];
+  if(!Array.isArray(league.M)||!Array.isArray(season.T)||!season.T.length||typeof season.G!=='string'||!Number.isFinite(Date.parse(league.U))||!lineups.teams||lineups.y!==year||!Number.isInteger(lineups.wk))return null;
+  const open=season.G.split(';').filter(s=>/,[QU]$/.test(s)).map(s=>+s.split(',')[0]);
+  if(open.length&&Math.min(...open)!==lineups.wk)return null;
+  const [history,weeks]=await Promise.all(['history','weeks'].map(published));
+  if(!history.P||!history.D||!['A','AC','T','W','R','PB'].every(k=>Array.isArray(history[k]))||weeks.y!==year||!weeks.weeks)return null;
+  return [league,history,lineups,weeks,status];
+}
+async function currentData(saved){
+  try{
+    const [league,lineups,status]=await Promise.all(['league','lineups','status'].map(published));
+    if(Date.parse(league.U)<Date.parse(saved[0].U))return saved;
+    if(league.U!==saved[0].U||status.ok!==saved[4].ok){
+      const pack=await seasonPack(league,lineups,status);
+      if(pack)return [...pack,saved[5]];
+    }else if(lineups.y===saved[2].y&&lineups.wk===saved[2].wk&&lineups.teams&&Date.parse(lineups.U)>Date.parse(saved[2].U)){
+      saved[2]=lineups;
+    }
+    saved[4]=status;
+  }catch{/* Offline or mid-publish. The embedded copy is a complete fallback. */}
+  return saved;
+}
 
 window.BOOT = function(DATA){
 "use strict";
@@ -294,6 +326,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{const th=e.target.closest&&e.target.closest('th[data-t]'); if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();sortTh(th);}});
 function sortTh(th){const id=th.dataset.t,k=th.dataset.k,st=TBL[id];
   if(st.sortK===k)st.dir=st.dir==='asc'?'desc':'asc'; else {st.sortK=k; const c=st.cols.find(c=>c.k===k); st.dir=c.asc?'asc':'desc';}
+  lastSort={hash:location.hash,id,k,dir:st.dir};
   document.getElementById(id).innerHTML=tableInner(id);}
 
 // SVG line chart
@@ -1857,7 +1890,7 @@ function mcTracker(A,B,wk,NM,feed,pa){
  const data=[{label:'Pregame',p:pre}].concat(points.map(x=>({label:new Date(x.time).toLocaleString('en-US',{weekday:'short',hour:'numeric',minute:'2-digit'}),p:canonical?x.p:1-x.p})));
  const largest=data.slice(1).map((x,i)=>({change:x.p-data[i].p,label:x.label})).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change))[0];
  const chart=data.length>1?lineChart({xs:data.map((_,i)=>i+1),series:[{name:A.n,color:'var(--accent)',pts:data.map((x,i)=>[i+1,100*x.p,x.label])},{name:B.n,color:'#8e9fbd',pts:data.map((x,i)=>[i+1,100*(1-x.p),x.label])}],yMin:0,yMax:100,yTicks:[0,25,50,75,100],yFmt:v=>v+'%',h:210}):'';
- return mcCard('Win Probability Tracker','<div class="tiles">'+mcTile(esc(M[A.m].short)+' Pregame',f0(pre*100)+'%')+mcTile(esc(M[B.m].short)+' Pregame',f0((1-pre)*100)+'%')+(largest?mcTile('Largest Swing',f1(Math.abs(largest.change)*100)+' pp',esc(largest.label)):'')+'</div>'+chart+'<p class="note">'+(points.length?'Recorded '+points.length+' verified score check'+(points.length===1?'':'s')+' on this device.':'No Verified Live Updates Recorded Yet.')+' Pregame is the saved-lineup model. Use Check Scores to build the timeline; old archived scores are not backfilled as live probabilities.</p>');
+ return mcCard('Win Probability Tracker','<div class="tiles">'+mcTile(esc(M[A.m].short)+' Pregame',f0(pre*100)+'%')+mcTile(esc(M[B.m].short)+' Pregame',f0((1-pre)*100)+'%')+(largest?mcTile('Largest Swing',f1(Math.abs(largest.change)*100)+' pp',esc(largest.label)):'')+'</div>'+chart+'<p class="note">'+(points.length?'Recorded '+points.length+' verified score check'+(points.length===1?'':'s')+' on this device.':'No Verified Live Updates Recorded Yet.')+' Pregame is the saved-lineup model. The timeline records new scores automatically while this matchup is open.</p>');
 }
 function mcSimulator(A,B,wk,feed,players,NM){
  const live=!!feed?.fresh, base=live?[feed.a.pts,feed.b.pts]:[0,0], sig=Math.hypot(NM.tm(A,wk).sd,NM.tm(B,wk).sd), initial=[A,B].map((t,i)=>Math.max(0,NM.tm(t,wk).mu-base[i]));
@@ -2264,7 +2297,7 @@ function labPage(h){
 }
 function stamp(u){return new Date(u).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})}
 function notes(){
- return '<details class="bnote"><summary>Beta 2 · Week '+LINEUPS.wk+' · Saved projections</summary>Results through Week '+Math.max(...curS.games.filter(g=>!g.po).map(g=>g.wk))+' · '+stamp(DATA.U)+'<br>Lineups · '+stamp(LINEUPS.U)+'<br>Archived score feed · '+stamp(ARCH.U)+' · Excluded from projections<br>Last refresh check · '+stamp(STATUS.ok)+' · <a href="https://carthur010.github.io/BVFFB/#now" target="_blank" rel="noopener">Check Current Site</a></details>';
+ return '<details class="bnote"><summary>Beta 2 · Week '+LINEUPS.wk+' · Data Details</summary>Results through Week '+Math.max(...curS.games.filter(g=>!g.po).map(g=>g.wk))+' · '+stamp(DATA.U)+'<br>Lineups · '+stamp(LINEUPS.U)+'<br>Archived score feed · '+stamp(ARCH.U)+' · Excluded from projections<br>Last refresh check · '+stamp(STATUS.ok)+' · <a href="https://carthur010.github.io/BVFFB/#now" target="_blank" rel="noopener">Check Current Site</a></details>';
 }
 function enhance(h){
  if(h.startsWith('playoffs'))cupWire(h);
@@ -2294,37 +2327,155 @@ function enhance(h){
  app.querySelectorAll('svg').forEach(svg=>{if(!svg.parentElement||svg.getBoundingClientRect().width<200)return;const z=document.createElement('button');z.className='xbtn';z.textContent='Expand Chart';z.onclick=()=>{const d=document.createElement('dialog');d.className='bigchart';d.innerHTML='<button class="xbtn">Close</button>';d.append(svg.cloneNode(true));document.body.append(d);d.querySelector('button').onclick=()=>d.close();d.onclose=()=>d.remove();d.showModal()};svg.after(z)});
 }
 
-function freshScore(d){
- const age=Date.now()-Date.parse(d?.U);
- return !!(d?.on&&d.y===CUR&&d.wk===LINEUPS.wk&&age>=0&&age<30*60000&&Array.isArray(d.games)&&d.games.length&&d.games.every(g=>[g.h,g.a].every(t=>Number.isInteger(t?.id)&&[t.pts,t.proj,t.left,t.rest].every(Number.isFinite))));
-}
 function scoreStrip(d){
  const visible=fxGames().map(g=>d.games.find(z=>[z.h.id,z.a.id].includes(g.ht.id)&&[z.h.id,z.a.id].includes(g.at.id))).filter(Boolean);
  return visible.map(z=>'<a href="#matchup-'+z.h.id+'-'+z.a.id+'">'+named(curS.teams[z.h.id].m)+' '+f2(z.h.pts)+' · '+named(curS.teams[z.a.id].m)+' '+f2(z.a.pts)+'</a>').join('');
 }
-let updatedScore=null;
+let lastSort=null;
+const MINUTE=60000;
+let updatedScore=null,scoreRequest=null,expiryTimer,checkedAt=0,metaAt=Date.now(),metaPending=false;
+function validFeed(d){
+  if(!d||d.y!==CUR||d.wk!==LINEUPS.wk||!Array.isArray(d.games)||!d.games.length||!Number.isFinite(Date.parse(d.U))||Date.parse(d.U)>Date.now())return false;
+  const teams=new Set();
+  for(const g of d.games){
+    if(!g||typeof g.final!=='boolean')return false;
+    for(const t of [g.h,g.a]){
+      if(!Number.isInteger(t?.id)||!curS.teams[t.id]||teams.has(t.id)||![t.pts,t.proj,t.left,t.rest].every(Number.isFinite)||t.left<0)return false;
+      if(t.pl!=null&&(!Array.isArray(t.pl)||!t.pl.every(p=>typeof p?.n==='string'&&Number.isFinite(p.pts)&&Number.isFinite(p.proj))))return false;
+      teams.add(t.id);
+    }
+  }
+  const fixtures=fxGames().filter(x=>x.wk===d.wk);
+  return fixtures.length>0&&fixtures.every(x=>d.games.some(g=>[g.h.id,g.a.id].includes(x.ht.id)&&[g.h.id,g.a.id].includes(x.at.id)));
+}
+function postedFinal(d){
+  return d.games.filter(g=>fxGames().some(x=>x.wk===d.wk&&[x.ht.id,x.at.id].includes(g.h.id))).every(g=>g.final);
+}
+function freshScore(d){
+  return validFeed(d)&&(postedFinal(d)||(d.on===true&&Date.now()-Date.parse(d.U)<30*MINUTE));
+}
+function livePage(){
+  const h=location.hash.slice(1);
+  if(curS.complete||!fxGames().length)return false;
+  if(!h||['home','now','now/overview','now/matchups','now/matchups/'+LINEUPS.wk,'picks'].includes(h))return true;
+  if(/^playoffs(?:$|-(?:matchups|teams|odds|predict|simulate|championship)(?:\/|$))/.test(h))return true;
+  if(h.startsWith('matchup-')){
+    const ids=h.split('-').slice(1).map(Number);
+    return fxGames().some(x=>x.wk===LINEUPS.wk&&ids.includes(x.ht.id)&&ids.includes(x.at.id));
+  }
+  return false;
+}
+function seasonPage(){
+  const h=location.hash.slice(1);
+  return livePage()||h.startsWith('now/')||h==='waivers'||h==='trades'||h==='draft'||h==='draft-'+CUR||h==='season-'+CUR;
+}
+function scoreLabel(){
+  return updatedScore?(postedFinal(updatedScore)?'Final Scores':'Live Scores')+' · '+stamp(updatedScore.U):'Saved Projections';
+}
+function repaintScores(){
+  renderFooter();
+  if(!livePage()&&!app.querySelector(".feed"))return;
+  const y=window.scrollY,x=window.scrollX;
+  const draft=document.getElementById('cpName')?.value;
+  const expanded=[...app.querySelectorAll('details')].map(d=>d.open);
+  const folded=[...app.querySelectorAll('.fold[aria-expanded="false"]')].map(b=>b.getAttribute('aria-label'));
+  const ranges=()=>[...app.querySelectorAll('.mc-sim input[type=range]')];
+  const key=e=>e.dataset.mcSide+':'+e.closest('label').querySelector('span').firstChild.textContent;
+  const edits=new Map(ranges().filter(e=>+e.value!==+e.dataset.mcDefault).map(e=>[key(e),e.value]));
+  const focus=document.activeElement,focusID=focus?.id,slider=focus?.matches('.mc-sim input[type=range]')?key(focus):null;
+  const scrolls=[...app.querySelectorAll('.tblwrap,.scores,.mc-nav,.runNav')].map(t=>t.scrollLeft);
+  const sort=lastSort;
+  route();
+  if(draft&&document.getElementById('cpName'))document.getElementById('cpName').value=draft;
+  app.querySelectorAll('details').forEach((d,i)=>{if(i<expanded.length)d.open=expanded[i]});
+  app.querySelectorAll('.fold').forEach(b=>{if(folded.includes(b.getAttribute('aria-label')))b.click()});
+  for(const e of ranges()){
+    if(edits.has(key(e))){e.value=edits.get(key(e));e.oninput?.()}
+    if(slider===key(e))e.focus({preventScroll:true});
+  }
+  if(sort&&sort.hash===location.hash&&TBL[sort.id]&&document.getElementById(sort.id)){
+    Object.assign(TBL[sort.id],{sortK:sort.k,dir:sort.dir});
+    document.getElementById(sort.id).innerHTML=tableInner(sort.id);
+  }
+  app.querySelectorAll('.tblwrap,.scores,.mc-nav,.runNav').forEach((t,i)=>t.scrollLeft=scrolls[i]||0);
+  if(focusID)document.getElementById(focusID)?.focus({preventScroll:true});
+  window.scrollTo(x,y);
+}
+function setScores(d){
+  clearTimeout(expiryTimer);
+  updatedScore=window.LIVE=d;
+  window.RESETNOW();
+  if(d&&!postedFinal(d))expiryTimer=setTimeout(expireScores,Math.max(1,Date.parse(d.U)+30*MINUTE-Date.now()+20));
+}
+function expireScores(){
+  if(updatedScore&&!freshScore(updatedScore)){setScores(null);repaintScores()}
+}
+async function pollScores(){
+  checkedAt=Date.now();
+  let d;
+  try{d=await published('live')}catch{return 'Score check unavailable. Retrying automatically.'}
+  if(!validFeed(d))return 'No verified scores available for this week.';
+  if(validFeed(window.ARCH)&&Date.parse(d.U)<Date.parse(ARCH.U))return 'No newer scores available.';
+  const changed=d.U!==ARCH.U;
+  window.ARCH=d;
+  const fresh=freshScore(d);
+  if(updatedScore?.U!==(fresh?d.U:undefined)||changed){
+    setScores(fresh?d:null);
+    repaintScores();
+  }
+  return fresh?'Scores checked · '+stamp(d.U):'No recent scores. Showing saved projections.';
+}
 window.checkScores=async button=>{
- const status=document.getElementById('feedmsg');button.disabled=true;status.textContent='Checking published scores…';
- try{
- const r=await fetch('https://carthur010.github.io/BVFFB/data/live.json',{cache:'no-store',signal:AbortSignal.timeout(8000)});
- if(!r.ok)throw Error();const d=await r.json();
- if(!freshScore(d)||!scoreStrip(d)){if(freshScore(updatedScore)){status.textContent='No newer scores available.';return}status.textContent='No fresh Week '+LINEUPS.wk+' scores available. Showing saved projections and archived scores.';return}
- if(updatedScore&&Date.parse(updatedScore.U)>Date.parse(d.U)){status.textContent='No newer scores available.';return}
- updatedScore=window.LIVE=d;window.RESETNOW();route();setTimeout(()=>{if(updatedScore===d&&!freshScore(d)){updatedScore=window.LIVE=null;window.RESETNOW();route()}},Math.max(1000,Date.parse(d.U)+1800001-Date.now()));
- }catch{status.textContent='Score check unavailable. Saved projections are still available.'}finally{button.disabled=false}
+  const message=s=>{const el=document.getElementById('feedmsg');if(el)el.textContent=s};
+  if(button){button.disabled=true;message('Checking scores…')}
+  try{
+    if(!scoreRequest)scoreRequest=pollScores().finally(()=>scoreRequest=null);
+    const msg=await scoreRequest;
+    if(button)message(msg);
+  }finally{if(button)button.disabled=false}
+};
+async function syncLeague(){
+  metaAt=Date.now();metaPending=true;
+  try{
+    const [league,lineups,status]=await Promise.all(['league','lineups','status'].map(published));
+    if(Date.parse(league.U)>Date.parse(DATA.U)||Date.parse(status.ok)>Date.parse(STATUS.ok)){
+      // Season records are built once at startup. Only replace them with a complete data set.
+      if(document.querySelector('#cpName')?.value||app.querySelector('.mc-sim input:focus')||document.activeElement?.matches('input,textarea,select')||!seasonPage()||document.hidden)return;
+      const pack=await seasonPack(league,lineups,status);
+      if(pack&&!document.hidden&&seasonPage()&&!document.querySelector('#cpName')?.value){
+        if(league.U!==DATA.U||JSON.stringify(pack[1])!==JSON.stringify(HIST)||JSON.stringify(pack[3])!==JSON.stringify(WEEKS)){
+          if(!document.activeElement?.matches('input,textarea,select')&&!app.querySelector('.mc-sim input[type=range]:focus')&&![...app.querySelectorAll('.mc-sim input[type=range]')].some(e=>+e.value!==+e.dataset.mcDefault))location.reload();
+          return;
+        }
+        window.STATUS=status;
+      }
+    }
+    if(lineups.y===CUR&&lineups.wk===LINEUPS.wk&&Date.parse(lineups.U)>Date.parse(LINEUPS.U)&&lineups.teams){
+      window.LINEUPS=lineups;
+      window.RESETNOW();repaintScores();
+    }
+  }catch{/* Keep the last complete season data. */}
+  finally{metaPending=false}
+}
+function resumeScores(force=false){
+  if(document.hidden)return;
+  expireScores();
+  if(livePage()&&(force||Date.now()-checkedAt>=2*MINUTE))window.checkScores();
+  if(seasonPage()&&!metaPending&&Date.now()-metaAt>=15*MINUTE)syncLeague();
 }
 function ticker(){
  const fresh=freshScore(updatedScore),d=fresh?updatedScore:ARCH;
- return '<div class="feed"><details '+(fresh?'open':'')+'><summary>'+(fresh?'Latest scores':'Archived scores')+' · '+stamp(d.U)+'</summary><div class="ticker">'+scoreStrip(d)+'</div><small>'+(fresh?'Updated scores and remaining projections.':'Archived scores. Odds use saved projections.')+'</small></details><button class="xbtn" onclick="checkScores(this)">Check Scores</button><small role="status" id="feedmsg"></small></div>';
+ if(!d||d.y!==CUR||d.wk!==LINEUPS.wk||!scoreStrip(d))return '';
+ return '<div class="feed"><details '+(fresh?'open':'')+'><summary>'+(fresh?scoreLabel().split(' · ')[0]:'Archived scores')+' · '+stamp(d.U)+'</summary><div class="ticker">'+scoreStrip(d)+'</div><small>'+(fresh?'Updated scores and remaining projections.':'Archived scores. Odds use saved projections.')+'</small></details><button class="xbtn" onclick="checkScores(this)">Check Scores</button><small role="status" id="feedmsg"></small></div>';
 }
 
 
 function betaHome(){
  const team=myTeam(), c=team&&C[team.m], games=curS.poUp?.length?curS.poUp:curS.upcoming||[], wk=Math.min(...games.map(x=>x.wk));
  const rows=games.filter(x=>x.wk===wk).sort((a,b)=>Number([b.ht,b.at].includes(team))-Number([a.ht,a.at].includes(team)));
- const side=(t,o)=>`<span class="bside"><strong>${esc(t.n)}</strong><small>${esc(M[t.m].name)} · ${rec(t.w,t.l,t.t)}</small><small class="forecast">${f1(nowModel().tm(t,wk).mu)} proj · ${Math.round(100*nowModel().winP(t,o,wk))}% win</small></span>`;
+ const side=(t,o)=>{const n=nowModel(),live=wk===n.LIVEW?n.live[t.id]:null;return `<span class="bside"><strong>${esc(t.n)}</strong><small>${esc(M[t.m].name)} · ${rec(t.w,t.l,t.t)}</small><small class="forecast">${live?'<b>'+f2(live.pts)+'</b> · ':''}${live?.final?'Final':f1(n.tm(t,wk).mu)+' proj · '+Math.round(100*n.winP(t,o,wk))+'% win'}</small></span>`;};
  return `<div class="bgrid"><section class="bround"><div class="bhead"><div><small>${CUR} / ${rows.length?'Week '+wk:'Results'}</small><h2>${curS.poUp?.length?['Quarterfinals','Semifinals','Championship'][wk-curS.reg-1]||'Playoffs':'Matchups'}</h2></div><a href="${curS.poUp?.length?'#playoffs':'#now'}">${curS.poUp?.length?'View Bracket':'Full Season'} ›</a></div>
- <div class="scores">${rows.map(g=>`<a class="bgame ${[g.ht,g.at].includes(team)?'mine':''}" href="#matchup-${g.ht.id}-${g.at.id}">${side(g.ht,g.at)}<b>VS</b>${side(g.at,g.ht)}</a>`).join('')||'<a href="#now">View Season Results ›</a>'}</div><div style="margin-top:14px"><a href="#picks">Pick The Bracket ›</a> · <a href="#swap">Schedule Swap ›</a></div></section>
+ ${rows.length?'<p class="sub" style="margin:6px 0 10px">'+scoreLabel()+'</p>':''}<div class="scores">${rows.map(g=>`<a class="bgame ${[g.ht,g.at].includes(team)?'mine':''}" href="#matchup-${g.ht.id}-${g.at.id}">${side(g.ht,g.at)}<b>VS</b>${side(g.at,g.ht)}</a>`).join('')||'<a href="#now">View Season Results ›</a>'}</div><div style="margin-top:14px"><a href="#picks">Pick The Bracket ›</a> · <a href="#swap">Schedule Swap ›</a></div></section>
  <section class="card bteam"><h3>My Franchise</h3><select id="betaFav" aria-label="My Franchise"><option value="">Choose Your Team</option>${curS.list.map(t=>`<option value="${t.m}" ${team===t?'selected':''}>${esc(M[t.m].name)}</option>`).join('')}</select>
  ${team?`<a href="#franchise-${team.m}"><strong>${esc(team.n)} ›</strong></a><div class="bstats"><div>${rec(team.w,team.l,team.t)}<small>Season</small></div><div>${c.titles.length}<small>Titles</small></div><div>#${c.rank}<small>Legacy</small></div></div>`:'<p>Pick a manager to put your matchup first and open your franchise in one tap. Saved on this device.</p>'}${myPanel()}</section></div>`;
 }
@@ -2530,7 +2681,7 @@ function vNow(){
   const link=(to,s)=>`<a class="chip" href="#${to}">${s} ›</a>`;
   const name=t=>`<span class="tl-row">${tlogo(t,26)}<span><b>${esc(t.n)}</b><span class="sub" style="display:block">${mlink(t.m)}</span></span>`;
   const short=t=>esc(M[t.m].short);
-  const score=page==='matchups'&&selected!==current?null:NM.LV,refresh=(page!=='matchups'||selected===current)&&!S.complete&&pending.length&&LINEUPS.y===CUR&&LINEUPS.wk===current;
+  const score=livePage()?NM.LV:null,refresh=livePage()&&!S.complete&&pending.length&&LINEUPS.y===CUR&&LINEUPS.wk===current;
   const header=`<div class="ds"><style>
 .ds .head{margin-bottom:14px;align-items:center}
 .dsNav{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px}
@@ -2557,7 +2708,7 @@ function vNow(){
 .ds .mr-team{min-width:115px}
 .ds .tile .v{font-size:20px}}
 </style><div class="head"><div><h2>${CUR} Season${S.complete?' Recap':''}</h2><p class="lede">${S.complete?'Champion · '+esc(S.champ.n):`Week ${page==="matchups"?selected:current} · ${stage(page==="matchups"?selected:current)}`}</p></div>
-  <div class="dsFeed"><span class="sub">${score?'Scores Updated':refresh?'Saved Projections · Standings Updated':'Updated'} ${stamp(score?.U||DATA.U)}</span>
+  <div class="dsFeed"><span class="sub">${score?scoreLabel():refresh?'Saved Projections · '+stamp(LINEUPS.U):'Updated '+stamp(DATA.U)}</span>
   ${refresh?'<button class="xbtn" onclick="checkScores(this)">Refresh Scores</button><small role="status" id="feedmsg"></small>':''}</div></div>
   ${nav(tabs,page,'')}`;
   const stand=list.slice().sort((a,b)=>a.seed-b.seed);
@@ -2667,7 +2818,7 @@ function renderFooter(){
   const iso=DATA.U||window.__LM; let when='';
   if(iso){const d=new Date(iso); if(!isNaN(d)) when=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
   const lastWk=curS.games.filter(g=>!g.po).reduce((m,g)=>Math.max(m,g.wk),0);
-  f.innerHTML=`<span><b>BVFFB</b> · Bella Vista Fantasy Football · Est. ${YEARS[0]}</span><span>${when?`Updated ${when} · `:''}${curS.complete?`${CUR} season complete`:`${CUR} through Week ${lastWk}`} · Data from ESPN, archived for this beta${window.LIVE&&window.LIVE.U?` · live scores ${new Date(window.LIVE.U).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''} · <a href="https://github.com/carthur010/BVFFB">GitHub</a></span>`;
+  f.innerHTML=`<span><b>BVFFB</b> · Bella Vista Fantasy Football · Est. ${YEARS[0]}</span><span>${when?`Updated ${when} · `:''}${curS.complete?`${CUR} season complete`:`${CUR} through Week ${lastWk}`} · Data from ESPN${window.LIVE&&window.LIVE.U?` · ${scoreLabel()}`:''} · <a href="https://github.com/carthur010/BVFFB">GitHub</a></span>`;
 }
 function staleBanner(){
   // goes by data/status.json, which the refresh job writes after every run: ok = last good pull, fail = last failed run
@@ -2817,7 +2968,7 @@ function cpBrackets(b,mode){
     if(!t){const prev=i===2?0:i===3?1:j+2;return `<div class="runSide runPending"><span>?</span><div><b>${prev<2?'Winner of '+(prev?'3 vs 6':'4 vs 5'):'Semifinal '+(prev-1)+' winner'}</b><small>${pairs[prev].filter(Boolean).length===2?pairs[prev].map(cupName).join(' or '):prev===2?'Seeds 1, 4 or 5':'Seeds 2, 3 or 6'}</small></div></div>`}
     const won=ids[i]===t.id,p=ready?n.winP(t,pair[1-j],wk):0,live=wk===n.LIVEW?n.live[t.id]:null;
     const stat=g?f2(t===g.ht?g.hs:g.as):live?f2(live.pts):won?'✓':!ready?(i<4?'BYE':'Finalist'):official?f1(n.tm(t,wk).mu)+' proj':cupPct(p);
-    const cap=g?'Final':live?live.left+' left · '+f1(live.proj)+' proj':won?(sim?'Simulated':'Picked'):!ready?rec(t.w,t.l,t.t):official?cupPct(p)+' win':'Win chance';
+    const cap=g||live?.final?'Final':live?live.left+' left · '+f1(live.proj)+' proj':won?(sim?'Simulated':'Picked'):!ready?rec(t.w,t.l,t.t):official?cupPct(p)+' win':'Win chance';
     const tag=edit&&ready&&!g?'button':'div';
     return `<${tag} class="runSide ${won?'cpWin':ids[i]?'cpLost':''} ${active===t?'runMine':''}" ${tag==='button'?`data-cup="pick:${i}:${t.id}" aria-pressed="${won}"`:''}><span class="runSeed">${t.seed}</span><span ${official?`data-track="${t.id}" title="Highlight path"`:''}>${tlogo(t,36)}</span><span class="runName"><b>${cupName(t)} ${cupStars(t)}</b><small title="${esc(t.n)}">${rec(t.w,t.l,t.t)} · ${esc(t.n)}</small></span><span class="runStat ${stat==='BYE'?'cpBye':''}"><b>${stat}</b><small>${cap}</small></span></${tag}>`;
   }).join('');
@@ -2831,7 +2982,7 @@ function cpBrackets(b,mode){
  <select aria-label="Highlight a team's path" id="cupTrack"><option value="">Highlight Path</option>${b.seeds.map(t=>cpOpt(t.id,M[t.m].short,cupTrack)).join('')}</select>
  ${cpButton('wide',cpWide?'Exit Fullscreen':'Fullscreen')}\n${cpButton('png','Save PNG')}${cpButton('share','Share')}</div>`;
  const actions=edit?`<div class="cpBar"><span>Pick each winner to advance. Tap again to undo.</span>${cpButton('reset','Reset')}<input id="cpName" maxlength="45" placeholder="Scenario name" aria-label="Scenario name">${cpButton('save','Save Scenario')}</div>`:sim?`<div class="cpBar">${cpButton('one','Simulate Once')}${cpButton('many','Run 10,000')}${cpButton('clear','Reset')}<span>${cupDraw?.n===10000?'10,000 draws · See team odds below':cupDraw?'One simulated bracket':'Draws use official results and matchup probabilities.'}</span></div>`:'';
- const odds=`<div class="oddsPanel"><div class="runHead"><h3>${edit?'Title Odds With Your Picks':sim&&cupDraw?'Simulation Results':'Championship Odds'}</h3><a href="#playoffs-odds">All Odds ›</a></div><div class="oddsLine">${b.seeds.slice().sort((a,b)=>prob(b)-prob(a)).map(t=>`<a href="#franchise-${t.m}"><span>${cupName(t)}</span><b>${cupPct(prob(t))}</b><i><em style="width:${prob(t)*100}%"></em></i></a>`).join('')}</div><small>${sim&&cupDraw?'Simulated, not official results.':dist.length+' weighted outcomes · '+(window.LIVE?'Updated scores':'Saved projections')} · Stars show previous championships.</small></div>`;
+ const odds=`<div class="oddsPanel"><div class="runHead"><h3>${edit?'Title Odds With Your Picks':sim&&cupDraw?'Simulation Results':'Championship Odds'}</h3><a href="#playoffs-odds">All Odds ›</a></div><div class="oddsLine">${b.seeds.slice().sort((a,b)=>prob(b)-prob(a)).map(t=>`<a href="#franchise-${t.m}"><span>${cupName(t)}</span><b>${cupPct(prob(t))}</b><i><em style="width:${prob(t)*100}%"></em></i></a>`).join('')}</div><small>${sim&&cupDraw?'Simulated, not official results.':dist.length+' weighted outcomes · '+(scoreLabel())} · Stars show previous championships.</small></div>`;
  return `<div class="cpBoard ${cpWide?'cpWide':''}">${controls}${actions}<div class="runBracket">${col(0,game(0)+game(1))}${col(1,game(2)+game(3))}${col(2,'<div class="cpTrophy">'+cupIcon+'</div>'+game(4))}</div>
  ${champ?`<div class="cpCrown">${cupIcon}<b>${sim?'Simulated':edit?'Predicted':CUR} Champion · ${esc(champ.n)}</b></div>`:''}${odds}<span role="status" class="cpNotice">${esc(cupToast)}</span></div>${edit?cupScenarios(b):''}`;
 }
@@ -3199,7 +3350,7 @@ function vPlayoffs(){
   </div>`;
   const oddsStrip=`<section class="oddsPanel"><div class="runHead"><h3>Championship Odds</h3><a href="#playoffs-odds">Full Odds ›</a></div>
     <div class="oddsLine">${seeds.slice().sort((a,b)=>P(b,'title')-P(a,'title')).map(t=>`<a href="#franchise-${t.m}"><span>${nm(t)}</span><b>${pc(P(t,'title'))}</b><i><em style="width:${100*P(t,'title')/maxT}%"></em></i></a>`).join('')}</div>
-    <small>${(locked?BS.N:N).toLocaleString()} simulations · Based on saved projections</small></section>`;
+    <small>${(locked?BS.N:N).toLocaleString()} simulations · Based on ${window.LIVE?'updated scores':'pregame projections'}</small></section>`;
   // ================= this week + the teams (needs a locked bracket) =================
   let thisWeek='', teamsSec='', histSec='';
   if(locked&&BS){
@@ -3325,7 +3476,7 @@ function vPlayoffs(){
   else if(tab==='-championship')body=cpChampions({seeds},prob);
   else body=locked?cpBrackets(B,mode)+cpOverview(B,NM,prob):bracket+oddsStrip;
   return `<div class="postseason">
-    <header class="runHead runHero"><div><h2>${historic?year:CUR} Playoffs</h2><div class="runInfo">${historic?'Season Archive':(locked?names[round]+' · Week '+wks[round]:'Projected seeds')+' · '+(window.LIVE?'Updated scores':'Saved projections')+'<span id="cpClock"></span>'}</div></div>${cpSeasonSelect(historic?year:CUR)}</header>
+    <header class="runHead runHero"><div><h2>${historic?year:CUR} Playoffs</h2><div class="runInfo">${historic?'Season Archive':(locked?names[round]+' · Week '+wks[round]:'Projected seeds')+' · '+(scoreLabel())+'<span id="cpClock"></span>'}</div></div>${cpSeasonSelect(historic?year:CUR)}</header>
     <nav class="runNav" aria-label="Playoff sections">${panels.map(([k,name])=>`<a href="#playoffs${k}" ${k===tab?'aria-current="page"':''}>${name}</a>`).join('')}</nav>
     <div class="runPanel">${body}</div>${historic?'':`<div class="runSource">${ticker()}${notes()}</div>`}
   </div>`;
@@ -3683,6 +3834,11 @@ document.getElementById('tab-now').textContent=CUR+' Season';
 renderFooter();
 window.tabSw=b=>{const c=b.closest('.tabcard'), bs=[...b.parentNode.querySelectorAll('button')], i=bs.indexOf(b); bs.forEach((x,k)=>x.classList.toggle('on',k===i)); [...c.children].filter(e=>e.classList.contains('tabpane')).forEach((p,k)=>p.style.display=k===i?'block':'none'); c.querySelectorAll('.tblwrap').forEach(e=>{if(e.querySelector('.oh-grid')) e.scrollLeft=e.scrollWidth;});};
 window.STALE=staleBanner; window.REFOOT=renderFooter; window.ROUTE=route; window.RESETNOW=()=>{NOWM=null; PREM=null; BSIM=null;};
-window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0);});
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0);resumeScores()});
+document.addEventListener('visibilitychange',()=>resumeScores(true));
+window.addEventListener('online',()=>resumeScores(true));
+window.addEventListener('pageshow',e=>{if(e.persisted)resumeScores(true)});
+setInterval(()=>resumeScores(),30000);
 route();
+resumeScores(true);
 };
