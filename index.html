@@ -2230,7 +2230,7 @@ function vPlayerRecords(nav){
   const franchise=C.filter(c=>okM(c.i)).map(c=>{const best=Object.values(career).filter(x=>x.m===c.i).sort((a,b)=>b.pts-a.pts)[0]; return best?{...best}:null;}).filter(Boolean).sort((a,b)=>b.pts-a.pts);
   const minY=Math.min(...H.R.map(r=>r[0]));
   return `${head}
-    <div class="card ctrl" style="padding:12px 16px"><label class="toggle"><input type="checkbox" id="rf-active" ${REC_F.active?'checked':''}> Active managers only</label><label for="rf-n">Show</label><select id="rf-n"><option value="5" ${N===5?'selected':''}>Top 5</option><option value="10" ${N===10?'selected':''}>Top 10</option></select><span class="sub">Player scoring is on record from ${minY} on. Starters only.</span></div>
+    <div class="card ctrl" style="padding:12px 16px"><label class="toggle"><input type="checkbox" id="rf-active" ${REC_F.active?'checked':''}> Active managers only</label><label for="rf-n">Show</label><select id="rf-n"><option value="5" ${N===5?'selected':''}>Top 5</option><option value="10" ${N===10?'selected':''}>Top 10</option></select><span class="sub">Player scoring is on record from ${minY} on. Starters only${minY<2018?'; ESPN is missing a few players from pre-2018 lineups':''}.</span></div>
     <div class="grid2">
       <div class="card"><h3>Best Single Weeks</h3>${lst(top,r=>f2(r.pts),wk)}</div>
       <div class="card"><h3>Best Seasons for One Team</h3>${lst(seasons,r=>f1(r.pts),r=>`${mlink(r.m,M[r.m].short)} · <a href="#season-${r.y}">${r.y}</a> · ${r.starts} starts`)}</div>
@@ -3020,15 +3020,20 @@ function vNow(){
 // ----- footer -----
 function renderFooter(){
   const f=document.getElementById('foot'); if(!f) return;
-  const iso=DATA.U||window.__LM; let when='';
+  const iso=(window.STATUS&&window.STATUS.ok)||DATA.U||window.__LM; let when='';
   if(iso){const d=new Date(iso); if(!isNaN(d)) when=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
   const lastWk=curS.games.filter(g=>!g.po).reduce((m,g)=>Math.max(m,g.wk),0);
   f.innerHTML=`<span><b>BVFFB</b> · Bella Vista Fantasy Football · Est. ${YEARS[0]}</span><span>${when?`Updated ${when} · `:''}${curS.complete?`${CUR} season complete`:`${CUR} through Week ${lastWk}`} · Data from ESPN, refreshed daily and every 15 minutes during games${window.LIVE&&window.LIVE.U?` · live scores ${new Date(window.LIVE.U).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}`:''} · <a href="https://github.com/carthur010/BVFFB">GitHub</a></span>`;
 }
 function staleBanner(){
-  const iso=DATA.U; if(!iso||curS.complete) return ''; const t=new Date(iso); if(isNaN(t)) return '';
-  const days=(Date.now()-t)/864e5, mo=new Date().getMonth(); if(days<4||(mo>1&&mo<8)) return '';
-  return `<div class="stale"><b>Heads up:</b> the league data hasn't refreshed in ${Math.floor(days)} days (last update ${t.toLocaleDateString('en-US',{month:'short',day:'numeric'})}). The ESPN login cookies may have expired. Check the refresh runs on <a href="https://github.com/carthur010/BVFFB/actions" target="_blank" rel="noopener">GitHub</a>.</div>`;
+  // goes by data/status.json, which the refresh job writes after every run: ok = last good pull, fail = last failed run
+  const S=window.STATUS; if(!S||!S.ok) return ''; const ok=new Date(S.ok); if(isNaN(ok)) return '';
+  const fail=S.fail?new Date(S.fail):null, day=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  const runs='Check the refresh runs on <a href="https://github.com/carthur010/BVFFB/actions" target="_blank" rel="noopener">GitHub</a>.';
+  if(fail&&!isNaN(fail)&&fail>ok) return `<div class="stale"><b>Heads up:</b> the data refresh on ${day(fail)} failed${S.why?` (${esc(S.why)})`:''}, so the site is showing the last good pull from ${day(ok)}. ${runs}</div>`;
+  // no failure on record, but no good pull for days in season: the refresh isn't running at all
+  const days=(Date.now()-ok)/864e5, mo=new Date().getMonth(); if(curS.complete||days<4||(mo>1&&mo<8)) return '';
+  return `<div class="stale"><b>Heads up:</b> no data refresh has run since ${day(ok)}. ${runs}</div>`;
 }
 function wireTheme(){
   const b=document.getElementById('theme-btn'); if(!b||b.dataset.w) return; b.dataset.w=1;
@@ -3330,7 +3335,7 @@ function steadyBoom(seeds){
   if(!window.HIST) window.needHist();
   if(PB&&PB.length){const BENCH=new Set([20,21,24]);
     const pts=(y,wk,tid)=>PB.filter(r=>r[0]===y&&r[1]===wk&&r[2]===tid&&!BENCH.has(r[5])).map(r=>r[4]).sort((a,b)=>b-a);
-    const rows=poG.filter(g=>g.y>=2018).map(g=>{const a=pts(g.y,g.wk,g.ht.id), b=pts(g.y,g.wk,g.at.id); if(!a.length||!b.length) return null; const aw=g.hs>g.as;
+    const rows=poG.map(g=>{const a=pts(g.y,g.wk,g.ht.id), b=pts(g.y,g.wk,g.at.id); if(!a.length||!b.length) return null; const aw=g.hs>g.as;
       return {g, wTop:aw?a[0]:b[0], lTop:aw?b[0]:a[0], wShare:(aw?a[0]/g.hs:b[0]/g.as), lShare:(aw?b[0]/g.as:a[0]/g.hs), w30:(aw?a:b).filter(x=>x>=30).length, l30:(aw?b:a).filter(x=>x>=30).length};}).filter(Boolean);
     if(rows.length){const topWon=rows.filter(r=>r.wTop>r.lTop).length, w30=rows.filter(r=>r.w30>0).length, l30=rows.filter(r=>r.l30>0).length, onlyW=rows.filter(r=>r.w30>0&&r.l30===0).length, onlyL=rows.filter(r=>r.l30>0&&r.w30===0).length;
       const shareW=avg(rows.map(r=>r.wShare)), shareL=avg(rows.map(r=>r.lShare));
@@ -3338,7 +3343,7 @@ function steadyBoom(seeds){
         <div class="tile"><div class="k">Best player wins it</div><div class="v num">${topWon}-${rows.length-topWon}</div><div class="sub">team with the game's top scorer, ${pcx(topWon,rows.length)}</div></div>
         <div class="tile"><div class="k">A 30-point game</div><div class="v num">${onlyW}-${onlyL}</div><div class="sub">when only one side had a 30+ point player</div></div>
         <div class="tile"><div class="k">Top player's share</div><div class="v num">${f0(shareW*100)}%</div><div class="sub">of winners' points, vs ${f0(shareL*100)}% for losers</div></div></div>
-        <p class="note">Playoff box scores from ${Math.min(...rows.map(r=>r.g.y))} on (${rows.length} games). Starters only.</p>`;}}
+        <p class="note">Playoff box scores from ${Math.min(...rows.map(r=>r.g.y))} on (${rows.length} games). Starters only. Before 2018, only games where ESPN still has both full lineups count.</p>`;}}
   else players=`<p class="note" style="margin-top:12px">Player-level numbers (top scorer in every playoff game) are loading from ESPN and will show here after the next data refresh.</p>`;
   // this year's field
   const cur=seeds.filter(t=>P(t)).map(t=>({t,cv:P(t).cv,sd:P(t).sd})).sort((a,b)=>a.cv-b.cv);
@@ -3551,7 +3556,7 @@ function wire(){
 document.getElementById('tab-now').textContent=CUR+' Season';
 renderFooter();
 window.tabSw=b=>{const c=b.closest('.tabcard'), bs=[...b.parentNode.querySelectorAll('button')], i=bs.indexOf(b); bs.forEach((x,k)=>x.classList.toggle('on',k===i)); [...c.children].filter(e=>e.classList.contains('tabpane')).forEach((p,k)=>p.style.display=k===i?'block':'none'); c.querySelectorAll('.tblwrap').forEach(e=>{if(e.querySelector('.oh-grid')) e.scrollLeft=e.scrollWidth;});};
-window.ROUTE=route; window.RESETNOW=()=>{NOWM=null; PREM=null; BSIM=null;};
+window.STALE=staleBanner; window.REFOOT=renderFooter; window.ROUTE=route; window.RESETNOW=()=>{NOWM=null; PREM=null; BSIM=null;};
 window.addEventListener('hashchange',()=>{route(); window.scrollTo(0,0);});
 route();
 };
@@ -3569,6 +3574,7 @@ setInterval(()=>{if(document.visibilityState!=='visible') return; checkSite(); i
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible') return; checkSite(); if(window.LIVE&&window.LIVE.on) loadLive();});
 window.needHist=()=>{ if(window.HIST||window.HIST_LOADING) return; window.HIST_LOADING=true;
   fetch("data/history.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.HIST=j||{P:{},D:{},T:[],W:[],R:[]}; window.HIST_LOADING=false; if(window.ROUTE){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{window.HIST={P:{},D:{},T:[],W:[],R:[]};}); };
+fetch("data/status.json?t="+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.STATUS=j; if(j&&window.ROUTE){window.REFOOT(); if(window.STALE()){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}}).catch(()=>{});
 fetch("data/weeks.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.WEEKS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#game')||location.hash==='#now')){const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
 fetch("data/lineups.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(j=>{window.LINEUPS=j; if(j&&window.ROUTE&&(location.hash.startsWith('#matchup')||location.hash==='#now'||location.hash.startsWith('#playoffs')||location.hash===''||location.hash==='#home')){window.RESETNOW&&window.RESETNOW(); const y=window.scrollY; window.ROUTE(); window.scrollTo(0,y);}}).catch(()=>{});
 fetch("data/league.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw new Error(r.status);window.__LM=r.headers.get("last-modified");return r.json();}).then(d=>{try{window.BOOT(d); window.BOOTED=true;}catch(err){console.error(err);document.getElementById("app").innerHTML=`<div class="card"><h3>Something went wrong showing this page</h3><p class="note">${err.message}. Try another tab, or reload.</p></div>`;}}).catch(e=>{document.getElementById("app").innerHTML=`<div class="card"><h3>Could not load league data</h3><p class="note">data/league.json failed to load (${e.message}). If you opened this file directly from your computer, serve the folder instead, for example: python3 -m http.server</p></div>`;});

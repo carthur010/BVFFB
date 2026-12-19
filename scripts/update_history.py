@@ -4,13 +4,19 @@
   D  drafts, every season:        {year: [[overall, round, teamId, playerId, seasonPoints, keeper, auctionPrice], ...]}
   T  trades (ESPN keeps these from 2018 on): [[year, week, "YYYY-MM-DD", [[playerId, fromTeam, toTeam, startedPts, totalPts, starts], ...]], ...]
      startedPts / totalPts / starts are what the player did for his new team for the rest of that season.
-  W  top single-week starter performances (2018 on): [[year, week, teamId, playerId, points, slot], ...]
-  R  starts by team and player (2018 on): [[year, teamId, playerId, starts, points], ...]
+  W  top single-week starter performances (2011 on): [[year, week, teamId, playerId, points, slot], ...]
+  R  starts by team and player (2011 on): [[year, teamId, playerId, starts, points], ...]
   A  waiver and free-agent adds (2018 on), kept when the player started or cost budget:
        [[year, week, teamId, playerId, bid, startedPts, totalPts, starts], ...]
   AC add counts: [[year, teamId, adds, budgetSpent], ...]
   G  ones that got away: drops who then started for someone else [[year, week, fromTeam, playerId, toTeam, startedPts, starts], ...]
+  PB every starter in weeks 13 on (2011 on, see below): [[year, week, teamId, playerId, points, slot], ...]
   P  player names: {playerId: [name, position]}
+
+Before 2018 ESPN keeps much less. Its league history still has each week's starters and their points, but
+not the bench, the lineup slot (stored as -1), trades or waiver moves. It has also dropped some players from
+those old lineups, so a team-week only goes into PB when its starters add up to the team's real score.
+Two-week playoff games (2011, 2013, 2014) only come as two-week totals, so they are left out.
 
 Finished seasons are kept from the previous file, so only the current season is pulled each week.
 Needs ESPN_S2 and SWID, like update_data.py.
@@ -23,7 +29,8 @@ OUT = Path(__file__).resolve().parent.parent / "data" / "history.json"
 BASE = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl"
 POS = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "D/ST"}
 BENCH = {20, 21}
-FIRST_BOX_YEAR = 2018
+FIRST_BOX_YEAR = 2011   # first season with any player-level weekly data on ESPN
+FULL_BOX_YEAR = 2018    # first season with full box scores (bench, slots) and transactions
 
 
 def cookie_check(e):
@@ -105,12 +112,37 @@ def main():
                       1 if p.get("keeper") else 0, p.get("bidAmount") or 0] for p in sorted(dd, key=lambda p: p["overallPickNumber"])]
         print(f"draft {y}: {len(dd)} picks")
 
-    # ---- box scores (who started, who scored) and trades, 2018 on
-    for y in years:
-        if y < FIRST_BOX_YEAR or y in done_box:
-            continue
-        for lst in (T, Wk, R, A, AC, G, PB):
-            lst[:] = [r for r in lst if r[0] != y]
+    def old_weeks(y):
+        """Starters by week for seasons before 2018, from ESPN's league history. Returns (weeks, complete team-weeks)."""
+        final = (league(y, "view=mSettings").get("status") or {}).get("finalScoringPeriod") or 17
+        weeks, complete = {}, set()
+        for w in range(1, final + 1):
+            b = get(f"{BASE}/leagueHistory/{LEAGUE_ID}?seasonId={y}&view=mBoxscore&view=mMatchupScore&scoringPeriodId={w}")
+            rows = []
+            for m in b.get("schedule", []):
+                for side in (m.get("home"), m.get("away")):
+                    if not side:
+                        continue
+                    ents = (side.get("rosterForMatchupPeriod") or {}).get("entries", [])
+                    by_wk = side.get("pointsByScoringPeriod") or {}
+                    # only one-week matchups for this week; two-week playoff games come as two-week totals
+                    if not ents or list(by_wk.keys()) != [str(w)]:
+                        continue
+                    tot = 0.0
+                    for e in ents:
+                        pl = e["playerPoolEntry"]["player"]
+                        remember(pl)
+                        pts = round(e["playerPoolEntry"].get("appliedStatTotal") or 0, 2)
+                        tot += pts
+                        rows.append((side["teamId"], e["playerId"], -1, pts))
+                    if abs(tot - by_wk[str(w)]) < 0.06:
+                        complete.add((w, side["teamId"]))
+            if rows:
+                weeks[w] = rows
+        return weeks, complete
+
+    def full_weeks(y):
+        """Every rostered player by week, bench included, 2018 on."""
         last = (cur_week - 1) if y == cur else 18
         weeks = {}
         for w in range(1, last + 1):
@@ -126,6 +158,19 @@ def main():
                         rows.append((side["teamId"], e["playerId"], e["lineupSlotId"], round(e["playerPoolEntry"].get("appliedStatTotal") or 0, 2)))
             if rows:
                 weeks[w] = rows
+        return weeks
+
+    # ---- box scores (who started, who scored) and trades
+    for y in years:
+        if y < FIRST_BOX_YEAR or y in done_box:
+            continue
+        for lst in (T, Wk, R, A, AC, G, PB):
+            lst[:] = [r for r in lst if r[0] != y]
+        complete = None
+        if y < FULL_BOX_YEAR:
+            weeks, complete = old_weeks(y)
+        else:
+            weeks = full_weeks(y)
         # starts and top weeks
         agg = {}
         for w, rows in weeks.items():
@@ -136,9 +181,14 @@ def main():
                 a[0] += 1
                 a[1] += pts
                 Wk.append([y, w, tid, pid, pts, slot])
-                if w >= 13:
+                if w >= 13 and (complete is None or (w, tid) in complete):
                     PB.append([y, w, tid, pid, pts, slot])
         R.extend([[y, tid, pid, a[0], round(a[1], 2)] for (tid, pid), a in agg.items()])
+        if y < FULL_BOX_YEAR:
+            # ESPN has no trades or waiver moves for these seasons
+            done_box.add(y)
+            print(f"box {y}: {len(weeks)} weeks, starters only, {len(complete)} complete team-weeks")
+            continue
 
         # trades, adds and drops
         seen, trades, seen_tx, moves = set(), [], set(), []

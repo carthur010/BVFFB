@@ -3,8 +3,8 @@ name: Check the site
 # Runs the same safety check on every push, so a broken page shows up as a red X on the commit.
 on:
   push:
-    branches: [main]
-    paths: ["index.html", "data/**", "scripts/smoke.js"]
+    branches: [main, "claude/**"]
+    paths: ["index.html", "data/**", "scripts/**", ".github/workflows/**"]
   workflow_dispatch:
 
 jobs:

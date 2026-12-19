@@ -50,6 +50,13 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
     if (t.trim().length < 50) hits.push('empty page');
     if (hits.length) bad.push(`${r}: ${hits.join(', ')}`);
   }
+  // stale-data banner: quiet after a good pull, shown after a failed one
+  if (w.STALE) {
+    const keep = w.STATUS, ok = new Date(Date.now() - 3600e3).toISOString(), later = new Date().toISOString();
+    w.STATUS = { ok }; if (w.STALE()) bad.push('banner: shows right after a good pull');
+    w.STATUS = { ok, fail: later, why: 'test' }; if (!w.STALE().includes('failed')) bad.push('banner: missing after a failed refresh');
+    w.STATUS = keep;
+  } else bad.push('banner: check not reachable');
   if (errors.length) bad.push(...errors.slice(0, 5).map(e => 'error: ' + e.split('\n').slice(0, 8).join(' | ')));
   if (bad.length) { console.log('Safety check FAILED:\n  ' + bad.join('\n  ')); process.exit(1); }
   console.log(`Safety check passed: ${new Set(routes).size} pages rendered cleanly.`);
