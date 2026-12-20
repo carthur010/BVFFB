@@ -3145,8 +3145,8 @@ function cpBoxHtml(g){
 }
 function cpBanner(g){
  const best=cpBox(g,g.wt)[0];
- return `<div class="cpFinal"><div>${tlogo(g.wt,44)}<b>#${g.wt.seed} ${cpLink(g.wt)}</b><small>${esc(g.wt.n)}</small></div><div><strong>${f2(g.ws)} – ${f2(g.ls)}</strong><small>${f2(g.margin)} point margin</small></div><div>${tlogo(g.lt,44)}<b>#${g.lt.seed} ${cpLink(g.lt)}</b><small>${esc(g.lt.n)}</small></div></div>
- <p class="cpNote">${best?'Statistical MVP · '+playerLink(best[0])+' ('+f2(best[1])+' Points), Highest Recorded Starter For The Winner.':'No player box score available.'}</p>`;
+ return `<div class="cpFinal"><div>${tlogo(g.wt,44)}<b>#${g.wt.seed} ${cpLink(g.wt)}</b><small>${esc(g.wt.n)}</small></div><div><strong>${f2(g.ws)} – ${f2(g.ls)}</strong><small>${f2(g.margin)} Point Margin</small></div><div>${tlogo(g.lt,44)}<b>#${g.lt.seed} ${cpLink(g.lt)}</b><small>${esc(g.lt.n)}</small></div></div>
+ <p class="cpNote">${best?'Statistical MVP · '+playerLink(best[0])+' ('+f2(best[1])+' Points), Highest Recorded Starter For The Winner.':'No Player Box Score Available.'}</p>`;
 }
 function cpGameDetail(g){
  return cpCard(g.y+' · '+roundNameOf(g),cpBanner(g)+cpBoxHtml(g)+`<p><a href="#playoffs-year/${g.y}">View Bracket</a> · <a href="#playoffs-history">All Playoff Games</a></p>`,g.multi?'Two-week aggregate':'Week '+g.wk);
@@ -3196,7 +3196,7 @@ function cpChampions(B,prob){
  });
  return `<div class="cpCrown">${cupIcon}<div><small>Defending Champion · ${old.y}</small><b>${esc(old.n)} · ${cpLink(old)}</b></div></div>`+
  cpCard('Championship Race',listTable('Manager|Titles|With A Win|Odds|What’s At Stake',rows))+
- cpCard('Championship Archive',titleGames.slice().reverse().map(g=>cpFold(g.y+' · '+cupName(g.wt)+' over '+cupName(g.lt)+' · '+f2(g.ws)+' – '+f2(g.ls),cpBanner(g)+`<a href="#playoffs-year/${g.y}">Full Bracket ›</a> · <a href="${cpGameUrl(g)}">Box Score ›</a>`+cpFold('Starting Lineups',cpBoxHtml(g)),g.y===old.y)).join(''),'Each season includes the final score and any available player records.');
+ cpCard('Championship Archive',titleGames.slice().reverse().map(g=>cpFold(g.y+' · '+cupName(g.wt)+' Over '+cupName(g.lt)+' · '+f2(g.ws)+' – '+f2(g.ls),cpBanner(g)+`<a href="#playoffs-year/${g.y}">Full Bracket ›</a> · <a href="${cpGameUrl(g)}">Box Score ›</a>`+cpFold('Starting Lineups',cpBoxHtml(g)),g.y===old.y)).join(''),'Each season includes the final score and any available player records.');
 }
 
 
