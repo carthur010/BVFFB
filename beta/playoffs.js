@@ -2026,7 +2026,7 @@ function vMatchup(aid,bid){
   const bigUp=HP.filter(x=>!x.favWon&&x.dogM===dog.m).sort((a,b)=>b.p-a.p)[0];
   const upset=`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Upset Watch</h3><span class="sub">${esc(M[fav.m].short)} favored at ${f0(fp*100)}%</span></div>
     <div class="tiles">
-      <div class="tile"><div class="k">League history</div><div class="v num">${isNaN(upRate)?'–':f0(upRate*100)+'%'}</div><div class="sub">underdogs won ${sim.filter(x=>!x.favWon).length} of ${sim.length} games with a favorite at ${f0((fp-band)*100)}–${f0(Math.min(.99,fp+band)*100)}%</div></div>
+      <div class="tile"><div class="k">League history</div><div class="v num">${isNaN(upRate)?'–':f0(upRate*100)+'%'}</div><div class="sub">Underdogs Won ${sim.filter(x=>!x.favWon).length} Of ${sim.length} Games With A Favorite At ${f0((fp-band)*100)}–${f0(Math.min(.99,fp+band)*100)}%</div></div>
       <div class="tile"><div class="k">${esc(M[dog.m].short)} as an underdog</div><div class="v num">${rec(dogW,asDog.length-dogW)}</div><div class="sub">${asDog.length?f0(dogW/asDog.length*100)+'% all-time':'no history'}</div></div>
       <div class="tile"><div class="k">${esc(M[fav.m].short)} as a favorite</div><div class="v num">${rec(favW,asFav.length-favW)}</div><div class="sub">${asFav.length?f0(favW/asFav.length*100)+'% all-time':'no history'}</div></div>
       ${bigUp?`<div class="tile"><div class="k">${esc(M[dog.m].short)}'s biggest upset</div><div class="v num">${f0(bigUp.p*100)}%</div><div class="sub">beat ${esc(M[bigUp.favM].short)} when ${esc(M[bigUp.favM].short)} was a ${f0(bigUp.p*100)}% favorite, <a href="#season-${bigUp.y}">${bigUp.y} Wk ${bigUp.wk}</a></div></div>`:''}
