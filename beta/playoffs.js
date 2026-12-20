@@ -2014,7 +2014,7 @@ function vMatchup(aid,bid){
   const scenHtml=t=>{const L=scen(t); return `<div class="mx-lbl">This week's scenarios${isLive?' <span class="sub" style="text-transform:none;letter-spacing:0;font-weight:400">· games that are final or all but decided count as decided</span>':''}</div>${L.length?`<ul class="mx-scen">${L.map(x=>`<li>${x}.</li>`).join('')}</ul>`:'<p class="note" style="margin:0">Nothing can be clinched or lost for good this week.</p>'}`;};
   const BS=isPO?bracketSim():null;
   const poStake=t=>{const c=BS.cond[t.id], r=BS.res[t.id]; const now=r.title/BS.N, w=c.w?c.wt/c.w:0;
-    return `<div class="tile"><div class="k">${esc(M[t.m].short)}'s title odds</div><div class="v num">${f0(now*100)}%</div><div class="sub">${f0(w*100)}% with a win · out with a loss</div></div>`;};
+    return `<div class="tile"><div class="k">${esc(M[t.m].short)}'s title odds</div><div class="v num">${f0(now*100)}%</div><div class="sub">${f0(w*100)}% with a win</div></div>`;};
   const poStakes=BS&&BS.res[A.id]&&BS.res[B.id]?`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Playoff Stakes</h3><span class="sub">win or go home · ${BS.outcomes} weighted bracket outcomes</span></div><div class="tiles">${poStake(A)}${poStake(B)}</div></div>`:'';
   const stakes=isPO?poStakes:wk===nxW?`<div class="card"><div class="head" style="margin-bottom:12px"><h3>Playoff Stakes</h3><span class="sub">from ${N.toLocaleString()} season simulations${isLive?' · Pregame ignores live scores, Live uses them':''}</span></div><div class="mx-two">${stake(A)}${stake(B)}</div></div>`:'';
   // upset watch
