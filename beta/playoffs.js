@@ -3078,16 +3078,16 @@ function cpTape(g){
  const v=[a,b].map((t,i)=>f(t,i));rows.push([label,...v.map((x,i)=>`<span class="${dir*x>dir*v[1-i]?'cpEdge':''}">${show(x,i)}</span>`)]);
  }
  metric('Seed',t=>t.seed,String,-1);
- metric('Regular season',t=>t.wp,(_,i)=>cpRecord(reg[i]));
- metric('Points per game',t=>t.ppg,f1);
- metric('Points against',t=>t.pa,f2,-1);
- metric('All-play',t=>t.apPct,(_,i)=>[a,b][i].ap.w+'–'+[a,b][i].ap.l);
- metric('Last five',(_,i)=>reg[i].slice(-5).filter(x=>x.r==='W').length,(_,i)=>cpRecord(reg[i].slice(-5)));
- metric('Scoring std. dev.',(_,i)=>sd(reg[i].map(x=>x.ms)),f1,-1);
- metric('Season high',(_,i)=>Math.max(...reg[i].map(x=>x.ms)),f2);
- metric('Season low',(_,i)=>Math.min(...reg[i].map(x=>x.ms)),f2);
- for(const po of [false,true]){const r=past.filter(x=>!po||x.po);metric(po?'Playoff series':'All-time series',(_,i)=>r.filter(x=>x.r===(i?'L':'W')).length,(v,i)=>r.length?rec(v,r.filter(x=>x.r===(i?'W':'L')).length,r.filter(x=>x.r==='T').length):'First meeting')}
- metric('Championships',cupTitle);metric('Prior playoff trips',t=>C[t.m].poApps.length);metric('Common opponents',(_,i)=>meet[i].filter(x=>x.r==='W').length,(_,i)=>cpRecord(meet[i]));
+ metric('Regular Season',t=>t.wp,(_,i)=>cpRecord(reg[i]));
+ metric('Points Per Game',t=>t.ppg,f1);
+ metric('Points Against',t=>t.pa,f2,-1);
+ metric('All-Play',t=>t.apPct,(_,i)=>[a,b][i].ap.w+'–'+[a,b][i].ap.l);
+ metric('Last Five',(_,i)=>reg[i].slice(-5).filter(x=>x.r==='W').length,(_,i)=>cpRecord(reg[i].slice(-5)));
+ metric('Scoring Std. Dev.',(_,i)=>sd(reg[i].map(x=>x.ms)),f1,-1);
+ metric('Season High',(_,i)=>Math.max(...reg[i].map(x=>x.ms)),f2);
+ metric('Season Low',(_,i)=>Math.min(...reg[i].map(x=>x.ms)),f2);
+ for(const po of [false,true]){const r=past.filter(x=>!po||x.po);metric(po?'Playoff Series':'All-Time Series',(_,i)=>r.filter(x=>x.r===(i?'L':'W')).length,(v,i)=>r.length?rec(v,r.filter(x=>x.r===(i?'W':'L')).length,r.filter(x=>x.r==='T').length):'First meeting')}
+ metric('Championships',cupTitle);metric('Prior Playoff Trips',t=>C[t.m].poApps.length);metric('Common Opponents',(_,i)=>meet[i].filter(x=>x.r==='W').length,(_,i)=>cpRecord(meet[i]));
  const slots=['QB','RB','WR','TE','WR / TE','FLEX','D/ST','K'],by=t=>slots.map(pos=>sum(cpLine(t).filter(p=>cpGroup(p)===pos).map(cpProj)));
  const gap=by(a).map((x,i)=>x-by(b)[i]);
  const table=()=>listTable('Category|'+cupName(a)+'|'+cupName(b),rows);
