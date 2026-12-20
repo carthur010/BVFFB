@@ -36,7 +36,7 @@ def main():
     wk = st.get("scoringPeriodId") or st["status"]["currentMatchupPeriod"]
     box = get(f"{lg}?view=mBoxscore&view=mMatchupScore&scoringPeriodId={wk}")
     pro = get(f"{BASE}/seasons/{year}?view=proTeamSchedules_wl")["settings"]["proTeams"]
-    kick = {}
+    kick, abbr = {}, {p["id"]: p.get("abbrev") for p in pro}
     for p in pro:
         for g in (p.get("proGamesByScoringPeriod") or {}).get(str(wk), []):
             kick[p["id"]] = g.get("date")
@@ -64,6 +64,7 @@ def main():
                 # 0 = not started, 1 = playing now, 2 = done (or bye)
                 st = 2 if k is None or now >= k + GAME_MS else (0 if now < k else 1)
                 players.append({"s": e["lineupSlotId"], "n": pl.get("fullName", "?"), "pos": POS.get(pl.get("defaultPositionId"), "?"),
+                                **({"pro": abbr[pl.get("proTeamId")]} if abbr.get(pl.get("proTeamId")) else {}),
                                 "pts": round(act, 2), "proj": round(proj, 1), "st": st, **({"k": k} if st == 0 and k else {})})
                 if k is None:          # bye or unknown: nothing left to play
                     continue
