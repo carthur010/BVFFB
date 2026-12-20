@@ -301,8 +301,8 @@ function finishPill(t){
   const S=SEASONS[t.y];
   if(!S.complete) return `<span class="pill p-prog">In progress</span>`;
   if(t.f===1) return `<span class="pill p-champ">Champion</span>`;
-  if(t.f===2) return `<span class="pill p-ru">Runner-up</span>`;
-  if(t===S.last) return `<span class="pill p-last">Last place</span>`;
+  if(t.f===2) return `<span class="pill p-ru">Runner-Up</span>`;
+  if(t===S.last) return `<span class="pill p-last">Last Place</span>`;
   if(t.made) return `<span class="pill p-po">Playoffs</span>`;
   return `<span class="pill p-miss">Missed</span>`;
 }
@@ -443,12 +443,12 @@ function vChampions(){
 
 function story(c){
   const parts=[];
-  if(c.titles.length) parts.push(`${c.titles.length}x champ (${c.titles.join(', ')})`); else parts.push(c.finals.length?`${c.finals.length} final${c.finals.length>1?'s':''}, no ring yet`:'still chasing a first final');
-  parts.push(`${c.poApps.length} playoff trips in ${c.eligible} chances`);
-  if(c.poStreak.n>=3) parts.push(`best run ${c.poStreak.from}–${c.poStreak.to}`);
-  if(c.pfKings.length) parts.push(`${c.pfKings.length}x points leader`);
-  if(c.active&&c.curDrought>=5&&c.titles.length) parts.push(`${c.curDrought} seasons since last title`);
-  if(!c.active) parts.push(`last played ${c.years[c.years.length-1]}`);
+  if(c.titles.length) parts.push(`${c.titles.length}x Champ (${c.titles.join(', ')})`); else parts.push(c.finals.length?`${c.finals.length} Final${c.finals.length>1?'s':''}, No Ring Yet`:'Still Chasing A First Final');
+  parts.push(`${c.poApps.length} Playoff Trips In ${c.eligible} Chances`);
+  if(c.poStreak.n>=3) parts.push(`Best Run ${c.poStreak.from}–${c.poStreak.to}`);
+  if(c.pfKings.length) parts.push(`${c.pfKings.length}x Points Leader`);
+  if(c.active&&c.curDrought>=5&&c.titles.length) parts.push(`${c.curDrought} Seasons Since Last Title`);
+  if(!c.active) parts.push(`Last Played ${c.years[c.years.length-1]}`);
   return parts.join(' · ');
 }
 function vRatings(){
@@ -562,7 +562,7 @@ function vTrends(){
   const hiS=xs.map(y=>[y,Math.max(...SEASONS[y].games.filter(g=>!g.multi).flatMap(g=>[g.hs,g.as]))]);
   const loS=xs.map(y=>[y,Math.min(...SEASONS[y].games.filter(g=>!g.multi).flatMap(g=>[g.hs,g.as]))]);
   // eras
-  const ERA=[[2011,2013,'Early days','var(--muted)'],[2014,2018,'Decimal era','var(--gold)'],[2019,2022,'Expansion years','var(--ink)'],[2023,CUR,'Modern era','var(--accent)']];
+  const ERA=[[2011,2013,'Early Days','var(--muted)'],[2014,2018,'Decimal Era','var(--gold)'],[2019,2022,'Expansion Years','var(--ink)'],[2023,CUR,'Modern Era','var(--accent)']];
   const eraYears=e=>YEARS.filter(y=>y>=e[0]&&y<=e[1]);
   // distribution
   const bins=[]; for(let b=40;b<=170;b+=10) bins.push(b);
@@ -603,30 +603,30 @@ function vTrends(){
       const cls=t.f===1?'hm-1':t.f===2?'hm-2':t===S.last?'hm-last':t.made?'hm-po':'hm-miss';
       return `<td class="hm ${cls}" title="${y} ${esc(t.n)}: ${rec(t.w,t.l,t.t)}, finished ${ord(t.f)}"><a href="#season-${y}">${t.f}</a></td>`;}).join('')}</tr>`;}).join('');
   const eraRows=ERA.map(e=>{const ys=eraYears(e); const g=ys.flatMap(regOf); const ch=ys.filter(y=>SEASONS[y].complete).map(y=>M[SEASONS[y].champ.m].short);
-    return {n:e[2],span:`${e[0]}–${e[1]===CUR?'now':e[1]}`,ppg:avg(g.flatMap(x=>[x.hs,x.as])),mg:avg(g.map(x=>x.margin)),cl:g.filter(x=>x.margin<10).length/g.length*100,teams:Math.max(...ys.map(y=>SEASONS[y].list.length)),champs:ch.join(', ')||'TBD'};});
+    return {n:e[2],span:`${e[0]}–${e[1]===CUR?'Now':e[1]}`,ppg:avg(g.flatMap(x=>[x.hs,x.as])),mg:avg(g.map(x=>x.margin)),cl:g.filter(x=>x.margin<10).length/g.length*100,teams:Math.max(...ys.map(y=>SEASONS[y].list.length)),champs:ch.join(', ')||'TBD'};});
   const legend=items=>`<div class="legend">${items.map(([c,l])=>`<span style="--c:${c}">${l}</span>`).join('')}</div>`;
   return `${historyNav('trends')}
-  <div class="head"><div><h2>League Trends</h2><p class="lede">How scoring, balance and the playoffs have changed since ${YEARS[0]}. Whole-number scoring ended in 2014 and the league grew from 8 teams to 12, so some jumps track rule changes as much as talent.</p></div></div>
+  <div class="head"><div><h2>League Trends</h2></div></div>
   <div class="tiles">${kpis.map(k=>`<div class="tile"><div class="k">${k[0]}</div><div class="v num">${k[1]}</div><div class="sub">${esc(k[2])}</div></div>`).join('')}</div>
-  <div class="card"><h3>Scoring by Season</h3>${legend([['var(--gold)','Season high'],['var(--accent)','Average'],['var(--ink)','Median'],['var(--muted)','Season low']])}
-  ${lineChart({xs,series:[{name:'High',color:'var(--gold)',pts:hiS},{name:'Average',color:'var(--accent)',pts:avgS,area:1},{name:'Median',color:'var(--ink)',pts:medS,w:1.5,dash:1},{name:'Low',color:'var(--muted)',pts:loS,dash:1}],yMin:0,yMax:220,yTicks:[0,50,100,150,200],yFmt:v=>v.toFixed(0),marks:[{x:2014,label:'Decimal scoring'},{x:2015,label:'12 teams'}]})}${live?`<p class="note">${CUR} is in progress, so its high and low can still move.</p>`:''}</div>
+  <div class="card"><h3>Scoring By Season</h3>${legend([['var(--gold)','Season High'],['var(--accent)','Average'],['var(--ink)','Median'],['var(--muted)','Season Low']])}
+  ${lineChart({xs,series:[{name:'High',color:'var(--gold)',pts:hiS},{name:'Average',color:'var(--accent)',pts:avgS,area:1},{name:'Median',color:'var(--ink)',pts:medS,w:1.5,dash:1},{name:'Low',color:'var(--muted)',pts:loS,dash:1}],yMin:0,yMax:220,yTicks:[0,50,100,150,200],yFmt:v=>v.toFixed(0),marks:[{x:2014,label:'Decimal Scoring'},{x:2015,label:'12 Teams'}]})}${live?`<p class="note">${CUR} is in progress, so its high and low can still move.</p>`:''}</div>
   <div class="grid2">
-    <div class="card"><h3>Score Distribution by Era</h3>${legend(ERA.map(e=>[e[3],`${e[2]} (${e[0]}–${e[1]===CUR?'now':String(e[1]).slice(2)})`]))}
+    <div class="card"><h3>Score Distribution By Era</h3>${legend(ERA.map(e=>[e[3],`${e[2]} (${e[0]}–${e[1]===CUR?'Now':String(e[1]).slice(2)})`]))}
       ${lineChart({xs:bins.map(binLbl),series:dist.map(d=>({name:d.e[2],color:d.e[3],pts:d.pts,w:2})),yMin:0,yFmt:v=>v.toFixed(0)+'%',h:240})}
       <p class="note">Share of regular season scores in each 10-point range. The whole curve has shifted right as scoring has climbed.</p></div>
-    <div class="card"><h3>Scoring by Week of the Season</h3>${legend([['var(--muted)','2011–2018'],['var(--accent)','2019–now']])}
-      ${lineChart({xs:wkx,series:[{name:'2011–2018',color:'var(--muted)',pts:wkLine(early)},{name:'2019–now',color:'var(--accent)',pts:wkLine(modern),area:1}],yFmt:v=>v.toFixed(0),h:240})}
+    <div class="card"><h3>Scoring By Week Of The Season</h3>${legend([['var(--muted)','2011–2018'],['var(--accent)','2019–Now']])}
+      ${lineChart({xs:wkx,series:[{name:'2011–2018',color:'var(--muted)',pts:wkLine(early)},{name:'2019–Now',color:'var(--accent)',pts:wkLine(modern),area:1}],yFmt:v=>v.toFixed(0),h:240})}
       <p class="note">Average team score in each regular season week. Bye weeks and injuries usually show up as a mid-season dip.</p></div>
   </div>
   <div class="grid2">
     <div class="card"><h3>Parity Index</h3>${barChart({items:parity,yFmt:v=>v.toFixed(2),hl:i=>i.v===Math.min(...parity.map(p=>p.v))})}<p class="note">Spread of regular season win percentage. Lower means a tighter league. Gold marks the most balanced season.</p></div>
-    <div class="card"><h3>Title Concentration</h3>${lineChart({xs:done,series:[{name:'Different champions so far',color:'var(--gold)',pts:conc,area:1}],yMin:0,yMax:Math.max(10,seen.size+1),yFmt:v=>v.toFixed(0),h:240})}<p class="note">Running count of different champions. A flat stretch means repeat winners; a climb means new blood.</p></div>
+    <div class="card"><h3>Title Concentration</h3>${lineChart({xs:done,series:[{name:'Different Champions So Far',color:'var(--gold)',pts:conc,area:1}],yMin:0,yMax:Math.max(10,seen.size+1),yFmt:v=>v.toFixed(0),h:240})}<p class="note">Running count of different champions. A flat stretch means repeat winners; a climb means new blood.</p></div>
   </div>
   <div class="grid2">
-    <div class="card"><h3>How Close Are the Games</h3>${legend([['var(--accent)','Avg margin of victory'],['var(--ink)','% decided by under 10'],['var(--gold)','% blowouts (50+)']])}${lineChart({xs,series:[{name:'Avg margin',color:'var(--accent)',pts:marg},{name:'% within 10',color:'var(--ink)',pts:close,dash:1},{name:'% blowouts',color:'var(--gold)',pts:blow,w:2}],yMin:0,yMax:50,yTicks:[0,10,20,30,40,50],yFmt:v=>v.toFixed(0)})}</div>
-    <div class="card"><h3>Do Favorites Win in the Playoffs?</h3>${barChart({items:chalk,yFmt:v=>v.toFixed(0)+'%',h:240,low:i=>i.v<50,max:100})}<p class="note">Share of playoff games won by the higher seed each season. Grey bars are years when the underdogs won more often.</p></div>
+    <div class="card"><h3>How Close Are The Games</h3>${legend([['var(--accent)','Avg Margin Of Victory'],['var(--ink)','% Decided By Under 10'],['var(--gold)','% Blowouts (50+)']])}${lineChart({xs,series:[{name:'Avg Margin',color:'var(--accent)',pts:marg},{name:'% Within 10',color:'var(--ink)',pts:close,dash:1},{name:'% Blowouts',color:'var(--gold)',pts:blow,w:2}],yMin:0,yMax:50,yTicks:[0,10,20,30,40,50],yFmt:v=>v.toFixed(0)})}</div>
+    <div class="card"><h3>Do Favorites Win In The Playoffs?</h3>${barChart({items:chalk,yFmt:v=>v.toFixed(0)+'%',h:240,low:i=>i.v<50,max:100})}<p class="note">Share of playoff games won by the higher seed each season. Grey bars are years when the underdogs won more often.</p></div>
   </div>
-  <div class="card"><h3>Playoff vs. Regular Season Scoring</h3>${legend([['var(--accent)','Regular season average'],['var(--gold)','Playoff average']])}${lineChart({xs,series:[{name:'Regular season',color:'var(--accent)',pts:avgS},{name:'Playoffs',color:'var(--gold)',pts:poVsReg}],yFmt:v=>v.toFixed(0),h:220})}<p class="note">Single-week playoff games only, so the two-week playoff seasons are left blank.</p></div>
+  <div class="card"><h3>Playoff Vs. Regular Season Scoring</h3>${legend([['var(--accent)','Regular Season Average'],['var(--gold)','Playoff Average']])}${lineChart({xs,series:[{name:'Regular Season',color:'var(--accent)',pts:avgS},{name:'Playoffs',color:'var(--gold)',pts:poVsReg}],yFmt:v=>v.toFixed(0),h:220})}<p class="note">Single-week playoff games only, so the two-week playoff seasons are left blank.</p></div>
   <div class="card"><div class="head" style="margin-bottom:8px"><h3>Finish Heatmap</h3><div class="legend"><span style="--c:var(--gold)">Champion</span><span style="--c:#9aa3b8">Runner-up</span><span style="--c:var(--good)">Playoffs</span><span style="--c:var(--bad)">Last place</span></div></div>
     <div class="tblwrap"><table class="heat"><thead><tr><th class="pin"></th>${xs.map(y=>`<th><a href="#season-${y}">'${String(y).slice(2)}</a></th>`).join('')}</tr></thead><tbody>${hmRows}</tbody></table></div>
     <p class="note">Every manager's final finish in every season, ordered by Legacy Score. ${live?`${CUR} shows the current seed. `:''}Tap a cell for that season.</p></div>
@@ -694,13 +694,13 @@ function vRecords(sec){
     ${recList('Lowest Score',sc(scores,-1,'s').map(x=>({v:x.s,who:mlink(x.m),det:`${esc(x.t.n)} vs ${esc(M[x.op].short)} · ${gd(x.g)}`})),f2)}
     ${recList('Biggest Blowout',sc(W,1,'margin').map(g=>({v:g.margin,who:mlink(g.win),det:`${f2(g.ws)}-${f2(g.ls)} over ${esc(M[g.lose].short)} · ${gd(g)}`})),f2)}
     ${recList('Closest Game',W.slice().sort((a,b)=>a.margin-b.margin).map(g=>({v:g.margin,who:mlink(g.win),det:`${f2(g.ws)}-${f2(g.ls)} over ${esc(M[g.lose].short)} · ${gd(g)}`})),f2)}
-    ${recList('Biggest Upset',upsets.map(x=>({v:x,who:mlink(x.g.win),det:`${rec(x.wr.w,x.wr.l,x.wr.t)} team beat ${esc(M[x.g.lose].short)} at ${rec(x.lr.w,x.lr.l,x.lr.t)} · ${gd(x.g)}`})),x=>`${rec(x.wr.w,x.wr.l)} > ${rec(x.lr.w,x.lr.l)}`,'Records entering the game, Week 4 on')}
-    ${recList('Bad Beat',badBeats.map(e=>({v:e.s,who:mlink(e.m),det:`Lost to ${esc(M[e.g.h===e.m?e.g.a:e.g.h].short)}, the only team that outscored them · ${gd(e.g)}`})),f2,'Second-best score of the week, and it ran into the best')}
-    ${recList('Best Week vs League',wk.slice().sort((a,b)=>b.diff-a.diff).map(e=>({v:e.diff,who:mlink(e.m),det:`${f2(e.s)} vs a ${f1(e.wavg)} league average · ${gd(e.g)}`})),v=>sgn(v,1),'Points above that week\'s league average')}
-    ${recList('Worst Week vs League',wk.slice().sort((a,b)=>a.diff-b.diff).map(e=>({v:e.diff,who:mlink(e.m),det:`${f2(e.s)} vs a ${f1(e.wavg)} league average · ${gd(e.g)}`})),v=>sgn(v,1))}
-    ${recList('Highest Score in a Loss',W.slice().sort((a,b)=>b.ls-a.ls).map(g=>({v:g.ls,who:mlink(g.lose),det:`lost to ${esc(M[g.win].short)} ${f2(g.ws)}-${f2(g.ls)} · ${gd(g)}`})).filter(x=>okM(+x.who.match(/franchise-(\d+)/)[1])),f2)}
-    ${recList('Lowest Score in a Win',W.slice().sort((a,b)=>a.ws-b.ws).map(g=>({v:g.ws,who:mlink(g.win),det:`beat ${esc(M[g.lose].short)} ${f2(g.ws)}-${f2(g.ls)} · ${gd(g)}`})),f2)}
-    ${recList('Highest Scoring Week',wl.slice().sort((a,b)=>b.a-a.a).map(w=>({v:w.a,who:`<a class="mgr" href="#season-${w.y}">${w.y} Week ${w.wk}</a>`,det:`${f0(sum(w.arr))} total points across ${w.arr.length} teams`})),f1,'League-wide average team score')}
+    ${recList('Biggest Upset',upsets.map(x=>({v:x,who:mlink(x.g.win),det:`${rec(x.wr.w,x.wr.l,x.wr.t)} team beat ${esc(M[x.g.lose].short)} at ${rec(x.lr.w,x.lr.l,x.lr.t)} · ${gd(x.g)}`})),x=>`${rec(x.wr.w,x.wr.l)} > ${rec(x.lr.w,x.lr.l)}`,'Records Entering The Game, Week 4 On')}
+    ${recList('Bad Beat',badBeats.map(e=>({v:e.s,who:mlink(e.m),det:`Lost to ${esc(M[e.g.h===e.m?e.g.a:e.g.h].short)}, the only team that outscored them · ${gd(e.g)}`})),f2,'Second-Best Score Of The Week, And It Ran Into The Best')}
+    ${recList('Best Week Vs League',wk.slice().sort((a,b)=>b.diff-a.diff).map(e=>({v:e.diff,who:mlink(e.m),det:`${f2(e.s)} vs a ${f1(e.wavg)} league average · ${gd(e.g)}`})),v=>sgn(v,1),'Points Above That Week\'s League Average')}
+    ${recList('Worst Week Vs League',wk.slice().sort((a,b)=>a.diff-b.diff).map(e=>({v:e.diff,who:mlink(e.m),det:`${f2(e.s)} vs a ${f1(e.wavg)} league average · ${gd(e.g)}`})),v=>sgn(v,1))}
+    ${recList('Highest Score In A Loss',W.slice().sort((a,b)=>b.ls-a.ls).map(g=>({v:g.ls,who:mlink(g.lose),det:`lost to ${esc(M[g.win].short)} ${f2(g.ws)}-${f2(g.ls)} · ${gd(g)}`})).filter(x=>okM(+x.who.match(/franchise-(\d+)/)[1])),f2)}
+    ${recList('Lowest Score In A Win',W.slice().sort((a,b)=>a.ws-b.ws).map(g=>({v:g.ws,who:mlink(g.win),det:`beat ${esc(M[g.lose].short)} ${f2(g.ws)}-${f2(g.ls)} · ${gd(g)}`})),f2)}
+    ${recList('Highest Scoring Week',wl.slice().sort((a,b)=>b.a-a.a).map(w=>({v:w.a,who:`<a class="mgr" href="#season-${w.y}">${w.y} Week ${w.wk}</a>`,det:`${f0(sum(w.arr))} total points across ${w.arr.length} teams`})),f1,'League-Wide Average Team Score')}
     ${recList('Lowest Scoring Week',wl.slice().sort((a,b)=>a.a-b.a).map(w=>({v:w.a,who:`<a class="mgr" href="#season-${w.y}">${w.y} Week ${w.wk}</a>`,det:`${f0(sum(w.arr))} total points across ${w.arr.length} teams`})),f1)}
     </div>`;
   } else if(sec==='seasons'){
@@ -708,23 +708,23 @@ function vRecords(sec){
     const tw=t=>mlink(t.m), td=t=>`${esc(t.n)} · ${t.y} · ${rec(t.w,t.l,t.t)}`;
     const poS=TS.filter(t=>SEASONS[t.y].po>0);
     const turn=[]; TS.forEach(t=>{const p=C[t.m].teams.find(x=>x.y===t.y-1); if(p&&SEASONS[p.y].complete) turn.push({t,p,v:(t.wp-p.wp)*100});});
-    body=`<p class="note">Completed seasons only. Per-game numbers keep 12, 13, 14 and 17-week seasons comparable.</p><div class="grid-rec">
+    body=`<div class="grid-rec">
     ${recList('Best Record',TS.slice().sort((a,b)=>b.wp-a.wp||b.pf-a.pf).map(t=>({v:t.wp,who:tw(t),det:td(t)})),pct)}
     ${recList('Worst Record',TS.slice().sort((a,b)=>a.wp-b.wp||a.pf-b.pf).map(t=>({v:t.wp,who:tw(t),det:td(t)})),pct)}
     ${recList('Most Points Per Game',TS.slice().sort((a,b)=>b.ppg-a.ppg).map(t=>({v:t.ppg,who:tw(t),det:td(t)})),f2)}
     ${recList('Fewest Points Per Game',TS.slice().sort((a,b)=>a.ppg-b.ppg).map(t=>({v:t.ppg,who:tw(t),det:td(t)})),f2)}
-    ${recList('Most Points vs League Avg',TS.slice().sort((a,b)=>(b.ppg/SEASONS[b.y].lgPpg)-(a.ppg/SEASONS[a.y].lgPpg)).map(t=>({v:(t.ppg/SEASONS[t.y].lgPpg-1)*100,who:tw(t),det:td(t)})),v=>sgn(v)+'%')}
-    ${recList('Best Point Differential',TS.slice().sort((a,b)=>b.diffpg-a.diffpg).map(t=>({v:t.diffpg,who:tw(t),det:td(t)})),v=>sgn(v,1),'Per game')}
-    ${recList('Best Team to Miss the Playoffs',poS.filter(t=>!t.made).sort((a,b)=>b.wp-a.wp||b.pf-a.pf).map(t=>({v:t.wp,who:tw(t),det:td(t)+` · ${f0(t.pf)} pts`})),pct)}
-    ${recList('Worst Team to Make the Playoffs',poS.filter(t=>t.made).sort((a,b)=>a.wp-b.wp||a.pf-b.pf).map(t=>({v:t.wp,who:tw(t),det:td(t)+` · ${t.seed} seed, finished ${ord(t.f)}`})),pct)}
-    ${recList('Worst Record by a Champion',TS.filter(t=>t.f===1).sort((a,b)=>a.wp-b.wp).map(t=>({v:t.wp,who:tw(t),det:td(t)+(SEASONS[t.y].po?` · ${t.seed} seed`:'')})),pct)}
+    ${recList('Most Points Vs League Avg',TS.slice().sort((a,b)=>(b.ppg/SEASONS[b.y].lgPpg)-(a.ppg/SEASONS[a.y].lgPpg)).map(t=>({v:(t.ppg/SEASONS[t.y].lgPpg-1)*100,who:tw(t),det:td(t)})),v=>sgn(v)+'%')}
+    ${recList('Best Point Differential',TS.slice().sort((a,b)=>b.diffpg-a.diffpg).map(t=>({v:t.diffpg,who:tw(t),det:td(t)})),v=>sgn(v,1),'Per Game')}
+    ${recList('Best Team To Miss The Playoffs',poS.filter(t=>!t.made).sort((a,b)=>b.wp-a.wp||b.pf-a.pf).map(t=>({v:t.wp,who:tw(t),det:td(t)+` · ${f0(t.pf)} pts`})),pct)}
+    ${recList('Worst Team To Make The Playoffs',poS.filter(t=>t.made).sort((a,b)=>a.wp-b.wp||a.pf-b.pf).map(t=>({v:t.wp,who:tw(t),det:td(t)+` · ${t.seed} seed, finished ${ord(t.f)}`})),pct)}
+    ${recList('Worst Record By A Champion',TS.filter(t=>t.f===1).sort((a,b)=>a.wp-b.wp).map(t=>({v:t.wp,who:tw(t),det:td(t)+(SEASONS[t.y].po?` · ${t.seed} seed`:'')})),pct)}
     ${recList('Best Start',TS.filter(t=>t.startW>0).sort((a,b)=>b.startW-a.startW||b.wp-a.wp).map(t=>({v:t.startW,who:tw(t),det:td(t)+' final'})),v=>v+'-0')}
     ${recList('Worst Start',TS.filter(t=>t.startL>0).sort((a,b)=>b.startL-a.startL||a.wp-b.wp).map(t=>({v:t.startL,who:tw(t),det:td(t)+' final'})),v=>'0-'+v)}
-    ${recList('Most Weekly High Scores',TS.slice().sort((a,b)=>b.ap.hi-a.ap.hi||b.pf-a.pf).map(t=>({v:t.ap.hi,who:tw(t),det:td(t)})),v=>v+' wks','In one season')}
-    ${recList('Biggest Turnaround',turn.slice().sort((a,b)=>b.v-a.v).map(x=>({v:x.v,who:mlink(x.t.m),det:`${rec(x.p.w,x.p.l,x.p.t)} in ${x.p.y} to ${rec(x.t.w,x.t.l,x.t.t)} in ${x.t.y}`})),v=>sgn(v,0)+' pts','Change in win %, year over year')}
+    ${recList('Most Weekly High Scores',TS.slice().sort((a,b)=>b.ap.hi-a.ap.hi||b.pf-a.pf).map(t=>({v:t.ap.hi,who:tw(t),det:td(t)})),v=>v+' wks','In One Season')}
+    ${recList('Biggest Turnaround',turn.slice().sort((a,b)=>b.v-a.v).map(x=>({v:x.v,who:mlink(x.t.m),det:`${rec(x.p.w,x.p.l,x.p.t)} in ${x.p.y} to ${rec(x.t.w,x.t.l,x.t.t)} in ${x.t.y}`})),v=>sgn(v,0)+' pts','Change In Win %, Year Over Year')}
     ${recList('Biggest Collapse',turn.slice().sort((a,b)=>a.v-b.v).map(x=>({v:x.v,who:mlink(x.t.m),det:`${rec(x.p.w,x.p.l,x.p.t)} in ${x.p.y} to ${rec(x.t.w,x.t.l,x.t.t)} in ${x.t.y}`})),v=>sgn(v,0)+' pts')}
-    ${recList('Most Consistent',TS.filter(t=>!isNaN(t.cv)).sort((a,b)=>a.cv-b.cv).map(t=>({v:t.cv,who:tw(t),det:td(t)+` · ${f1(t.ppg)} per game`})),v=>f1(v)+'%','Lowest week-to-week swing (coefficient of variation)')}
-    ${recList('Most Boom or Bust',TS.filter(t=>!isNaN(t.cv)).sort((a,b)=>b.cv-a.cv).map(t=>({v:t.cv,who:tw(t),det:td(t)+` · ${f1(t.ppg)} per game`})),v=>f1(v)+'%')}
+    ${recList('Most Consistent',TS.filter(t=>!isNaN(t.cv)).sort((a,b)=>a.cv-b.cv).map(t=>({v:t.cv,who:tw(t),det:td(t)+` · ${f1(t.ppg)} per game`})),v=>f1(v)+'%','Lowest Week-To-Week Swing (Coefficient Of Variation)')}
+    ${recList('Most Boom Or Bust',TS.filter(t=>!isNaN(t.cv)).sort((a,b)=>b.cv-a.cv).map(t=>({v:t.cv,who:tw(t),det:td(t)+` · ${f1(t.ppg)} per game`})),v=>f1(v)+'%')}
     ${recList('Luckiest Season',TS.slice().sort((a,b)=>b.luck-a.luck).map(t=>({v:t.luck,who:tw(t),det:td(t)+` · all-play ${pct(t.apPct)}`})),v=>sgn(v)+' W')}
     ${recList('Unluckiest Season',TS.slice().sort((a,b)=>a.luck-b.luck).map(t=>({v:t.luck,who:tw(t),det:td(t)+` · all-play ${pct(t.apPct)}`})),v=>sgn(v)+' W')}
     </div>`;
@@ -743,17 +743,17 @@ function vRecords(sec){
     ${recList('Most Championships',tally(t=>t.f===1).map(x=>({v:x.ys.length,who:mlink(x.m),det:x.ys.join(', ')})),v=>v)}
     ${recList('Most Title Game Trips',tally(t=>t.f<=2).map(x=>({v:x.ys.length,who:mlink(x.m),det:x.ys.join(', ')})),v=>v)}
     ${recList('Most Playoff Trips',tally(t=>t.made).map(x=>({v:x.ys.length,who:mlink(x.m),det:`${x.ys[0]}–${x.ys[x.ys.length-1]}`})),v=>v)}
-    ${recList('Best Playoff Win %',pwl.filter(r=>r.w+r.l>=4).sort((a,b)=>b.p-a.p||b.w-a.w).map(r=>({v:r.p,who:mlink(r.m),det:`${r.w}-${r.l} in playoff games`})),pct,'Minimum 4 playoff games')}
+    ${recList('Best Playoff Win %',pwl.filter(r=>r.w+r.l>=4).sort((a,b)=>b.p-a.p||b.w-a.w).map(r=>({v:r.p,who:mlink(r.m),det:`${r.w}-${r.l} in playoff games`})),pct,'Minimum 4 Playoff Games')}
     ${recList('Most Playoff Losses',pwl.slice().sort((a,b)=>b.l-a.l).map(r=>({v:r.l,who:mlink(r.m),det:`${r.w}-${r.l} in playoff games`})),v=>v)}
-    ${recList('Most First-Round Exits',tally(t=>t.made&&t.firstExit).map(x=>({v:x.ys.length,who:mlink(x.m),det:x.ys.join(', ')})),v=>v,'Lost the first playoff game they played')}
-    ${recList('Highest Playoff Score',PS.sort((a,b)=>b.s-a.s).map(x=>({v:x.s,who:mlink(x.m),det:`${esc(x.t.n)} vs ${esc(M[x.op].short)} · ${x.g.y} Wk ${x.g.wk}`})),f2,'Single-week playoff games')}
-    ${recList('Most Points in a Playoff Run',PT.filter(t=>t.poPts!=null).sort((a,b)=>b.poPts-a.poPts).map(t=>({v:t.poPts,who:mlink(t.m),det:`${esc(t.n)} · ${t.y} · ${t.poGames} games · finished ${ord(t.f)}`})),f2,'Seasons with single-week playoff games')}
+    ${recList('Most First-Round Exits',tally(t=>t.made&&t.firstExit).map(x=>({v:x.ys.length,who:mlink(x.m),det:x.ys.join(', ')})),v=>v,'Lost The First Playoff Game They Played')}
+    ${recList('Highest Playoff Score',PS.sort((a,b)=>b.s-a.s).map(x=>({v:x.s,who:mlink(x.m),det:`${esc(x.t.n)} vs ${esc(M[x.op].short)} · ${x.g.y} Wk ${x.g.wk}`})),f2,'Single-Week Playoff Games')}
+    ${recList('Most Points In A Playoff Run',PT.filter(t=>t.poPts!=null).sort((a,b)=>b.poPts-a.poPts).map(t=>({v:t.poPts,who:mlink(t.m),det:`${esc(t.n)} · ${t.y} · ${t.poGames} games · finished ${ord(t.f)}`})),f2,'Seasons With Single-Week Playoff Games')}
     ${recList('Biggest Playoff Upset',ups.map(g=>({v:g.wt.seed-g.lt.seed,who:mlink(g.win),det:`${g.wt.seed} seed over ${g.lt.seed} seed ${esc(M[g.lose].short)}, ${f2(g.ws)}-${f2(g.ls)} · ${g.y} Wk ${g.wk}`})),v=>v+' seeds')}
     ${recList('Biggest Title Game Win',finals.slice().sort((a,b)=>b.margin-a.margin).map(g=>({v:g.margin,who:mlink(g.win),det:`${f2(g.ws)}-${f2(g.ls)} over ${esc(M[g.lose].short)} · ${g.y}${g.multi?' · two-week final':''}`})),f2)}
     ${recList('Closest Title Game',finals.slice().sort((a,b)=>a.margin-b.margin).map(g=>({v:g.margin,who:mlink(g.win),det:`${f2(g.ws)}-${f2(g.ls)} over ${esc(M[g.lose].short)} · ${g.y}${g.multi?' · two-week final':''}`})),f2)}
     ${recList('Most #1 Seeds',tally(t=>t.seed===1).map(x=>({v:x.ys.length,who:mlink(x.m),det:x.ys.join(', ')})),v=>v)}
     </div>
-    <div class="card"><h3>Playoff Record by Seed</h3><p class="note" style="margin:-6px 0 8px">How each seed has fared${REC_F.era==='all'?' since the playoff era began':' in this era'}. Byes count as an appearance, not a win.</p>
+    <div class="card"><h3>Playoff Record By Seed</h3>
     ${table('t-seed',[{k:'s',label:'Seed',r:1,asc:1},{k:'n',label:'Appearances',r:1},{k:'t',label:'Titles',r:1,f:r=>`<b>${r.t}</b>`},{k:'f',label:'Title Games',r:1},{k:'tp',label:'Title %',r:1,f:r=>pct(r.t/r.n),sv:r=>r.t/r.n},{k:'wl',label:'Playoff W-L',r:1,f:r=>rec(r.w,r.l),sv:r=>r.w/(r.w+r.l||1)}],seedRows,'s','asc')}</div>`;
   } else if(sec==='streaks'){
     const CC=C.filter(c=>okM(c.i));
@@ -766,16 +766,16 @@ function vRecords(sec){
     body=`<p class="note">Game streaks include playoffs and carry across seasons.</p><div class="grid-rec">
     ${recList('Longest Win Streak',CC.slice().sort((a,b)=>b.winStreak.n-a.winStreak.n).map(c=>({v:c.winStreak.n,who:mlink(c.i),det:sDet(c.winStreak)})),v=>v+' W')}
     ${recList('Longest Losing Streak',CC.slice().sort((a,b)=>b.loseStreak.n-a.loseStreak.n).map(c=>({v:c.loseStreak.n,who:mlink(c.i),det:sDet(c.loseStreak)})),v=>v+' L')}
-    ${recList('Win Streak vs One Opponent',vsRun.sort((a,b)=>b.s.n-a.s.n).map(x=>({v:x.s.n,who:`${mlink(x.c.i)} <span class="sub">over</span> ${mlink(x.o,M[x.o].short)}`,det:sDet(x.s)})),v=>v+' W')}
+    ${recList('Win Streak Vs One Opponent',vsRun.sort((a,b)=>b.s.n-a.s.n).map(x=>({v:x.s.n,who:`${mlink(x.c.i)} <span class="sub">over</span> ${mlink(x.o,M[x.o].short)}`,det:sDet(x.s)})),v=>v+' W')}
     ${recList('Consecutive 100-Point Games',s100.sort((a,b)=>b.s.n-a.s.n).map(x=>({v:x.s.n,who:mlink(x.c.i),det:sDet(x.s)})),v=>v+' gms')}
     ${recList('Consecutive Winning Seasons',CC.map(c=>({c,s:seasonRun(c,t=>t.wp>.5)})).sort((a,b)=>b.s.n-a.s.n).map(x=>({v:x.s.n,who:mlink(x.c.i),det:x.s.n?`${x.s.from}–${x.s.to}`:'–'})),v=>v+' yrs')}
     ${recList('Consecutive Losing Seasons',CC.map(c=>({c,s:seasonRun(c,t=>t.wp<.5)})).sort((a,b)=>b.s.n-a.s.n).map(x=>({v:x.s.n,who:mlink(x.c.i),det:x.s.n?`${x.s.from}–${x.s.to}`:'–'})),v=>v+' yrs')}
     ${recList('Longest Playoff Streak',CC.slice().sort((a,b)=>b.poStreak.n-a.poStreak.n).map(c=>({v:c.poStreak.n,who:mlink(c.i),det:c.poStreak.n?`${c.poStreak.from}–${c.poStreak.to}`:'–'})),v=>v+' yrs')}
     ${recList('Longest Playoff Drought',CC.slice().sort((a,b)=>b.poDrought.n-a.poDrought.n).map(c=>({v:c.poDrought.n,who:mlink(c.i),det:c.poDrought.n?`${c.poDrought.from}–${c.poDrought.to}`:'–'})),v=>v+' yrs')}
     ${recList('Longest Title Drought',CC.slice().sort((a,b)=>b.titleDrought.n-a.titleDrought.n).map(c=>({v:c.titleDrought.n,who:mlink(c.i),det:`${c.titleDrought.from}–${c.titleDrought.to}${c.titles.length?'':' · never won'}`})),v=>v+' yrs')}
-    ${recList('Current Title Drought',active.slice().sort((a,b)=>b.curDrought-a.curDrought).map(c=>({v:c.curDrought,who:mlink(c.i),det:c.titles.length?`last title ${c.titles[c.titles.length-1]}`:`never won, since ${c.years[0]}`})),v=>v+' yrs','Active managers')}
-    ${recList('Hottest Right Now',active.filter(c=>c.curStreak&&c.curStreak[0]==='W').sort((a,b)=>parseInt(b.curStreak.slice(1))-parseInt(a.curStreak.slice(1))).map(c=>({v:c.curStreak,who:mlink(c.i),det:esc(c.curTeam)})),v=>v,'Active win streaks')}
-    ${recList('Coldest Right Now',active.filter(c=>c.curStreak&&c.curStreak[0]==='L').sort((a,b)=>parseInt(b.curStreak.slice(1))-parseInt(a.curStreak.slice(1))).map(c=>({v:c.curStreak,who:mlink(c.i),det:esc(c.curTeam)})),v=>v,'Active losing streaks')}
+    ${recList('Current Title Drought',active.slice().sort((a,b)=>b.curDrought-a.curDrought).map(c=>({v:c.curDrought,who:mlink(c.i),det:c.titles.length?`last title ${c.titles[c.titles.length-1]}`:`never won, since ${c.years[0]}`})),v=>v+' yrs','Active Managers')}
+    ${recList('Hottest Right Now',active.filter(c=>c.curStreak&&c.curStreak[0]==='W').sort((a,b)=>parseInt(b.curStreak.slice(1))-parseInt(a.curStreak.slice(1))).map(c=>({v:c.curStreak,who:mlink(c.i),det:esc(c.curTeam)})),v=>v,'Active Win Streaks')}
+    ${recList('Coldest Right Now',active.filter(c=>c.curStreak&&c.curStreak[0]==='L').sort((a,b)=>parseInt(b.curStreak.slice(1))-parseInt(a.curStreak.slice(1))).map(c=>({v:c.curStreak,who:mlink(c.i),det:esc(c.curTeam)})),v=>v,'Active Losing Streaks')}
     </div>`;
   } else {
     const CC=C.filter(c=>okM(c.i)), q=CC.filter(c=>c.seasons>=3);
@@ -792,13 +792,13 @@ function vRecords(sec){
     body=`<div class="grid-rec">
     ${recList('Most Wins',CC.slice().sort((a,b)=>b.w-a.w).map(c=>({v:c.w,who:mlink(c.i),det:`${rec(c.w,c.l,c.t)} in ${c.seasons} seasons`})),v=>v)}
     ${recList('Most Points',CC.slice().sort((a,b)=>b.pf-a.pf).map(c=>({v:c.pf,who:mlink(c.i),det:`${f1(c.ppg)} per game`})),f0)}
-    ${recList('Best Win %',q.slice().sort((a,b)=>b.wp-a.wp).map(c=>({v:c.wp,who:mlink(c.i),det:rec(c.w,c.l,c.t)})),pct,'Minimum 3 seasons')}
-    ${recList('Best Scoring vs League Avg',q.slice().sort((a,b)=>b.relPpg-a.relPpg).map(c=>({v:c.relPpg,who:mlink(c.i),det:`${f1(c.ppg)} per game`})),v=>sgn(v)+'%','Minimum 3 seasons')}
-    ${recList('Clutch Record',CC.filter(c=>c.clW+c.clL>=15).sort((a,b)=>b.clW/(b.clW+b.clL)-a.clW/(a.clW+a.clL)).map(c=>({v:c.clW/(c.clW+c.clL),who:mlink(c.i),det:`${c.clW}-${c.clL} in games decided by under 10`})),pct,'Minimum 15 close games')}
-    ${recList('Best vs Winning Teams',CC.filter(c=>c.vwW+c.vwL>=20).sort((a,b)=>b.vwW/(b.vwW+b.vwL)-a.vwW/(a.vwW+a.vwL)).map(c=>({v:c.vwW/(c.vwW+c.vwL),who:mlink(c.i),det:`${c.vwW}-${c.vwL} against teams that finished over .500`})),pct,'Regular season, minimum 20 games')}
+    ${recList('Best Win %',q.slice().sort((a,b)=>b.wp-a.wp).map(c=>({v:c.wp,who:mlink(c.i),det:rec(c.w,c.l,c.t)})),pct,'Minimum 3 Seasons')}
+    ${recList('Best Scoring Vs League Avg',q.slice().sort((a,b)=>b.relPpg-a.relPpg).map(c=>({v:c.relPpg,who:mlink(c.i),det:`${f1(c.ppg)} per game`})),v=>sgn(v)+'%','Minimum 3 Seasons')}
+    ${recList('Clutch Record',CC.filter(c=>c.clW+c.clL>=15).sort((a,b)=>b.clW/(b.clW+b.clL)-a.clW/(a.clW+a.clL)).map(c=>({v:c.clW/(c.clW+c.clL),who:mlink(c.i),det:`${c.clW}-${c.clL} in games decided by under 10`})),pct,'Minimum 15 Close Games')}
+    ${recList('Best Vs Winning Teams',CC.filter(c=>c.vwW+c.vwL>=20).sort((a,b)=>b.vwW/(b.vwW+b.vwL)-a.vwW/(a.vwW+a.vwL)).map(c=>({v:c.vwW/(c.vwW+c.vwL),who:mlink(c.i),det:`${c.vwW}-${c.vwL} against teams that finished over .500`})),pct,'Regular Season, Minimum 20 Games')}
     ${recList('Most 10-Win Seasons',CC.filter(c=>c.tens).sort((a,b)=>b.tens-a.tens).map(c=>({v:c.tens,who:mlink(c.i),det:c.teams.filter(t=>SEASONS[t.y].complete&&t.w>=10).map(t=>t.y).join(', ')})),v=>v)}
     ${recList('Most Last-Place Finishes',CC.filter(c=>c.lasts).sort((a,b)=>b.lasts-a.lasts).map(c=>({v:c.lasts,who:mlink(c.i),det:(c.badges.toilet||[]).join(', ')})),v=>v)}
-    ${recList('Toughest Career Schedule',q.slice().sort((a,b)=>b.papg-a.papg).map(c=>({v:c.papg,who:mlink(c.i),det:`${f0(c.pa)} points allowed`})),f2,'Points allowed per game, minimum 3 seasons')}
+    ${recList('Toughest Career Schedule',q.slice().sort((a,b)=>b.papg-a.papg).map(c=>({v:c.papg,who:mlink(c.i),det:`${f0(c.pa)} points allowed`})),f2,'Points Allowed Per Game, Minimum 3 Seasons')}
     ${recList('Most Weekly High Scores',CC.slice().sort((a,b)=>b.hiWeeks-a.hiWeeks).map(c=>({v:c.hiWeeks,who:mlink(c.i),det:`in ${c.seasons} seasons`})),v=>v)}
     ${recList('Most 150-Point Games',CC.slice().sort((a,b)=>b.g150-a.g150).map(c=>({v:c.g150,who:mlink(c.i),det:`${c.gp} regular season games`})),v=>v)}
     ${recList('Luckiest Career',q.slice().sort((a,b)=>b.luck-a.luck).map(c=>({v:c.luck,who:mlink(c.i),det:`all-play ${pct(c.apPct)} vs actual ${pct(c.wp)}`})),v=>sgn(v)+' W')}
@@ -807,7 +807,7 @@ function vRecords(sec){
     </div>
     <div class="card"><h3>Milestones</h3><p class="note" style="margin:-6px 0 8px">Every club, who's in it, and which active managers are closest to joining.</p><div class="rec-list" style="columns:2 360px;column-gap:28px;display:block">${msHtml}</div></div>`;
   }
-  return `<div class="head"><div><h2>Record Book</h2><p class="lede">Two-week playoff totals from 2011, 2013 and 2014 are left out of single-game records so they don't bury everything else.</p></div></div>${nav}${filters}${body}`;
+  return `<div class="head"><div><h2>Record Book</h2></div></div>${nav}${filters}${body}`;
 }
 
 // ----- Franchise -----
