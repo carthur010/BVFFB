@@ -3315,7 +3315,7 @@ function vPlayoffs(){
     if(po>=.995) return '<span class="pf-chip in">All but in</span>';
     return `<span class="pf-chip bub">Bubble · ${pc(po)} in</span>`;};
   const path=t=>{const k=seedOf(t);
-    if(k<=2){const q=k===1?[sd(4),sd(5)]:[sd(3),sd(6)]; return `Bye, then winner of ${nm(q[0])}–${nm(q[1])}`;}
+    if(k<=2){const q=k===1?[sd(4),sd(5)]:[sd(3),sd(6)]; return `Bye, Then Winner Of ${nm(q[0])}–${nm(q[1])}`;}
     const o=sd({3:6,4:5,5:4,6:3}[k]); const g=k===4||k===5?g4:g3; if(g) return win(g)===t?'Won the quarterfinal':'Lost the quarterfinal';
     return `1st round vs ${nm(o)} · ${pc(wp(t,o,wks[0]))} to win`;};
   const fieldTeams=S.list.filter(t=>locked?t.seed<=6:(seeds.includes(t)||NM.res[t.id].po>0)).sort((a,b)=>{const ia=seeds.indexOf(a), ib=seeds.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib)||poP(b)-poP(a);});
