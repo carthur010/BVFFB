@@ -2190,7 +2190,7 @@ function myPanel(){
  const t=myTeam();if(!t)return '';
  const c=C[t.m],n=nowModel(),v=bracketSim(),r=v?.res[t.id],last=c.games.filter(x=>x.y===CUR).sort((a,b)=>b.wk-a.wk)[0],next=fxGames().find(g=>[g.ht,g.at].includes(t)),opp=next&&(next.ht===t?next.at:next.ht),h=opp&&c.h2h[opp.m];
  const prev=C.slice().sort((a,b)=>(b.legacy-(curS.list.find(t=>t.m===b.i)?.w||0)*.25+(curS.list.find(t=>t.m===b.i)?.l||0)*.25)-(a.legacy-(curS.list.find(t=>t.m===a.i)?.w||0)*.25+(curS.list.find(t=>t.m===a.i)?.l||0)*.25)).indexOf(c)+1;
- return `<p>${r?'<a href="#picks">'+(100*r.title/v.N).toFixed(1)+'% title chance</a> · '+(opp?'vs '+named(opp.m):'First-round bye'):'Outside the playoff field'}</p><details><summary>Career &amp; Weekly Report</summary>
+ return `<p>${r?'<a href="#picks">'+(100*r.title/v.N).toFixed(1)+'% Title Chance</a> · '+(opp?'vs '+named(opp.m):'First-round bye'):'Outside the playoff field'}</p><details><summary>Career &amp; Weekly Report</summary>
  <p>${rec(c.w,c.l,c.t)} · ${pct(c.wp)} · ${c.finals.length} finals · ${c.poApps.length} playoff trips</p><p>${f0(c.pf)} points · ${f0((Math.floor(c.pf/5000)+1)*5000-c.pf)} to the next 5,000 milestone</p>
  <p>Legacy rank · #${prev} entering ${CUR} → #${c.rank}</p>
  ${last?`<p>Week ${last.wk} · ${last.r} ${f2(last.ms)} to ${f2(last.os)} vs ${named(last.op)}</p>`:''}
@@ -3122,7 +3122,7 @@ function cpPower(B,prob){
  const sos=avg(games.map(x=>x.ot.wp)),off=curS.list.filter(x=>x.ppg>t.ppg).length+1;
  const weak=pos.filter(x=>!['D/ST','K'].includes(x[0])).map(([k,v])=>[k,v-avg(teams.flatMap(x=>x.pos.filter(z=>z[0]===k).map(z=>z[1])))]).sort((a,b)=>a[1]-b[1])[0];
  return `<article class="cpProfile"><div class="cpIdentity">${tlogo(t,46)}<div><b>#${rank+1} · ${cpLink(t)} ${cupStars(t)}</b><small>${esc(t.n)}</small></div><strong>${f1(score)}</strong></div>
- <p>Seed ${t.seed} · ${cpRecord(games)} · ${cupPct(prob(t))} title chance</p>
+ <p>Seed ${t.seed} · ${cpRecord(games)} · ${cupPct(prob(t))} Title Chance</p>
  <div class="cpTrend" aria-label="Weekly scoring">${scores.map((s,i)=>`<i title="Week ${i+1} · ${f2(s)}" style="height:${Math.max(2,100*s/Math.max(...scores))}%;background:var(--${games[i].r==='W'?'good':'muted'})"></i>`).join('')}</div>
  <p>${cupName(t)} started ${cpRecord(games.slice(0,5))} and finished ${cpRecord(games.slice(-5))} over the last five. The last three averaged ${f1(recent)} points, ${f1(Math.abs(diff))} ${diff<0?'below':'above'} the season average.</p>
  <dl>${[['Streak',games.at(-1).r+(streak<0?games.length:streak)],['Offense','#'+off+' · '+f1(t.ppg)+' PPG'],['Opponent win rate',cupPct(sos)],['Playoffs',rec(c.pow,c.pol,0)],['Titles',c.titles.join(', ')||'None'],['Top projection',star?esc(star.n)+' · '+f1(cpProj(star)):'N/A'],['Top pickup',add?playerLink(add[3])+' · '+f1(add[5])+' pts':'N/A'],['Biggest gap',weak&&weak[1]<0?weak[0]+' · '+f1(-weak[1])+' below field':'No skill slot below field'],['Availability',cupPct(v[4])]].map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl></article>`;
