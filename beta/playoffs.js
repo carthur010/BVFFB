@@ -3024,7 +3024,7 @@ function cupScenarios(b){
 function cpOdds(B,H){
  const all=cpDist([]),n=nowModel(),s=B.sd,pr=fn=>sum(all.filter(({seq})=>fn(seq)).map(o=>o.p)),prob=t=>pr(q=>q[4]===t);
  const defender=SEASONS[DONE.at(-1)].champ.m;
- const special=cpStats([['Both Bye Teams',cupPct(pr(q=>q[2]===s(1)&&q[3]===s(2))),'Reach the final','#playoffs-teams'],['Two Underdogs',cupPct(pr(q=>q[2].seed>2&&q[3].seed>2)),'Both bye seeds eliminated','#playoffs-teams'],['First Title',cupPct(pr(q=>!cupTitle(q[4]))),'New champion','#playoffs-championship'],['Repeat Title',cupPct(pr(q=>q[4].m===defender)),'Defending champion wins','#playoffs-championship']]);
+ const special=cpStats([['Both Bye Teams',cupPct(pr(q=>q[2]===s(1)&&q[3]===s(2))),'Reach The Final','#playoffs-teams'],['Two Underdogs',cupPct(pr(q=>q[2].seed>2&&q[3].seed>2)),'Both Bye Seeds Eliminated','#playoffs-teams'],['First Title',cupPct(pr(q=>!cupTitle(q[4]))),'New Champion','#playoffs-championship'],['Repeat Title',cupPct(pr(q=>q[4].m===defender)),'Defending Champion Wins','#playoffs-championship']]);
  const finish=B.seeds.map(t=>{
  let ranks=[0,0,0,0,0,0];
  for(const {seq:q,p} of all){
