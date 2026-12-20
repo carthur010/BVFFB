@@ -3146,7 +3146,7 @@ function cpBoxHtml(g){
 function cpBanner(g){
  const best=cpBox(g,g.wt)[0];
  return `<div class="cpFinal"><div>${tlogo(g.wt,44)}<b>#${g.wt.seed} ${cpLink(g.wt)}</b><small>${esc(g.wt.n)}</small></div><div><strong>${f2(g.ws)} – ${f2(g.ls)}</strong><small>${f2(g.margin)} point margin</small></div><div>${tlogo(g.lt,44)}<b>#${g.lt.seed} ${cpLink(g.lt)}</b><small>${esc(g.lt.n)}</small></div></div>
- <p class="cpNote">${best?'Statistical MVP · '+playerLink(best[0])+' ('+f2(best[1])+' points), highest recorded starter for the winner.':'No player box score available.'}</p>`;
+ <p class="cpNote">${best?'Statistical MVP · '+playerLink(best[0])+' ('+f2(best[1])+' Points), Highest Recorded Starter For The Winner.':'No player box score available.'}</p>`;
 }
 function cpGameDetail(g){
  return cpCard(g.y+' · '+roundNameOf(g),cpBanner(g)+cpBoxHtml(g)+`<p><a href="#playoffs-year/${g.y}">View Bracket</a> · <a href="#playoffs-history">All Playoff Games</a></p>`,g.multi?'Two-week aggregate':'Week '+g.wk);
