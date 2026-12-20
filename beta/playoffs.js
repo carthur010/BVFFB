@@ -2674,7 +2674,7 @@ const a=g.ht,b=g.at, pa=winP(a,b,g.wk), h=C[a.m].h2h[b.m]; const fav=pa>=.5?a:b,
     const nSt=t=>{const r=window.LINEUPS&&LINEUPS.teams&&LINEUPS.teams[t.id]; return r&&r.length?r.length:9;};
     const dots=(L,t)=>{const n=nSt(t),k=Math.min(n,L.left||0);return `<span class="mr-remaining" title="${k} of ${n} players left"> · ${k} Left</span>`;};
     const row=(t,L,O)=>{const lead=isLive?L.pts>O.pts:false, T=NM.tm(t,g.wk);
-      const right=isLive?`<div class="mr-score num ${lead?'lead':''}">${f2(L.pts)}</div><div class="mr-proj">${done?'Final':`proj ${f1(fresh?L.proj:T.mu)}`}${done?'':(seasonOnly?' · '+L.left+' left':' '+dots(L,t))}</div>`
+      const right=isLive?`<div class="mr-score num ${lead?'lead':''}">${f2(L.pts)}</div><div class="mr-proj">${done?'Final':`Proj ${f1(fresh?L.proj:T.mu)}`}${done?'':(seasonOnly?' · '+L.left+' left':' '+dots(L,t))}</div>`
         :`<div class="mr-pre num">${f1(T.mu)}</div><div class="mr-proj">projected</div>`;
       return `<div class="mr-row"><div class="mr-team">${tlogo(t,28)}<div class="mr-tx"><b class="mr-name" title="${esc(t.n)}">${seasonOnly||playoffCompact?"#"+t.seed+" ":""}${esc(t.n)}</b><div class="sub mr-own">${mlink(t.m)}${isLive?(seasonOnly?' · '+rec(t.w,t.l,t.t):''):` · ${rec(t.w,t.l,t.t)} · ${f1(t.ppg)} PPG · ${form(t)||'–'}`}</div></div></div><div class="mr-right">${right}</div></div>`;};
     const wpc=p=>cupPct(p);
