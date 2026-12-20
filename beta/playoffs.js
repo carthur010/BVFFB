@@ -3186,13 +3186,13 @@ function cpChampions(B,prob){
  const max=Math.max(...C.map(c=>c.titles.length)),old=SEASONS[DONE.at(-1)].champ,low=Math.max(...DONE.map(y=>SEASONS[y].champ.seed)),drought=Math.max(...ACTIVE.map(c=>c.curDrought)),repeat=DONE.some((y,k)=>k&&SEASONS[y].champ.m===SEASONS[DONE[k-1]].champ.m);
  const rows=B.seeds.map(t=>{
  const c=C[t.m],n=c.titles.length,stories=[];
- if(!n)stories.push('First title');
- if(n+1===max)stories.push('Tie the record of '+max);
- if(n+1>max)stories.push('Set a new titles record');
- if(t.m===old.m)stories.push(repeat?'Back-to-back titles':'First back-to-back champion');
- if(c.curDrought===drought)stories.push('End league-long '+drought+'-season drought');
- if(t.seed>=low)stories.push((t.seed===low?'Match':'Set')+' lowest winning seed');
- return [cpLink(t),n,n+1,cupPct(prob(t)),prob(t)?stories.join(' · ')||'First title since '+c.titles.at(-1):'Eliminated'];
+ if(!n)stories.push('First Title');
+ if(n+1===max)stories.push('Tie The Record Of '+max);
+ if(n+1>max)stories.push('Set A New Titles Record');
+ if(t.m===old.m)stories.push(repeat?'Back-To-Back Titles':'First Back-To-Back Champion');
+ if(c.curDrought===drought)stories.push('End League-Long '+drought+'-Season Drought');
+ if(t.seed>=low)stories.push((t.seed===low?'Match':'Set')+' Lowest Winning Seed');
+ return [cpLink(t),n,n+1,cupPct(prob(t)),prob(t)?stories.join(' · ')||'First Title Since '+c.titles.at(-1):'Eliminated'];
  });
  return `<div class="cpCrown">${cupIcon}<div><small>Defending Champion · ${old.y}</small><b>${esc(old.n)} · ${cpLink(old)}</b></div></div>`+
  cpCard('Championship Race',listTable('Manager|Titles|With A Win|Odds|What’s At Stake',rows))+
