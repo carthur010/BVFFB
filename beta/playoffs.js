@@ -3195,7 +3195,7 @@ function cpChampions(B,prob){
  return [cpLink(t),n,n+1,cupPct(prob(t)),prob(t)?stories.join(' · ')||'First title since '+c.titles.at(-1):'Eliminated'];
  });
  return `<div class="cpCrown">${cupIcon}<div><small>Defending Champion · ${old.y}</small><b>${esc(old.n)} · ${cpLink(old)}</b></div></div>`+
- cpCard('Championship Race',listTable('Manager|Titles|With A Win|Odds|What’s At Stake',rows),C.filter(c=>c.titles.length===max).map(c=>esc(c.name)).join(', ')+' holds the league record with '+max+' titles.')+
+ cpCard('Championship Race',listTable('Manager|Titles|With A Win|Odds|What’s At Stake',rows))+
  cpCard('Championship Archive',titleGames.slice().reverse().map(g=>cpFold(g.y+' · '+cupName(g.wt)+' over '+cupName(g.lt)+' · '+f2(g.ws)+' – '+f2(g.ls),cpBanner(g)+`<a href="#playoffs-year/${g.y}">Full Bracket ›</a> · <a href="${cpGameUrl(g)}">Box Score ›</a>`+cpFold('Starting Lineups',cpBoxHtml(g)),g.y===old.y)).join(''),'Each season includes the final score and any available player records.');
 }
 
