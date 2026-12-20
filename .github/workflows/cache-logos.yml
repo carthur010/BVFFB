@@ -1,0 +1,42 @@
+name: Save team logos
+
+# Copies team logos into the repo (logos/ and data/logos.json) so the site doesn't rely on
+# Pinterest, Imgur, old blogs and Facebook links that can vanish. Runs after each data refresh,
+# weekly as a backstop, and on demand.
+on:
+  workflow_run:
+    workflows: ["Refresh league data from ESPN"]
+    types: [completed]
+  schedule:
+    - cron: "41 12 * * 3"
+  workflow_dispatch:
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  logos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download any logos not saved yet
+        run: python3 scripts/cache_logos.py
+      - name: Commit if anything changed
+        run: |
+          git add logos/ data/logos.json
+          if git diff --cached --quiet; then
+            echo "No new logos."
+          else
+            git config user.name "bvffb-bot"
+            git config user.email "bvffb-bot@users.noreply.github.com"
+            git commit -m "Save team logos $(date -u +%Y-%m-%d)"
+            git pull --rebase
+            git push
+          fi

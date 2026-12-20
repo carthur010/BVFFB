@@ -4,7 +4,7 @@ name: Check the site
 on:
   push:
     branches: [main, "claude/**"]
-    paths: ["index.html", "data/**", "scripts/**", ".github/workflows/**"]
+    paths: ["index.html", "beta/**", "data/**", "scripts/**", ".github/workflows/**"]
   workflow_dispatch:
 
 jobs:
@@ -17,3 +17,5 @@ jobs:
           node-version: "20"
       - run: npm install --no-save --silent jsdom@24
       - run: node scripts/smoke.js
+      - name: Beta safety check
+        run: node scripts/smoke_beta.js
