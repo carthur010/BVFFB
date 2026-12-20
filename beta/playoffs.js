@@ -3431,7 +3431,7 @@ function vPlayoffs(){
       const pw=po.filter(x=>x.r==='W').length;
       return `<div class="ps-r"><span><b>${seedOf(o)} ${nm(o)}</b> <span class="sub">${pc(p)} to get there</span></span><span class="num">${h.w}-${h.l}${h.t?'-'+h.t:''}<small>all-time</small></span><span class="num">${po.length?`${pw}-${po.length-pw}`:'–'}<small>playoffs</small></span></div>`;}).join('')}`;
     const sCand=(qx,qy,g)=>{const w=g?win(g):null; if(w) return [[w,1]]; const p=wp(sd(qx),sd(qy),wks[0]); return [[sd(qx),p],[sd(qy),1-p]].sort((a,b)=>b[1]-a[1]);};
-    const semis=gS1&&gS2?'':`<div class="card" id="po-semis"><div class="head" style="margin-bottom:10px"><h3>Possible Semifinals</h3><span class="sub">Week ${wks[1]} · records from the bye team's side</span></div>
+    const semis=gS1&&gS2?'':`<div class="card" id="po-semis"><div class="head" style="margin-bottom:10px"><h3>Possible Semifinals</h3><span class="sub">Week ${wks[1]} · Records From The Bye Team's Side</span></div>
       <div class="ps-grid"><div>${semiRow(sd(1),sCand(4,5,g4))}</div><div>${semiRow(sd(2),sCand(3,6,g3))}</div></div></div>`;
     // 8. every possible title game
     const topH=[1,4,5].map(sd), botH=[2,3,6].map(sd);
