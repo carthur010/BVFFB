@@ -3383,7 +3383,7 @@ function vPlayoffs(){
     const nextOpp=t=>{const g=wkGames.find(g=>g.ht===t||g.at===t); return g?(g.ht===t?g.at:g.ht):null;};
     const worthRows=seeds.filter(t=>BS.res[t.id].title>0).map(t=>{const c=BS.cond[t.id], now=P(t,'title'), ifW=c.w?c.wt/c.w:0; return {t,now,ifW,o:nextOpp(t)};}).sort((a,b)=>b.ifW-a.ifW);
     const worth=`<div class="card" id="po-worth"><div class="head" style="margin-bottom:10px"><h3>What a Win Is Worth</h3><span class="sub">Title odds with the next win</span></div>
-      ${worthRows.map(r=>{const d=Math.round((r.ifW-r.now)*100); return `<div class="ww-r"><span class="ww-t">${tlogo(r.t,22)}<span><b>${nm(r.t)}</b><div class="sub">${r.o?`vs ${nm(r.o)} this week`:'Bye this week'}</div></span></span><span class="num ww-now">${pc(r.now)}</span><span class="ww-arrow">→</span><span class="num ww-if"><b>${pc(r.ifW)}</b></span><span class="num pos ww-d">+${d}</span></div>`;}).join('')}
+      ${worthRows.map(r=>{const d=Math.round((r.ifW-r.now)*100); return `<div class="ww-r"><span class="ww-t">${tlogo(r.t,22)}<span><b>${nm(r.t)}</b><div class="sub">${r.o?`Vs ${nm(r.o)} This Week`:'Bye This Week'}</div></span></span><span class="num ww-now">${pc(r.now)}</span><span class="ww-arrow">→</span><span class="num ww-if"><b>${pc(r.ifW)}</b></span><span class="num pos ww-d">+${d}</span></div>`;}).join('')}
       <p class="note">A loss ends the season. For the bye teams, the next win is the semifinal.</p></div>`;
     // 4. upset watch
     const ups=wkGames.map(g=>{const p=wp(g.ht,g.at,g.wk), fav=p>=.5?g.ht:g.at, dog=fav===g.ht?g.at:g.ht; return {fav,dog,pf:Math.max(p,1-p)};});
