@@ -3427,9 +3427,9 @@ function vPlayoffs(){
     const profiles=`<div class="card" id="po-prof"><div class="head" style="margin-bottom:12px"><h3>Team Profiles</h3><span class="sub">Regular season · ranks out of ${S.list.length}</span></div><div class="tp-grid">${seeds.map(profile).join('')}</div>
       <p class="note"><span class="ph-only">Swipe for all six teams. </span>Steadiness ranks how little a team's weekly score swings (1st is the steadiest).</p></div>`;
     // 7. possible semifinal history
-    const semiRow=(top,cands)=>`<div class="ps-h">${tlogo(top,22)} <b>${seedOf(top)} ${nm(top)}</b> could face</div>${cands.map(([o,p])=>{const h=C[top.m].h2h[o.m]||{w:0,l:0,t:0,list:[]}; const po=h.list.filter(x=>x.po);
+    const semiRow=(top,cands)=>`<div class="ps-h">${tlogo(top,22)} <b>${seedOf(top)} ${nm(top)}</b> Could Face</div>${cands.map(([o,p])=>{const h=C[top.m].h2h[o.m]||{w:0,l:0,t:0,list:[]}; const po=h.list.filter(x=>x.po);
       const pw=po.filter(x=>x.r==='W').length;
-      return `<div class="ps-r"><span><b>${seedOf(o)} ${nm(o)}</b> <span class="sub">${pc(p)} to get there</span></span><span class="num">${h.w}-${h.l}${h.t?'-'+h.t:''}<small>all-time</small></span><span class="num">${po.length?`${pw}-${po.length-pw}`:'–'}<small>playoffs</small></span></div>`;}).join('')}`;
+      return `<div class="ps-r"><span><b>${seedOf(o)} ${nm(o)}</b> <span class="sub">${pc(p)} To Get There</span></span><span class="num">${h.w}-${h.l}${h.t?'-'+h.t:''}<small>All-Time</small></span><span class="num">${po.length?`${pw}-${po.length-pw}`:'–'}<small>Playoffs</small></span></div>`;}).join('')}`;
     const sCand=(qx,qy,g)=>{const w=g?win(g):null; if(w) return [[w,1]]; const p=wp(sd(qx),sd(qy),wks[0]); return [[sd(qx),p],[sd(qy),1-p]].sort((a,b)=>b[1]-a[1]);};
     const semis=gS1&&gS2?'':`<div class="card" id="po-semis"><div class="head" style="margin-bottom:10px"><h3>Possible Semifinals</h3><span class="sub">Week ${wks[1]} · Records From The Bye Team's Side</span></div>
       <div class="ps-grid"><div>${semiRow(sd(1),sCand(4,5,g4))}</div><div>${semiRow(sd(2),sCand(3,6,g3))}</div></div></div>`;
