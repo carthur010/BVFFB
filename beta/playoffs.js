@@ -1957,7 +1957,7 @@ function vMatchup(aid,bid){
   const form=t=>sc[t.id].slice(-5).map(x=>`<span class="fdot ${x.r==='W'?'w':x.r==='L'?'l':''}" title="Wk ${x.wk}: ${f2(x.s)}-${f2(x.o)}">${x.r}</span>`).join('');
   const sosR=list.filter(t=>remaining[t.id].length).slice().sort((x,y)=>sos[y.id]-sos[x.id]);
   const tsd=t=>tm(t,wk).sd;
-  const rangeTile=t=>`<div class="tile"><div class="k">${esc(t.n)} ${isLive?'final range':'range'}</div><div class="v num">${f0(Math.max(0,tm(t,wk).mu-1.2816*tsd(t)))}–${f0(tm(t,wk).mu+1.2816*tsd(t))}</div><div class="sub">${isLive?'8 in 10 finishes land here':'8 in 10 weeks land here'}</div></div>`;
+  const rangeTile=t=>`<div class="tile"><div class="k">${esc(t.n)} ${isLive?'final range':'range'}</div><div class="v num">${f0(Math.max(0,tm(t,wk).mu-1.2816*tsd(t)))}–${f0(tm(t,wk).mu+1.2816*tsd(t))}</div><div class="sub">${isLive?'8 In 10 Finishes Land Here':'8 In 10 Weeks Land Here'}</div></div>`;
   const dmu=TA.mu-TB.mu, dsd=Math.sqrt(tsd(A)**2+tsd(B)**2);
   const pClose=Phi((5-dmu)/dsd)-Phi((-5-dmu)/dsd), pBlow=1-Phi((40-dmu)/dsd)+Phi((-40-dmu)/dsd);
   const hero=mcScoreboard(A,B,wk,isPO,NM,feed,pa,pb);
