@@ -3414,7 +3414,7 @@ function vPlayoffs(){
     const ppgRank=S.list.slice().sort((a,b)=>b.ppg-a.ppg);
     const l3=t=>avg(sc[t.id].slice(-3).map(x=>x.s));
     const hot=seeds.map(t=>({t,v:l3(t),d:l3(t)-t.ppg})).sort((a,b)=>b.v-a.v), hmax=Math.max(...hot.map(h=>h.v));
-    const hotCard=`<div class="card" id="po-hot"><div class="head" style="margin-bottom:10px"><h3>Who's Hot</h3><span class="sub">Points per game, last 3 weeks</span></div>
+    const hotCard=`<div class="card" id="po-hot"><div class="head" style="margin-bottom:10px"><h3>Who's Hot</h3><span class="sub">Points Per Game, Last 3 Weeks</span></div>
       ${hot.map((h,k)=>`<div class="hot-r"><span class="rk">${k+1}</span><span><b>${nm(h.t)}</b></span><span class="hot-bar"><i style="width:${h.v/hmax*100}%"></i></span><span class="num"><b>${f1(h.v)}</b> <small class="${h.d>=0?'pos':'neg'}">${h.d>=0?'+':''}${f1(h.d)}</small></span></div>`).join('')}
       <p class="note">Small number is the gap to that team's season average.</p></div>`;
     const spark=v=>{const w=150,h=36,mn=Math.min(...v),mx=Math.max(...v),x=i=>i*(w-8)/(v.length-1)+4,y=x0=>h-4-(x0-mn)/((mx-mn)||1)*(h-8);
