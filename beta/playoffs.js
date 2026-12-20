@@ -3687,7 +3687,7 @@ function fieldHistory(teams,proj){
     <div class="tblwrap"><table class="pot fht"><thead><tr><th>Manager</th><th class="r">Titles</th><th class="r ph-h">Finals</th><th class="r ph-h">Trips</th><th class="r" title="Playoff record">W-L</th><th class="r">Last title</th></tr></thead><tbody>${rows}</tbody></table></div>
     <div class="po-l5"><span class="sub">Recent champions</span>${last5}<a class="chip" href="#champions">All ›</a></div></div>`;
 }
-function roundNameOf(g){const S=SEASONS[g.y], wks=[...new Set(S.games.filter(x=>x.po).map(x=>x.wk))].sort((a,b)=>a-b); return roundName(wks.indexOf(g.wk),wks.length).replace('Championship','final').replace('Semifinals','semifinal').replace('Quarterfinals','quarterfinal');}
+function roundNameOf(g){const S=SEASONS[g.y], wks=[...new Set(S.games.filter(x=>x.po).map(x=>x.wk))].sort((a,b)=>a-b); return roundName(wks.indexOf(g.wk),wks.length).replace('Championship','Final').replace('Semifinals','Semifinal').replace('Quarterfinals','Quarterfinal');}
 // ---------- router ----------
 function pageHeader(h,g){
   if(g==='playoffs'||h.startsWith('matchup'))return;
