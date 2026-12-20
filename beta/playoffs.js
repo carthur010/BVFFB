@@ -3317,7 +3317,7 @@ function vPlayoffs(){
   const path=t=>{const k=seedOf(t);
     if(k<=2){const q=k===1?[sd(4),sd(5)]:[sd(3),sd(6)]; return `Bye, Then Winner Of ${nm(q[0])}–${nm(q[1])}`;}
     const o=sd({3:6,4:5,5:4,6:3}[k]); const g=k===4||k===5?g4:g3; if(g) return win(g)===t?'Won the quarterfinal':'Lost the quarterfinal';
-    return `1st round vs ${nm(o)} · ${pc(wp(t,o,wks[0]))} to win`;};
+    return `1st Round Vs ${nm(o)} · ${pc(wp(t,o,wks[0]))} To Win`;};
   const fieldTeams=S.list.filter(t=>locked?t.seed<=6:(seeds.includes(t)||NM.res[t.id].po>0)).sort((a,b)=>{const ia=seeds.indexOf(a), ib=seeds.indexOf(b); return (ia<0?99:ia)-(ib<0?99:ib)||poP(b)-poP(a);});
   const maxT=Math.max(...fieldTeams.map(t=>P(t,'title')));
   const byeP=t=>locked?(t.seed<=2?1:0):NM.res[t.id].bye/N;
