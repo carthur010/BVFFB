@@ -3436,7 +3436,7 @@ function vPlayoffs(){
     // 8. every possible title game
     const topH=[1,4,5].map(sd), botH=[2,3,6].map(sd);
     const pairP=(a,b)=>{const v=BS.pairs[a.id+'-'+b.id]; return v?{p:v.n/BS.N,aw:v.a/v.n}:{p:0,aw:wp(a,b,wks[2])};};
-    const tg=`<div class="card" id="po-tg"><div class="head" style="margin-bottom:10px"><h3>Every Possible Title Game</h3><span class="sub">Chance of each matchup · favorite in it</span></div>
+    const tg=`<div class="card" id="po-tg"><div class="head" style="margin-bottom:10px"><h3>Every Possible Title Game</h3><span class="sub">Chance Of Each Matchup · Favorite In It</span></div>
       <div class="tblwrap"><table class="pot tgt"><thead><tr><th></th>${botH.map(t=>`<th class="r">${seedOf(t)} ${nm(t)}</th>`).join('')}</tr></thead><tbody>
       ${topH.map(a=>`<tr><td class="pin"><b>${seedOf(a)} ${nm(a)}</b></td>${botH.map(b=>{const x=pairP(a,b), aw=x.p?x.aw:wp(a,b,wks[2]), f=aw>=.5?a:b;
         return `<td class="r tg-c" style="background:color-mix(in srgb,var(--gold) ${Math.round(x.p/(top?top.p:1)*45)}%,transparent)"><b class="num">${pc(x.p)}</b><small>${nm(f)} ${pc(Math.max(aw,1-aw))}</small></td>`;}).join('')}</tr>`).join('')}</tbody></table></div>
